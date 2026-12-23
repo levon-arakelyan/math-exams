@@ -62,10 +62,10 @@ function generatePassword() {
   return Array.from({ length: GROUPS }, () => Array.from({ length: GROUP_LENGTH }, pick).join('')).join('-');
 }
 
-/** Without every exam in data/, encrypting would drop questions that exist only in encrypted/. */
+/** Without these files in data/, encrypting would drop content that exists only in encrypted/. */
 async function checkSources() {
-  for (const { dataDir } of EXAMS) {
-    const file = `${dataDir}/${BANK.QUESTIONS_FILE}`;
+  const files = EXAMS.map(({ dataDir }) => `${dataDir}/${BANK.QUESTIONS_FILE}`);
+  for (const file of [...files, BANK.TOPICS_FILE]) {
     if (!(await exists(file))) throw new Error(`${file} is missing. Run "decrypt" first. Nothing was changed.`);
     JSON.parse(await readFile(inRoot(file), 'utf8'));
   }

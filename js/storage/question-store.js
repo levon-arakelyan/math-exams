@@ -1,4 +1,5 @@
 import { BANK, BROWSER_DB, IMAGE } from '../config/constants.js';
+import { linkExercises } from '../services/exercises.js';
 import { getValue, setValue } from './browser-db.js';
 import { loadJson } from './vault.js';
 
@@ -7,8 +8,19 @@ export class PermissionDeniedError extends Error {}
 
 export const canSaveQuestions = () => 'showDirectoryPicker' in window;
 
-export const loadQuestions = async (dataDir) =>
-  (await loadJson(`${dataDir}/${BANK.QUESTIONS_FILE}`)).questions;
+/** Questions by folder. The exam pages and the lessons share them. */
+const questionLoads = new Map();
+
+/** After a failure, the next call tries again. */
+export function loadQuestions(dataDir) {
+  if (!questionLoads.has(dataDir)) {
+    const load = loadJson(`${dataDir}/${BANK.QUESTIONS_FILE}`).then(linkExercises);
+    load.catch(() => questionLoads.delete(dataDir));
+    questionLoads.set(dataDir, load);
+  }
+  return questionLoads.get(dataDir);
+}
+
 export const loadKnownFormulas = () => loadJson(`${BANK.UPLOAD_DIR}/${BANK.FORMULAS_FILE}`);
 
 /** Must be called from a click: the browser may need to ask for permission. */

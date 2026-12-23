@@ -9,6 +9,7 @@
 
 /* Long formulas scroll inside their paragraph instead of widening the page. */
 .content p {
+  padding-right: var(--size-formula-overhang);
   overflow-x: auto;
   overflow-y: hidden;
 }

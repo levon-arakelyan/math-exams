@@ -175,6 +175,29 @@ textarea.input {
   outline-offset: var(--border-strong);
 }
 
+.field[hidden] {
+  display: none;
+}
+
+.topic-filter {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-chip);
+  padding: 0 var(--space-3);
+  color: var(--color-surface);
+  font-size: var(--text-sm);
+  text-align: left;
+  background: var(--color-ink);
+  border: 0;
+  border-radius: var(--radius-full);
+}
+
+.topic-filter:hover {
+  background: var(--color-accent);
+}
+
 .domain + .domain {
   margin-top: var(--space-4);
 }
@@ -344,6 +367,92 @@ textarea.input {
   border-color: var(--color-incorrect);
 }
 
+/* Exercise: a shared condition and several questions, in as little space as possible */
+.card.is-exercise {
+  gap: var(--space-4);
+}
+
+.condition .content {
+  font-weight: var(--weight-medium);
+}
+
+.exercise-question {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.exercise-number {
+  flex: none;
+  min-width: var(--size-exercise-number);
+  font-size: var(--text-reading);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-reading);
+}
+
+.exercise-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The script lowers --columns when the options don't fit in one row. */
+.exercise-body .options {
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.exercise-body .option {
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: var(--space-1) var(--space-3);
+  border-width: var(--border);
+}
+
+.exercise-body .option .content {
+  line-height: var(--leading);
+}
+
+.options.is-measuring .content p {
+  white-space: nowrap;
+}
+
+/* At full size, so that pictures get fewer columns instead of shrinking. */
+.options.is-measuring .picture {
+  max-width: none;
+}
+
+/* "1)" as in the book, instead of a circle. */
+.exercise-body .letter {
+  display: inline;
+  width: auto;
+  height: auto;
+  border: 0;
+}
+
+.exercise-body .letter::after {
+  content: ")";
+}
+
+.exercise-body .option.is-correct .letter {
+  color: var(--color-correct);
+  background: none;
+}
+
+.exercise-body .option.is-incorrect .letter {
+  color: var(--color-incorrect);
+  background: none;
+}
+
+.exercise-body .result {
+  gap: var(--space-2);
+}
+
+.exercise-body .result-head {
+  padding: var(--space-1) var(--space-3);
+}
+
 .typed {
   display: flex;
   flex-wrap: wrap;
@@ -351,8 +460,9 @@ textarea.input {
   gap: var(--space-3);
 }
 
-.typed .field {
+.typed .input {
   flex: 0 1 var(--width-typed);
+  min-width: 0;
 }
 
 .result {

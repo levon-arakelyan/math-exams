@@ -27,6 +27,7 @@
 
 .menu {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   margin-right: auto;
 }
@@ -90,6 +91,19 @@
 .practice > .empty {
   flex: 1;
   min-height: 0;
+}
+
+/* An exercise is as tall as its content, so all its questions are visible at once. */
+.practice:has(> .is-exercise) {
+  contain: none;
+}
+
+.practice > .card.is-exercise {
+  flex: none;
+}
+
+.layout:has(.is-exercise) .filters {
+  align-self: start;
 }
 
 /* Media queries can't read custom properties: 64rem is where the sidebar stops fitting. */

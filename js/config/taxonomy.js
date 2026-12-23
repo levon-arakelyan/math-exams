@@ -126,6 +126,32 @@ export const ACT_DOMAINS = [
   },
 ];
 
+/**
+ * The Armenian university entrance exam. It has only skills, the sections of the book, so its
+ * one domain has no name and isn't shown. The chapter sets the difficulty: chapter 1 (choose an answer) is easy,
+ * chapter 2 (type an answer) is medium, and chapter 3 (sets of statements) is hard.
+ */
+export const MIASNAKAN_DOMAINS = [
+  {
+    id: 'miasnakan',
+    name: null,
+    skills: [
+      { id: 'mia-1-arithmetic', name: 'Թվաբանական առաջադրանքներ' },
+      { id: 'mia-2-expressions', name: 'Արտահայտությունների ձևափոխություններ և արժեքների հաշվում' },
+      { id: 'mia-3-equations', name: 'Հավասարումներ' },
+      { id: 'mia-4-inequalities', name: 'Անհավասարումներ' },
+      { id: 'mia-5-word-problems', name: 'Տեքստային խնդիրներ' },
+      { id: 'mia-6-progressions', name: 'Պրոգրեսիաներ' },
+      { id: 'mia-7-functions', name: 'Ֆունկցիաներ' },
+      { id: 'mia-8-plane-geometry', name: 'Հարթաչափություն' },
+      { id: 'mia-9-solid-geometry', name: 'Տարածաչափություն' },
+      { id: 'mia-10-coordinates-vectors', name: 'Կոորդինատների մեթոդ, վեկտորներ' },
+      { id: 'mia-equations-inequalities', name: 'Հավասարումներ և անհավասարումներ' },
+      { id: 'mia-combinatorics', name: 'Միացություններ' },
+    ],
+  },
+];
+
 /** `level` is the number of filled bars in the difficulty meter. */
 export const DIFFICULTIES = [
   { id: 'easy', name: 'Easy', level: 1 },
@@ -134,7 +160,7 @@ export const DIFFICULTIES = [
 ];
 
 const skillIndex = new Map(
-  [...SAT_DOMAINS, ...ACT_DOMAINS].flatMap((domain) =>
+  [...SAT_DOMAINS, ...ACT_DOMAINS, ...MIASNAKAN_DOMAINS].flatMap((domain) =>
     domain.skills.map((skill) => [skill.id, { skill, domain }]),
   ),
 );

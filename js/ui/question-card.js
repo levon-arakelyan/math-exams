@@ -8,13 +8,12 @@ import { createMarkupRenderer } from './question-markup.js';
 const TEXT = STRINGS.practice;
 
 /** Renders one question. `attempt` is null until it has been answered. */
-export function createQuestionCard(question, attempt, { onAnswer, onReset }) {
-  const isTyped = question.options.length === 0;
+export function createQuestionCard(question, attempt, handlers) {
   const render = createMarkupRenderer(question);
 
   return el(
     'article',
-    { class: 'card' },
+    { class: 'card', dataset: { question: question.id } },
     el(
       'header',
       { class: 'card-head' },
@@ -32,30 +31,41 @@ export function createQuestionCard(question, attempt, { onAnswer, onReset }) {
       ),
     ),
     render(question.question),
-    isTyped
-      ? typedAnswer(attempt, onAnswer)
-      : el(
-          'div',
-          { class: 'options' },
-          question.options.map((option) => optionButton(question, option, attempt, render, onAnswer)),
-        ),
-    attempt && resultPanel(question, attempt, isTyped, render, onReset),
+    answerArea(question, attempt, render, handlers),
   );
 }
 
+/** The options or the text field, and the result once there is an attempt. */
+export function answerArea(question, attempt, render, { onAnswer, onReset }) {
+  const isTyped = question.options.length === 0;
+  const answer = (value) => onAnswer(question, value);
+  return [
+    isTyped
+      ? typedAnswer(attempt, answer)
+      : el(
+          'div',
+          { class: 'options' },
+          question.options.map((option) => optionButton(question, option, attempt, render, answer)),
+        ),
+    attempt && resultPanel(question, attempt, isTyped, render, () => onReset(question)),
+  ];
+}
+
+/** Options without a letter, such as true and false, are identified by their text. */
 function optionButton(question, { letter, content }, attempt, render, onAnswer) {
+  const value = letter ?? content;
   let state = '';
-  if (attempt && letter === question.correctAnswer) state = 'is-correct';
-  else if (attempt && letter === attempt.answer) state = 'is-incorrect';
+  if (attempt && value === question.correctAnswer) state = 'is-correct';
+  else if (attempt && value === attempt.answer) state = 'is-incorrect';
   return el(
     'button',
     {
       type: 'button',
       class: `option ${state}`,
       disabled: Boolean(attempt),
-      onclick: () => onAnswer(letter),
+      onclick: () => onAnswer(value),
     },
-    el('span', { class: 'letter' }, letter),
+    letter ? el('span', { class: 'letter' }, letter) : null,
     render(content),
   );
 }
@@ -65,7 +75,7 @@ function typedAnswer(attempt, onAnswer) {
     class: 'input',
     type: 'text',
     autocomplete: 'off',
-    placeholder: TEXT.typedPlaceholder,
+    'aria-label': TEXT.typedLabel,
     value: attempt?.answer ?? '',
     disabled: Boolean(attempt),
     required: true,
@@ -80,7 +90,7 @@ function typedAnswer(attempt, onAnswer) {
         if (answer) onAnswer(answer);
       },
     },
-    el('label', { class: 'field' }, el('span', { class: 'field-label' }, TEXT.typedLabel), input),
+    input,
     attempt ? null : el('button', { type: 'submit', class: 'button is-primary' }, TEXT.check),
   );
 }

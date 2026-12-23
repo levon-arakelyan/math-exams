@@ -1,6 +1,6 @@
 # Math question bank
 
-Practice SAT and ACT math questions.
+Practice SAT, ACT, and Միասնական (Armenian university entrance exam) math questions.
 Plain HTML, CSS, and JavaScript: no backend or database. Questions are encrypted with a password.
 
 ## Run it
@@ -22,7 +22,7 @@ Paper size and look are set in `css/print.css`.
 
 ## Add questions
 
-Questions are in `data/sat/` and `data/act/`. These files are readable, so git ignores them.
+Questions are in `data/sat/`, `data/act/`, and `data/miasnakan/`. These files are readable, so git ignores them.
 The site shows the encrypted copies in `encrypted/`, and only those go to GitHub. After every change, run
 
 ```
@@ -40,6 +40,28 @@ have `data/`, you can make a new one. The page needs https or `localhost` to unl
 The PDF upload window is currently not connected to the page. Its code is still in
 `js/ui/upload-dialog.js`, `js/ui/review-item.js`, `js/pdf/`, and `css/upload.css`.
 
+## Exercises
+
+In Միասնական, questions come in exercises that share a condition, and all questions of an exercise are shown
+together. The `exercises` list of its `questions.json` holds the conditions, and the `exercise` of a question is
+the ID of its exercise. `MIA-1-1-07-3` is chapter 1, section 1, exercise 7, question 3 of the
+first book, and `MIA2-1-1-07-3` is the same place in the second one.
+The sections are its skills, in `js/config/taxonomy.js`; it has no domains. The chapter sets the difficulty: 1 is easy, 2 is medium,
+3 is hard. In other exams, questions without an `exercise` are shown one at a time.
+
+In chapter 3, each question is a statement with the options `Ճիշտ է` and `Սխալ է`. These have no `letter`, and
+`correctAnswer` is the text of the right one.
+
+## Edit the lessons
+
+The Topics page shows the lessons in `data/topics/topics.json`. Text uses the same markup as questions, and
+drawings are SVG files in `data/topics/images/`. To add a lesson, write it in `topics.json` and add the topic
+with the same ID to `js/config/topics.js`. Then encrypt, as for questions.
+
+The `topics` list of a question holds the IDs of its topics: the main one first, and a second one only if the
+question needs it as much. Questions without this list belong to the topics that name their skill in `topics.js`.
+Add it when a skill covers several topics. The numbers and the practice links of the Topics page use this.
+
 ## Where things are
 
 | Path | Contents |
@@ -47,6 +69,7 @@ The PDF upload window is currently not connected to the page. Its code is still 
 | `data/<exam>/questions.json` | All questions of an exam |
 | `data/sat/images/` | Graphs and other pictures, one folder per question |
 | `data/sat/formulas.json` | LaTeX typed for picture formulas, reused in later uploads |
+| `data/topics/` | Lessons and their drawings |
 | `encrypted/` | Encrypted copy of `data/`, the only one the site reads |
 | `tools/vault.mjs` | Encrypts and restores questions, changes the password |
 | `js/config/` | Domains, skills, interface text, and all settings |

@@ -1,19 +1,20 @@
 import { PRINT, STATUS } from '../config/constants.js';
 import { STRINGS } from '../config/strings.js';
+import { createPages } from '../services/exercises.js';
 import { filterQuestions } from '../services/filters.js';
 import { getStatus } from '../storage/progress-store.js';
 import { loadQuestions } from '../storage/question-store.js';
 import { el } from './dom.js';
 import { createFilterPanel } from './filter-panel.js';
 import { createPracticeView } from './practice-view.js';
-import { printQuestions } from './print-sheet.js';
+import { printPages } from './print-sheet.js';
 
 /** The filters and questions of one exam. Questions are loaded the first time it is shown. */
 export function createExamPage(exam, { progressRoot }) {
   const filters = el('aside', { id: 'filters', class: 'filters' });
   const practice = el('main', { id: 'practice', class: 'practice' });
   let questions = [];
-  let matches = [];
+  let pages = [];
   let loading = null;
 
   const isVisible = () => practice.isConnected;
@@ -30,16 +31,17 @@ export function createExamPage(exam, { progressRoot }) {
    * Otherwise a question would vanish from "Unanswered" before you read the explanation.
    */
   const applyFilters = () => {
-    matches = filterQuestions(questions, panel.getFilters(), getStatus);
+    const matches = filterQuestions(questions, panel.getFilters(), { examId: exam.id, getStatus });
+    pages = createPages(matches, questions);
     panel.setMatchCount(matches.length);
-    view.setQuestions(matches, questions.length);
+    view.setPages(pages, questions.length);
   };
 
   const downloadMatches = async () => {
-    const { length } = matches;
+    const { length } = pages.flatMap((page) => page.questions);
     if (length > PRINT.CONFIRM_ABOVE && !confirm(STRINGS.print.confirm(length))) return;
     try {
-      await printQuestions(matches, exam.printTitle);
+      await printPages(pages, exam.printTitle);
     } catch (error) {
       console.error(error);
       alert(STRINGS.print.error);
@@ -70,7 +72,13 @@ export function createExamPage(exam, { progressRoot }) {
   return {
     filters,
     practice,
-    async show() {
+    /** Shows only the questions about a topic, or keeps the current filters when it is null. */
+    async show(topic) {
+      if (topic) {
+        panel.selectTopic(topic);
+        // While the questions are still loading, load() applies the filters.
+        if (questions.length > 0) applyFilters();
+      }
       loading ??= load();
       await loading;
       renderProgress();

@@ -54,7 +54,21 @@ export function createFilterPanel(root, { domains, onChange, onDownload }) {
 
   const skillCount = (id) => counts.get(id) ?? 0;
 
+  const skillRows = (skills) =>
+    skills.map(({ id, name }) => {
+      const { input, row } = checkRow(name, 'check-row', () => skillCount(id), (isOn) => {
+        toggle(filters.skills, id, isOn);
+        update();
+      });
+      syncers.push(() => {
+        input.checked = filters.skills.has(id);
+      });
+      return row;
+    });
+
+  /** A domain without a name shows only its skills. */
   const domainGroup = (domain) => {
+    if (!domain.name) return el('div', { class: 'domain' }, skillRows(domain.skills));
     const head = checkRow(
       domain.name,
       'check-row is-domain',
@@ -69,17 +83,12 @@ export function createFilterPanel(root, { domains, onChange, onDownload }) {
       head.input.checked = selected === domain.skills.length;
       head.input.indeterminate = selected > 0 && selected < domain.skills.length;
     });
-    const skills = domain.skills.map(({ id, name }) => {
-      const { input, row } = checkRow(name, 'check-row', () => skillCount(id), (isOn) => {
-        toggle(filters.skills, id, isOn);
-        update();
-      });
-      syncers.push(() => {
-        input.checked = filters.skills.has(id);
-      });
-      return row;
-    });
-    return el('div', { class: 'domain' }, head.row, el('div', { class: 'skills' }, skills));
+    return el(
+      'div',
+      { class: 'domain' },
+      head.row,
+      el('div', { class: 'skills' }, skillRows(domain.skills)),
+    );
   };
 
   const search = el('input', {
@@ -93,6 +102,33 @@ export function createFilterPanel(root, { domains, onChange, onDownload }) {
   });
   syncers.push(() => {
     if (search.value !== filters.search) search.value = filters.search;
+  });
+
+  /** Shown only while the questions are limited to a topic, after following a practice link. */
+  const topicName = el('span', {});
+  const topicButton = el(
+    'button',
+    {
+      type: 'button',
+      class: 'topic-filter',
+      onclick: () => {
+        filters.topic = null;
+        update();
+      },
+    },
+    topicName,
+    el('span', { 'aria-hidden': 'true' }, TEXT.removeIcon),
+  );
+  const topicField = el(
+    'div',
+    { class: 'field' },
+    el('span', { class: 'field-label' }, TEXT.topic),
+    topicButton,
+  );
+  syncers.push(() => {
+    topicField.hidden = filters.topic === null;
+    topicName.textContent = filters.topic?.name ?? '';
+    topicButton.setAttribute('aria-label', TEXT.removeTopic(filters.topic?.name));
   });
 
   const clearButton = el(
@@ -127,6 +163,7 @@ export function createFilterPanel(root, { domains, onChange, onDownload }) {
 
   root.replaceChildren(
     el('div', { class: 'filter-head' }, el('h2', {}, TEXT.title, ' ', matchCount), clearButton, downloadButton),
+    topicField,
     el('label', { class: 'field' }, el('span', { class: 'field-label' }, TEXT.search), search),
     chipGroup(TEXT.difficulty, 'difficulties', DIFFICULTIES),
     chipGroup(TEXT.status, 'statuses', named(Object.values(STATUS), TEXT.statusNames)),
@@ -134,13 +171,18 @@ export function createFilterPanel(root, { domains, onChange, onDownload }) {
     el(
       'fieldset',
       { class: 'filter-group' },
-      el('legend', {}, TEXT.topics),
+      el('legend', {}, domains.some(({ name }) => name) ? TEXT.topics : TEXT.skillsOnly),
       domains.map(domainGroup),
     ),
   );
 
   return {
     getFilters: () => filters,
+    /** Replaces all filters with this topic. The caller updates the list of questions. */
+    selectTopic(topic) {
+      filters = { ...createFilters(), topic };
+      syncers.forEach((sync) => sync());
+    },
     /** Shows how many questions match the current filters. */
     setMatchCount(count) {
       matchCount.textContent = TEXT.matchCount(count);

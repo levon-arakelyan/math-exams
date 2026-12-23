@@ -19,7 +19,7 @@ export function isValidFormula(tex) {
 }
 
 /**
- * Renders stored markup. `getPicture(name)` returns { src, width, height } or undefined.
+ * Renders stored markup. `getPicture(name)` returns { src, width, height, alt? } or undefined.
  * A picture without `src` appears as soon as its `load()` has returned one.
  */
 export function renderMarkup(source, getPicture) {
@@ -29,13 +29,13 @@ export function renderMarkup(source, getPicture) {
     if (type === PART.UNDERLINE) return el('u', {}, value);
     const picture = getPicture(value);
     if (!picture) return null;
-    const { src, load, width, height } = picture;
+    const { src, load, width, height, alt = STRINGS.practice.pictureAlt } = picture;
     const image = el('img', {
       class: type === PART.PENDING ? 'picture is-pending' : 'picture',
       src,
       width,
       height,
-      alt: STRINGS.practice.pictureAlt,
+      alt,
     });
     if (!src) {
       load().then(

@@ -114,6 +114,29 @@
     border-radius: var(--radius-full);
   }
 
+  .sheet-exercise-question {
+    display: flex;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+    break-inside: avoid;
+  }
+
+  .sheet-options.is-fitted {
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    margin-top: 0;
+  }
+
+  .is-fitted .sheet-letter {
+    display: inline;
+    width: auto;
+    height: auto;
+    border: 0;
+  }
+
+  .is-fitted .sheet-letter::after {
+    content: ")";
+  }
+
   .sheet-blank {
     display: flex;
     align-items: flex-end;
@@ -169,7 +192,28 @@
     border: var(--border) solid var(--color-line-strong);
   }
 
+  /* Six answers such as "Ճիշտ է" fit next to each other. */
+  .sheet-answers .is-exercises :is(th, td) {
+    padding-inline: var(--space-1);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  .sheet-answers .is-exercises th:first-child {
+    width: var(--width-print-exercise-number);
+  }
+
   .sheet-answers th {
+    width: var(--width-print-answer-number);
+    text-align: right;
+  }
+
+  .sheet-answers thead th {
+    width: auto;
+    text-align: left;
+  }
+
+  .sheet-answers thead th:first-child {
     width: var(--width-print-answer-number);
     text-align: right;
   }

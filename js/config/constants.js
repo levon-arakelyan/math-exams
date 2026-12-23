@@ -16,6 +16,8 @@ export const BANK = {
   UPLOAD_DIR: 'data/sat',
   IMAGES_DIR: 'images',
   QUESTIONS_FILE: 'questions.json',
+  /** The lessons of the Topics page. Their list is in topics.js. */
+  TOPICS_FILE: 'data/topics/topics.json',
   /** LaTeX you typed for bitmap formulas, by image fingerprint, so you only type it once. */
   FORMULAS_FILE: 'formulas.json',
   toUrl: fromRoot,
@@ -54,6 +56,8 @@ export const IMAGE = {
   EXTENSION: 'webp',
   /** 1 makes Chromium encode losslessly, which suits graphs and line art. */
   QUALITY: 1,
+  /** Types of all pictures the site shows, by file extension. */
+  MIME_BY_EXTENSION: { webp: 'image/webp', svg: 'image/svg+xml' },
 };
 
 export const BROWSER_DB = {
@@ -175,13 +179,33 @@ export const TEXT_CORRECTIONS = [
 
 export const PART_NAMES = { FORMULA: 'formula', FIGURE: 'figure' };
 
+/** Also the values of aria-sort. */
+export const SORT_DIRECTION = { ASCENDING: 'ascending', DESCENDING: 'descending' };
+
+/** The list of all topics. It is sorted by name, by category, or by the ID of an exam. */
+export const TOPIC_LIST = { PAGE_SIZE: 20, NAME_KEY: 'name', CATEGORY_KEY: 'category' };
+
+/** The order of the topics when the page is opened. */
+export const DEFAULT_TOPIC_SORT = { key: TOPIC_LIST.NAME_KEY, direction: SORT_DIRECTION.ASCENDING };
+
+/** Exercises show their answers in the first of these numbers of columns that fits. */
+export const EXERCISE = { OPTION_COLUMNS: [4, 2, 1] };
+
 /** The PDF for students. Its look is in css/print.css. */
 export const PRINT = {
   /** Larger PDFs are slow to prepare, so the app asks first. */
   CONFIRM_ABOVE: 100,
   /** Options are printed in two columns when no line of them is longer than this, as stored. */
   SHORT_OPTION_LENGTH: 40,
+  /** Columns for the options of an exercise, by the length of the longest one as printed. */
+  EXERCISE_OPTION_COLUMNS: [
+    { columns: 4, maxLength: 14 },
+    { columns: 2, maxLength: 40 },
+    { columns: 1, maxLength: Infinity },
+  ],
   MAX_ANSWER_COLUMNS: 5,
+  /** Rows of exercises are wider: they hold the answers of several questions. */
+  MAX_EXERCISE_ANSWER_COLUMNS: 2,
   MIN_ANSWERS_PER_COLUMN: 10,
 };
 

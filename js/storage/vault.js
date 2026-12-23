@@ -63,7 +63,8 @@ export const getPictureUrl = (path) => pictureUrls.get(path) ?? null;
 export function loadPicture(path) {
   if (!pictureLoads.has(path)) {
     const load = fetchDecrypted(path).then((bytes) => {
-      const url = URL.createObjectURL(new Blob([bytes], { type: IMAGE.MIME }));
+      const type = IMAGE.MIME_BY_EXTENSION[path.split('.').at(-1)];
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
       pictureUrls.set(path, url);
       return url;
     });
