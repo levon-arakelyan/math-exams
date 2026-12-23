@@ -1,0 +1,9 @@
+.claude
+# Readable questions: only the copies in encrypted/ go to GitHub
+/data/
+questions-sample.pdf
+problem_solving.pdf
+algebra.pdf
+node_modules/
+advanced_math.pdf
+geometry.pdf

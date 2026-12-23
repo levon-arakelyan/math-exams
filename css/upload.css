@@ -1,0 +1,168 @@
+.dialog {
+  width: min(var(--width-dialog), calc(100% - var(--space-5)));
+  max-height: var(--height-dialog);
+  padding: 0;
+  color: inherit;
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.dialog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.dropzone {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+  border: var(--border-strong) dashed var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.dropzone input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+
+.dropzone:hover,
+.dropzone.is-over,
+.dropzone:focus-within {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.dropzone span {
+  color: var(--color-ink-soft);
+}
+
+.working {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6) 0;
+}
+
+.working progress {
+  width: 100%;
+  accent-color: var(--color-accent);
+}
+
+.review-count {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+}
+
+.review-list,
+.review-item,
+.review-preview,
+.formulas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.review-item {
+  padding: var(--space-5);
+  /* Keeps the item clear of the sticky header when it is scrolled to. */
+  scroll-margin-top: calc(var(--size-control) + var(--space-7));
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.review-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.review-fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.review-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.review-item summary {
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+
+.review-item details > * + * {
+  margin-top: var(--space-3);
+}
+
+.formulas {
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-paper);
+  border-radius: var(--radius-sm);
+}
+
+.formula-row {
+  display: grid;
+  grid-template-columns: var(--width-formula-image) minmax(0, 1fr) var(--width-formula-image) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.formula-row img {
+  max-width: 100%;
+  height: auto;
+  background: var(--color-surface);
+}
+
+.dialog-foot {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border-top: var(--border) solid var(--color-line);
+}
+
+.dialog-foot [role="alert"] {
+  grid-column: 1 / -1;
+}
+
+.dialog-foot [role="alert"]:empty {
+  display: none;
+}
+
+@media (max-width: 48rem) {
+  .review-fields,
+  .formula-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

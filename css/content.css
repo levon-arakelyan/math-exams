@@ -1,0 +1,62 @@
+/* Rendered question text: paragraphs, formulas, tables, and pictures */
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  font-size: var(--text-reading);
+  line-height: var(--leading-reading);
+}
+
+/* Long formulas scroll inside their paragraph instead of widening the page. */
+.content p {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.content u {
+  text-underline-offset: var(--space-1);
+}
+
+.formula .katex {
+  font-size: var(--formula-scale);
+}
+
+.picture {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  /* Lets a colored answer option show through the picture's white background. */
+  mix-blend-mode: multiply;
+}
+
+.picture.is-pending {
+  outline: var(--border-strong) dashed var(--color-incorrect);
+  outline-offset: var(--border-strong);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.content table {
+  margin: 0 auto;
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+
+.content th,
+.content td {
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+  border: var(--border) solid var(--color-line-strong);
+}
+
+.content th {
+  background: var(--color-paper);
+}
+
+.content td:first-child {
+  font-weight: var(--weight-medium);
+  text-align: left;
+}

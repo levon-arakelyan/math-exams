@@ -1,0 +1,24 @@
+/* The password form shown before the questions */
+.gate {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-4);
+  width: min(100%, var(--width-gate));
+  margin: var(--space-7) auto;
+}
+
+form.gate {
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.gate-error {
+  color: var(--color-incorrect);
+}
+
+.gate-error:empty {
+  display: none;
+}

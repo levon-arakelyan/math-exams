@@ -1,0 +1,109 @@
+import { STRINGS } from '../config/strings.js';
+import { DIFFICULTIES, getDifficulty, getDomainOfSkill, getSkill } from '../config/taxonomy.js';
+import { answersToTex } from '../services/answer-checker.js';
+import { difficultyMeter, el } from './dom.js';
+import { renderFormula } from './markup-view.js';
+import { createMarkupRenderer } from './question-markup.js';
+
+const TEXT = STRINGS.practice;
+
+/** Renders one question. `attempt` is null until it has been answered. */
+export function createQuestionCard(question, attempt, { onAnswer, onReset }) {
+  const isTyped = question.options.length === 0;
+  const render = createMarkupRenderer(question);
+
+  return el(
+    'article',
+    { class: 'card' },
+    el(
+      'header',
+      { class: 'card-head' },
+      el(
+        'div',
+        {},
+        el('p', { class: 'card-domain' }, getDomainOfSkill(question.skill)?.name),
+        el('h2', {}, getSkill(question.skill)?.name),
+      ),
+      el(
+        'div',
+        { class: 'card-meta' },
+        difficultyMeter(getDifficulty(question.difficulty), DIFFICULTIES),
+        el('span', { class: 'card-id' }, TEXT.idLabel(question.id)),
+      ),
+    ),
+    render(question.question),
+    isTyped
+      ? typedAnswer(attempt, onAnswer)
+      : el(
+          'div',
+          { class: 'options' },
+          question.options.map((option) => optionButton(question, option, attempt, render, onAnswer)),
+        ),
+    attempt && resultPanel(question, attempt, isTyped, render, onReset),
+  );
+}
+
+function optionButton(question, { letter, content }, attempt, render, onAnswer) {
+  let state = '';
+  if (attempt && letter === question.correctAnswer) state = 'is-correct';
+  else if (attempt && letter === attempt.answer) state = 'is-incorrect';
+  return el(
+    'button',
+    {
+      type: 'button',
+      class: `option ${state}`,
+      disabled: Boolean(attempt),
+      onclick: () => onAnswer(letter),
+    },
+    el('span', { class: 'letter' }, letter),
+    render(content),
+  );
+}
+
+function typedAnswer(attempt, onAnswer) {
+  const input = el('input', {
+    class: 'input',
+    type: 'text',
+    autocomplete: 'off',
+    placeholder: TEXT.typedPlaceholder,
+    value: attempt?.answer ?? '',
+    disabled: Boolean(attempt),
+    required: true,
+  });
+  return el(
+    'form',
+    {
+      class: 'typed',
+      onsubmit: (event) => {
+        event.preventDefault();
+        const answer = input.value.trim();
+        if (answer) onAnswer(answer);
+      },
+    },
+    el('label', { class: 'field' }, el('span', { class: 'field-label' }, TEXT.typedLabel), input),
+    attempt ? null : el('button', { type: 'submit', class: 'button is-primary' }, TEXT.check),
+  );
+}
+
+function resultPanel(question, attempt, isTyped, render, onReset) {
+  const answer = isTyped
+    ? answersToTex(question.correctAnswer).flatMap((tex, i) => [i > 0 ? ', ' : null, renderFormula(tex)])
+    : [question.correctAnswer];
+  return el(
+    'section',
+    { class: `result ${attempt.isCorrect ? 'is-correct' : 'is-incorrect'}` },
+    el(
+      'div',
+      { class: 'result-head' },
+      el(
+        'p',
+        { class: 'result-text', tabIndex: -1 },
+        el('strong', {}, attempt.isCorrect ? TEXT.correct : TEXT.incorrect),
+        attempt.isCorrect ? null : el('span', {}, TEXT.correctAnswerIs, answer),
+      ),
+      el('button', { type: 'button', class: 'button', onclick: onReset }, TEXT.reset),
+    ),
+    el('h3', {}, TEXT.explanation),
+    question.explanation ? render(question.explanation) : el('p', {}, TEXT.noExplanation),
+  );
+}

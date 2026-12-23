@@ -1,0 +1,2 @@
+# Encrypted files must never get their line endings changed.
+encrypted/** binary

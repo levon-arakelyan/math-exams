@@ -1,0 +1,124 @@
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-surface);
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.brand h1 {
+  font-size: var(--text-lg);
+}
+
+.brand small {
+  margin-left: var(--space-1);
+  color: var(--color-ink-soft);
+  font-size: var(--text-md);
+  font-weight: normal;
+}
+
+.menu {
+  display: flex;
+  gap: var(--space-1);
+  margin-right: auto;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control);
+  padding: 0 var(--space-4);
+  color: var(--color-ink-soft);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.menu-link:hover {
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+.menu-link[aria-current] {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.progress {
+  color: var(--color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: var(--width-sidebar) minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-5);
+}
+
+.filter-toggle {
+  display: none;
+}
+
+.filters {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+/* Exactly as tall as the filters: its own content doesn't count, a long question scrolls inside. */
+.practice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  contain: size;
+}
+
+.practice > .card,
+.practice > .empty {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Media queries can't read custom properties: 64rem is where the sidebar stops fitting. */
+@media (max-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .practice {
+    contain: none;
+  }
+
+  .practice > .card,
+  .practice > .empty {
+    flex: none;
+  }
+
+  .filter-toggle {
+    display: block;
+    justify-self: start;
+  }
+
+  .filters:not(.is-open) {
+    display: none;
+  }
+
+  .topbar {
+    padding-inline: var(--space-4);
+  }
+}

@@ -1,0 +1,176 @@
+/* The printed question sheet. It exists only while the print window is open. */
+.sheet {
+  display: none;
+}
+
+/* @page can't read custom properties, so the paper size and margins are set here. */
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+
+  /* Empty boxes keep the browser from printing its own date and title. */
+  @top-left {
+    content: "";
+  }
+
+  @top-center {
+    content: "";
+  }
+
+  @top-right {
+    content: "";
+  }
+
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    color: #555;
+    font: 9pt "Segoe UI", system-ui, sans-serif;
+  }
+}
+
+@media print {
+  body:has(> .sheet) {
+    background: none;
+  }
+
+  body:has(> .sheet) > :not(.sheet) {
+    display: none;
+  }
+
+  .sheet {
+    --color-ink: #000;
+    --color-line-strong: #777;
+    --text-reading: 10.5pt;
+    --text-md: 10pt;
+    --leading-reading: 1.5;
+
+    display: block;
+    color: var(--color-ink);
+    font-size: var(--text-reading);
+  }
+
+  .sheet h1,
+  .sheet h2 {
+    margin-bottom: var(--space-4);
+    text-align: center;
+  }
+
+  /* A question moves to the next page unless it is longer than a page. */
+  .sheet-question {
+    display: flex;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding: var(--space-4);
+    border: var(--border) solid var(--color-line-strong);
+    border-radius: var(--radius-sm);
+    break-inside: avoid;
+    box-decoration-break: clone;
+  }
+
+  .sheet-number {
+    flex: none;
+    min-width: var(--size-print-number);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+  }
+
+  .sheet-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sheet-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-3);
+  }
+
+  .sheet-options.is-short {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sheet-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    break-inside: avoid;
+  }
+
+  .sheet-option .content {
+    min-width: 0;
+  }
+
+  .sheet-letter {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--size-print-letter);
+    height: var(--size-print-letter);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    border: var(--border) solid var(--color-ink);
+    border-radius: var(--radius-full);
+  }
+
+  .sheet-blank {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+    font-weight: var(--weight-medium);
+  }
+
+  .sheet-line {
+    width: var(--width-print-line);
+    border-bottom: var(--border) solid var(--color-ink);
+  }
+
+  .sheet .content p,
+  .sheet .table-scroll {
+    overflow: visible;
+  }
+
+  .sheet .content th {
+    background: none;
+  }
+
+  /* Blending would make the browser print the page as a picture. */
+  .sheet .picture {
+    zoom: var(--scale-print-picture);
+    mix-blend-mode: normal;
+    break-inside: avoid;
+  }
+
+  .sheet-answers {
+    break-before: page;
+  }
+
+  .sheet-answer-columns {
+    column-gap: var(--space-5);
+    margin: 0 auto;
+  }
+
+  .sheet-answers table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .sheet-answers tr {
+    break-inside: avoid;
+  }
+
+  .sheet-answers th,
+  .sheet-answers td {
+    padding: var(--space-1) var(--space-2);
+    border: var(--border) solid var(--color-line-strong);
+  }
+
+  .sheet-answers th {
+    width: var(--width-print-answer-number);
+    text-align: right;
+  }
+}
