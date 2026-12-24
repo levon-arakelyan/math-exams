@@ -1,17 +1,11 @@
-import { ANSWER_TYPE, PRINT } from '../config/constants.js';
-import { STRINGS } from '../config/strings.js';
-import { answersToTex } from '../services/answer-checker.js';
-import { getAnswerType } from '../services/filters.js';
+import { PRINT } from '../config/constants.js';
+import { EXAM_STRINGS } from '../config/strings.js';
 import { loadPicture } from '../storage/vault.js';
 import { el } from './dom.js';
-import { renderFormula } from './markup-view.js';
+import { createAnswerPages, isTyped } from './print-answers.js';
 import { createMarkupRenderer } from './question-markup.js';
 
-const TEXT = STRINGS.print;
-
-const isTyped = (question) => getAnswerType(question) === ANSWER_TYPE.TYPED;
-
-function questionBox(question, number) {
+function questionBox(question, number, text) {
   const isShort = question.options.every(({ content }) =>
     content.split('\n').every((line) => line.length <= PRINT.SHORT_OPTION_LENGTH),
   );
@@ -19,26 +13,27 @@ function questionBox(question, number) {
     'article',
     { class: 'sheet-question' },
     el('span', { class: 'sheet-number' }, String(number)),
-    questionBody(question, isShort ? 'sheet-options is-short' : 'sheet-options'),
+    questionBody(question, isShort ? 'sheet-options is-short' : 'sheet-options', text),
   );
 }
 
-function questionBody(question, optionsClass) {
-  const render = createMarkupRenderer(question);
+function questionBody(question, optionsClass, text) {
+  const render = createMarkupRenderer(question, text.practice.pictureAlt);
   return el(
     'div',
     { class: 'sheet-body' },
     render(question.question),
     isTyped(question)
-      ? el('p', { class: 'sheet-blank' }, TEXT.answerBlank, el('span', { class: 'sheet-line' }))
+      ? el('p', { class: 'sheet-blank' }, text.print.answerBlank, el('span', { class: 'sheet-line' }))
       : el(
           'div',
           { class: optionsClass },
-          question.options.map(({ letter, content }) =>
+          question.options.map(({ letter, content }, i) =>
             el(
               'div',
               { class: 'sheet-option' },
-              letter ? el('span', { class: 'sheet-letter' }, letter) : null,
+              // Options without a letter, such as true and false, are numbered like the others.
+              el('span', { class: 'sheet-letter' }, letter ?? String(i + 1)),
               render(content),
             ),
           ),
@@ -54,7 +49,7 @@ function getPrintedLength(node) {
 }
 
 /** The shared condition once, then the questions, each with its options in as few rows as fit. */
-function exerciseBox({ exercise, questions }, number) {
+function exerciseBox({ exercise, questions }, number, text) {
   return el(
     'article',
     { class: 'sheet-question' },
@@ -62,9 +57,9 @@ function exerciseBox({ exercise, questions }, number) {
     el(
       'div',
       { class: 'sheet-body' },
-      el('div', { class: 'condition' }, createMarkupRenderer(exercise)(exercise.condition)),
+      el('div', { class: 'condition' }, createMarkupRenderer(exercise, text.practice.pictureAlt)(exercise.condition)),
       questions.map((question, i) => {
-        const body = questionBody(question, 'sheet-options is-fitted');
+        const body = questionBody(question, 'sheet-options is-fitted', text);
         const longest = Math.max(
           0,
           ...[...body.querySelectorAll('.sheet-option .content')].map(getPrintedLength),
@@ -74,7 +69,7 @@ function exerciseBox({ exercise, questions }, number) {
         return el(
           'div',
           { class: 'sheet-exercise-question' },
-          el('span', { class: 'exercise-number' }, STRINGS.practice.questionNumber(i + 1)),
+          el('span', { class: 'exercise-number' }, text.practice.questionNumber(i + 1)),
           body,
         );
       }),
@@ -82,54 +77,9 @@ function exerciseBox({ exercise, questions }, number) {
   );
 }
 
-function answerCell(question) {
-  const answer = isTyped(question)
-    ? answersToTex(question.correctAnswer).flatMap((tex, i) => [
-        i > 0 ? TEXT.answerSeparator : null,
-        renderFormula(tex),
-      ])
-    : question.correctAnswer;
-  return el('td', {}, answer);
-}
-
-const answerRow = ({ questions }, number) =>
-  el('tr', {}, el('th', { scope: 'row' }, String(number)), questions.map(answerCell));
-
-/** Numbers the questions of an exercise above their answers. */
-const answerHead = (questionCount) =>
-  el(
-    'thead',
-    {},
-    el(
-      'tr',
-      {},
-      el('th', { scope: 'col' }, TEXT.exerciseColumn),
-      Array.from({ length: questionCount }, (_, i) => el('th', { scope: 'col' }, String(i + 1))),
-    ),
-  );
-
-/** One long table that flows down each column. A short one uses fewer columns, not short ones. */
-function answerTable(pages) {
-  const hasExercises = pages.some(({ exercise }) => exercise);
-  const maxColumns = hasExercises ? PRINT.MAX_EXERCISE_ANSWER_COLUMNS : PRINT.MAX_ANSWER_COLUMNS;
-  const columns = Math.min(maxColumns, Math.ceil(pages.length / PRINT.MIN_ANSWERS_PER_COLUMN));
-  const list = el(
-    'div',
-    { class: 'sheet-answer-columns' },
-    el(
-      'table',
-      { class: hasExercises ? 'is-exercises' : '' },
-      hasExercises ? answerHead(Math.max(...pages.map(({ questions }) => questions.length))) : null,
-      el('tbody', {}, pages.map((page, i) => answerRow(page, i + 1))),
-    ),
-  );
-  list.style.columnCount = columns;
-  list.style.width = `calc(100% * ${columns} / ${maxColumns})`;
-  return el('section', { class: 'sheet-answers' }, el('h2', {}, TEXT.answersTitle), list);
-}
-
 /** Opens the browser's print window with the questions and, on the last pages, their answers. */
-export async function printPages(pages, title) {
+export async function printPages(pages, title, language) {
+  const text = EXAM_STRINGS[language];
   const questions = pages.flatMap((page) => page.questions);
   const exercises = pages.map(({ exercise }) => exercise).filter(Boolean);
   // Loaded pictures are placed at once, so none can be missing from the PDF.
@@ -138,12 +88,11 @@ export async function printPages(pages, title) {
   );
   const sheet = el(
     'div',
-    { class: 'sheet' },
+    { class: 'sheet', lang: language },
     el('h1', {}, title),
     pages.map((page, i) =>
-      page.exercise ? exerciseBox(page, i + 1) : questionBox(page.questions[0], i + 1),
+      page.exercise ? exerciseBox(page, i + 1, text) : questionBox(page.questions[0], i + 1, text),
     ),
-    answerTable(pages),
   );
   const pageTitle = document.title;
   const cleanUp = () => {
@@ -157,12 +106,14 @@ export async function printPages(pages, title) {
       ...[...document.fonts].map((font) => font.load()),
       ...[...sheet.querySelectorAll('img')].map((image) => image.decode()),
     ]);
+    // Needs the fonts, because it measures the answers.
+    sheet.append(createAnswerPages(pages, text));
   } catch (error) {
     cleanUp();
     throw error;
   }
   // The browser suggests the page title as the file name.
-  document.title = TEXT.fileName(title, questions.length);
+  document.title = text.print.fileName(title, questions.length);
   window.addEventListener('afterprint', cleanUp, { once: true });
   window.print();
 }

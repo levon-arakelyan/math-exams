@@ -1,5 +1,5 @@
 import { PRINT, STATUS } from '../config/constants.js';
-import { STRINGS } from '../config/strings.js';
+import { EXAM_STRINGS } from '../config/strings.js';
 import { createPages } from '../services/exercises.js';
 import { filterQuestions } from '../services/filters.js';
 import { getStatus } from '../storage/progress-store.js';
@@ -11,8 +11,9 @@ import { printPages } from './print-sheet.js';
 
 /** The filters and questions of one exam. Questions are loaded the first time it is shown. */
 export function createExamPage(exam, { progressRoot }) {
-  const filters = el('aside', { id: 'filters', class: 'filters' });
-  const practice = el('main', { id: 'practice', class: 'practice' });
+  const text = EXAM_STRINGS[exam.language];
+  const filters = el('aside', { id: 'filters', class: 'filters', lang: exam.language });
+  const practice = el('main', { id: 'practice', class: 'practice', lang: exam.language });
   let questions = [];
   let pages = [];
   let loading = null;
@@ -23,7 +24,8 @@ export function createExamPage(exam, { progressRoot }) {
     // Loading may finish after another exam was opened.
     if (!isVisible()) return;
     const answered = questions.filter(({ id }) => getStatus(id) !== STATUS.UNANSWERED).length;
-    progressRoot.textContent = STRINGS.app.progress(answered, questions.length);
+    progressRoot.lang = exam.language;
+    progressRoot.textContent = text.app.progress(answered, questions.length);
   };
 
   /**
@@ -39,24 +41,25 @@ export function createExamPage(exam, { progressRoot }) {
 
   const downloadMatches = async () => {
     const { length } = pages.flatMap((page) => page.questions);
-    if (length > PRINT.CONFIRM_ABOVE && !confirm(STRINGS.print.confirm(length))) return;
+    if (length > PRINT.CONFIRM_ABOVE && !confirm(text.print.confirm(length))) return;
     try {
-      await printPages(pages, exam.printTitle);
+      await printPages(pages, exam.printTitle, exam.language);
     } catch (error) {
       console.error(error);
-      alert(STRINGS.print.error);
+      alert(text.print.error);
     }
   };
 
   const panel = createFilterPanel(filters, {
     domains: exam.domains,
+    language: exam.language,
     onChange: applyFilters,
     onDownload: downloadMatches,
   });
-  const view = createPracticeView(practice, { onProgressChange: renderProgress });
+  const view = createPracticeView(practice, { text, onProgressChange: renderProgress });
 
   const load = async () => {
-    practice.replaceChildren(el('p', { class: 'notice' }, STRINGS.app.loading));
+    practice.replaceChildren(el('p', { class: 'notice' }, text.app.loading));
     progressRoot.textContent = '';
     try {
       questions = await loadQuestions(exam.dataDir);
@@ -64,7 +67,7 @@ export function createExamPage(exam, { progressRoot }) {
       applyFilters();
     } catch (error) {
       console.error(error);
-      practice.replaceChildren(el('p', { class: 'notice is-error' }, STRINGS.app.loadError));
+      practice.replaceChildren(el('p', { class: 'notice is-error' }, text.app.loadError));
       loading = null;
     }
   };

@@ -54,9 +54,14 @@ In chapter 3, each question is a statement with the options `Ճիշտ է` and `�
 
 ## Edit the lessons
 
-The Topics page shows the lessons in `data/topics/topics.json`. Text uses the same markup as questions, and
-drawings are SVG files in `data/topics/images/`. To add a lesson, write it in `topics.json` and add the topic
-with the same ID to `js/config/topics.js`. Then encrypt, as for questions.
+The Topics page is in Armenian and English. The lessons are in `data/topics/topics.hy.json` (Armenian) and
+`data/topics/topics.json` (English). Text uses the same markup as questions, and drawings are SVG files in
+`data/topics/images/`. A drawing with words, decimals, or points has an Armenian copy, such as `parts.hy.svg`.
+
+To add a lesson, write it in both files under the same ID, and add the topic with this ID, both names, and both
+summaries to `js/config/topics.js`. When you change a lesson, change it in both files. Then encrypt, as for
+questions. Armenian lessons are written like the Միասնական books: tg, ctg, and arctg, a decimal comma (0,5), and
+points as (2; 3). The buttons and titles of the page are in `js/config/strings.js`.
 
 The `topics` list of a question holds the IDs of its topics: the main one first, and a second one only if the
 question needs it as much. Questions without this list belong to the topics that name their skill in `topics.js`.

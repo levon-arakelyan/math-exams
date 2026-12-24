@@ -1,4 +1,3 @@
-import { STRINGS } from '../config/strings.js';
 import { isAnswerCorrect } from '../services/answer-checker.js';
 import { getAttempt, resetAttempt, saveAttempt } from '../storage/progress-store.js';
 import { el } from './dom.js';
@@ -6,10 +5,12 @@ import { createExerciseCard, createExerciseQuestion } from './exercise-card.js';
 import { createQuestionCard } from './question-card.js';
 import { createQuestionNavigator } from './question-navigator.js';
 
-const TEXT = STRINGS.practice;
-
-/** Shows one page (a question or an exercise) at a time, with a row of squares above and below it. */
-export function createPracticeView(root, { onProgressChange }) {
+/**
+ * Shows one page (a question or an exercise) at a time, with a row of squares above and below it.
+ * `text` is one of EXAM_STRINGS.
+ */
+export function createPracticeView(root, { text, onProgressChange }) {
+  const TEXT = text.practice;
   let pages = [];
   let index = 0;
   let isBankEmpty = true;
@@ -35,10 +36,11 @@ export function createPracticeView(root, { onProgressChange }) {
     onProgressChange();
   };
 
-  const handlers = { onAnswer: answer, onReset: reset };
+  /** What every card needs. */
+  const context = { text, onAnswer: answer, onReset: reset };
 
-  const topNavigator = createQuestionNavigator({ label: TEXT.topNavigator, onSelect: goTo });
-  const bottomNavigator = createQuestionNavigator({ label: TEXT.bottomNavigator, onSelect: goTo });
+  const topNavigator = createQuestionNavigator({ text, label: TEXT.topNavigator, onSelect: goTo });
+  const bottomNavigator = createQuestionNavigator({ text, label: TEXT.bottomNavigator, onSelect: goTo });
 
   const updateNavigators = () => {
     topNavigator.update(pages, index);
@@ -46,7 +48,7 @@ export function createPracticeView(root, { onProgressChange }) {
   };
 
   const createCard = (question) =>
-    createQuestionCard(question, getAttempt(question.id), handlers);
+    createQuestionCard(question, getAttempt(question.id), context);
 
   /** Redraws one question without losing the place on the page, then focuses a part of it. */
   const refresh = (question, focusSelector) => {
@@ -54,7 +56,7 @@ export function createPracticeView(root, { onProgressChange }) {
     const old = root.querySelector(`[data-question="${CSS.escape(question.id)}"]`);
     const { scrollTop } = old;
     const next = exercise
-      ? createExerciseQuestion(question, questions.indexOf(question) + 1, handlers)
+      ? createExerciseQuestion(question, questions.indexOf(question) + 1, context)
       : createCard(question);
     old.replaceWith(next);
     next.scrollTop = scrollTop;
@@ -78,7 +80,7 @@ export function createPracticeView(root, { onProgressChange }) {
     updateNavigators();
     root.replaceChildren(
       topNavigator.node,
-      page.exercise ? createExerciseCard(page, handlers) : createCard(page.questions[0]),
+      page.exercise ? createExerciseCard(page, context) : createCard(page.questions[0]),
       bottomNavigator.node,
     );
   }

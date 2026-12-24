@@ -65,7 +65,7 @@ function generatePassword() {
 /** Without these files in data/, encrypting would drop content that exists only in encrypted/. */
 async function checkSources() {
   const files = EXAMS.map(({ dataDir }) => `${dataDir}/${BANK.QUESTIONS_FILE}`);
-  for (const file of [...files, BANK.TOPICS_FILE]) {
+  for (const file of [...files, ...Object.values(BANK.TOPICS_FILES)]) {
     if (!(await exists(file))) throw new Error(`${file} is missing. Run "decrypt" first. Nothing was changed.`);
     JSON.parse(await readFile(inRoot(file), 'utf8'));
   }

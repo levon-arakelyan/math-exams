@@ -1,15 +1,13 @@
-import { STRINGS } from '../config/strings.js';
 import { getPageStatus } from '../services/exercises.js';
 import { getStatus } from '../storage/progress-store.js';
 import { el } from './dom.js';
-
-const TEXT = STRINGS.practice;
 
 /** An odd number of squares, so the current one can stand exactly in the middle. */
 const toOdd = (count) => Math.max(1, count % 2 === 0 ? count - 1 : count);
 
 /** One row: first, previous, as many squares as fit, next, last. A square is a page. */
-export function createQuestionNavigator({ label, onSelect }) {
+export function createQuestionNavigator({ text, label, onSelect }) {
+  const TEXT = text.practice;
   let pages = [];
   let index = 0;
   let capacity = 1;
@@ -22,7 +20,7 @@ export function createQuestionNavigator({ label, onSelect }) {
       {
         type: 'button',
         class: `jump is-${status}`,
-        'aria-label': getLabel(i + 1, STRINGS.filters.statusNames[status]),
+        'aria-label': getLabel(i + 1, text.filters.statusNames[status]),
         'aria-current': i === index ? 'true' : null,
         onclick: () => onSelect(i),
       },

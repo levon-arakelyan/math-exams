@@ -1,6 +1,9 @@
 const PROJECT_ROOT = new URL('../../', import.meta.url);
 const fromRoot = (path) => new URL(path, PROJECT_ROOT).href;
 
+/** Languages of the exam pages and the lessons, as in the `lang` attribute. */
+export const LANGUAGE = { ENGLISH: 'en', ARMENIAN: 'hy' };
+
 export const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 export const STATUS = { UNANSWERED: 'unanswered', CORRECT: 'correct', INCORRECT: 'incorrect' };
@@ -16,8 +19,11 @@ export const BANK = {
   UPLOAD_DIR: 'data/sat',
   IMAGES_DIR: 'images',
   QUESTIONS_FILE: 'questions.json',
-  /** The lessons of the Topics page. Their list is in topics.js. */
-  TOPICS_FILE: 'data/topics/topics.json',
+  /** The lessons of the Topics page by language. Their list is in topics.js. */
+  TOPICS_FILES: {
+    [LANGUAGE.ENGLISH]: 'data/topics/topics.json',
+    [LANGUAGE.ARMENIAN]: 'data/topics/topics.hy.json',
+  },
   /** LaTeX you typed for bitmap formulas, by image fingerprint, so you only type it once. */
   FORMULAS_FILE: 'formulas.json',
   toUrl: fromRoot,
@@ -179,11 +185,14 @@ export const TEXT_CORRECTIONS = [
 
 export const PART_NAMES = { FORMULA: 'formula', FIGURE: 'figure' };
 
+/** The language of the Topics page. This browser remembers the one that was chosen last. */
+export const TOPIC_LANGUAGE = { DEFAULT: LANGUAGE.ARMENIAN, STORAGE_KEY: 'topics-language' };
+
 /** Also the values of aria-sort. */
 export const SORT_DIRECTION = { ASCENDING: 'ascending', DESCENDING: 'descending' };
 
 /** The list of all topics. It is sorted by name, by category, or by the ID of an exam. */
-export const TOPIC_LIST = { PAGE_SIZE: 20, NAME_KEY: 'name', CATEGORY_KEY: 'category' };
+export const TOPIC_LIST = { NAME_KEY: 'name', CATEGORY_KEY: 'category' };
 
 /** The order of the topics when the page is opened. */
 export const DEFAULT_TOPIC_SORT = { key: TOPIC_LIST.NAME_KEY, direction: SORT_DIRECTION.ASCENDING };
@@ -207,6 +216,8 @@ export const PRINT = {
   /** Rows of exercises are wider: they hold the answers of several questions. */
   MAX_EXERCISE_ANSWER_COLUMNS: 2,
   MIN_ANSWERS_PER_COLUMN: 10,
+  /** Pixels left free below the answers, because printed heights are rounded differently. */
+  ANSWER_PAGE_RESERVE: 8,
 };
 
 export const ANSWER_CHECK = {

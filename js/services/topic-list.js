@@ -1,21 +1,23 @@
 import { SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
-import { TOPIC_CATEGORIES } from '../config/topics.js';
+import { getTopicName, TOPIC_CATEGORIES } from '../config/topics.js';
 import { isAboutTopic } from './filters.js';
 
 /** Empty values mean "all". Without a sort, topics keep the order of topics.js. */
 export const createTopicFilters = () => ({ search: '', exam: '', category: '' });
 
-export const getCategoryName = (id) => TOPIC_CATEGORIES.find((category) => category.id === id).name;
+export const getCategoryName = (id, language) =>
+  getTopicName(TOPIC_CATEGORIES.find((category) => category.id === id), language);
 
 export const isInExam = (topic, examId) => topic.exams.includes(examId);
 
 export const countQuestions = (topic, examId, questions) =>
   questions.filter((question) => isAboutTopic(question, topic, examId)).length;
 
+/** Words are looked for in both languages, whichever is shown. */
 export function filterTopics(topics, { search, exam, category }) {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   return topics.filter((topic) => {
-    const text = `${topic.name} ${topic.summary}`.toLowerCase();
+    const text = [topic.name, topic.armenianName, topic.summary, topic.armenianSummary].join(' ').toLowerCase();
     return (
       (!exam || isInExam(topic, exam)) &&
       (!category || topic.category === category) &&
@@ -26,19 +28,22 @@ export function filterTopics(topics, { search, exam, category }) {
 
 /** Text is sorted by letters. Every other key is the ID of an exam and is sorted by numbers. */
 const TEXT_OF = {
-  [TOPIC_LIST.NAME_KEY]: (topic) => topic.name,
-  [TOPIC_LIST.CATEGORY_KEY]: (topic) => getCategoryName(topic.category),
+  [TOPIC_LIST.NAME_KEY]: getTopicName,
+  [TOPIC_LIST.CATEGORY_KEY]: (topic, language) => getCategoryName(topic.category, language),
 };
 export const isTextKey = (key) => key in TEXT_OF;
 
-const compareNames = (a, b) => a.name.localeCompare(b.name);
-
-/** `getCount(topic, examId)` is used for the exams. Equal topics are always listed from A to Z. */
-export function sortTopics(topics, sort, getCount) {
+/**
+ * `getCount(topic, examId)` is used for the exams. Letters follow the alphabet of the language, and
+ * equal topics are always listed from the first letter to the last.
+ */
+export function sortTopics(topics, sort, getCount, language) {
   if (!sort) return topics;
-  const textOf = TEXT_OF[sort.key];
-  const compare = textOf
-    ? (a, b) => textOf(a).localeCompare(textOf(b))
+  const compareText = (textOf) => (a, b) =>
+    textOf(a, language).localeCompare(textOf(b, language), language);
+  const compareNames = compareText(getTopicName);
+  const compare = isTextKey(sort.key)
+    ? compareText(TEXT_OF[sort.key])
     : (a, b) => getCount(a, sort.key) - getCount(b, sort.key);
   const sign = sort.direction === SORT_DIRECTION.ASCENDING ? 1 : -1;
   return topics.toSorted((a, b) => sign * compare(a, b) || compareNames(a, b));
@@ -55,12 +60,4 @@ export function getNextSort(sort, key) {
   const directions = getDirections(key);
   const next = sort?.key === key ? directions[directions.indexOf(sort.direction) + 1] : directions[0];
   return next ? { key, direction: next } : null;
-}
-
-/** Returns the topics of a page. A page that no longer exists becomes the last one. */
-export function paginate(topics, wantedPage) {
-  const pageCount = Math.max(1, Math.ceil(topics.length / TOPIC_LIST.PAGE_SIZE));
-  const page = Math.min(wantedPage, pageCount);
-  const start = (page - 1) * TOPIC_LIST.PAGE_SIZE;
-  return { page, pageCount, start, items: topics.slice(start, start + TOPIC_LIST.PAGE_SIZE) };
 }

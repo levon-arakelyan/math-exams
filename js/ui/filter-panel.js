@@ -1,13 +1,13 @@
 import { ANSWER_TYPE, STATUS } from '../config/constants.js';
-import { STRINGS } from '../config/strings.js';
+import { EXAM_STRINGS } from '../config/strings.js';
 import { DIFFICULTIES } from '../config/taxonomy.js';
+import { getTopicName } from '../config/topics.js';
 import { createFilters } from '../services/filters.js';
 import { el } from './dom.js';
 
-const TEXT = STRINGS.filters;
-
-/** Renders the filters once. */
-export function createFilterPanel(root, { domains, onChange, onDownload }) {
+/** Renders the filters once, in one of the languages of EXAM_STRINGS. */
+export function createFilterPanel(root, { domains, language, onChange, onDownload }) {
+  const TEXT = EXAM_STRINGS[language].filters;
   let filters = createFilters();
   let counts = new Map();
   /** Functions that copy the current state into the inputs. */
@@ -127,8 +127,10 @@ export function createFilterPanel(root, { domains, onChange, onDownload }) {
   );
   syncers.push(() => {
     topicField.hidden = filters.topic === null;
-    topicName.textContent = filters.topic?.name ?? '';
-    topicButton.setAttribute('aria-label', TEXT.removeTopic(filters.topic?.name));
+    if (!filters.topic) return;
+    const name = getTopicName(filters.topic, language);
+    topicName.textContent = name;
+    topicButton.setAttribute('aria-label', TEXT.removeTopic(name));
   });
 
   const clearButton = el(
@@ -165,7 +167,7 @@ export function createFilterPanel(root, { domains, onChange, onDownload }) {
     el('div', { class: 'filter-head' }, el('h2', {}, TEXT.title, ' ', matchCount), clearButton, downloadButton),
     topicField,
     el('label', { class: 'field' }, el('span', { class: 'field-label' }, TEXT.search), search),
-    chipGroup(TEXT.difficulty, 'difficulties', DIFFICULTIES),
+    chipGroup(TEXT.difficulty, 'difficulties', named(DIFFICULTIES.map(({ id }) => id), TEXT.difficultyNames)),
     chipGroup(TEXT.status, 'statuses', named(Object.values(STATUS), TEXT.statusNames)),
     chipGroup(TEXT.answerType, 'answerTypes', named(Object.values(ANSWER_TYPE), TEXT.answerTypeNames)),
     el(

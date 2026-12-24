@@ -1,9 +1,33 @@
 /* The printed question sheet. It exists only while the print window is open. */
 .sheet {
+  --color-ink: #000;
+  --color-line-strong: #777;
+  --text-reading: 10.5pt;
+  --text-md: 10pt;
+  --leading-reading: 1.5;
+
   display: none;
+  color: var(--color-ink);
+  font-size: var(--text-reading);
 }
 
-/* @page can't read custom properties, so the paper size and margins are set here. */
+.sheet h1,
+.sheet h2 {
+  margin-bottom: var(--space-4);
+  text-align: center;
+}
+
+/* As large as the printed part of a page, to find out how many answers fit. */
+.sheet.is-measuring {
+  position: absolute;
+  display: block;
+  width: var(--width-print-page);
+  height: var(--height-print-page);
+  visibility: hidden;
+}
+
+/* @page can't read custom properties, so the paper size and margins are set here.
+   Without the margins, a page is as large as --width-print-page and --height-print-page. */
 @page {
   size: A4;
   margin: 14mm 14mm 16mm;
@@ -38,21 +62,7 @@
   }
 
   .sheet {
-    --color-ink: #000;
-    --color-line-strong: #777;
-    --text-reading: 10.5pt;
-    --text-md: 10pt;
-    --leading-reading: 1.5;
-
     display: block;
-    color: var(--color-ink);
-    font-size: var(--text-reading);
-  }
-
-  .sheet h1,
-  .sheet h2 {
-    margin-bottom: var(--space-4);
-    text-align: center;
   }
 
   /* A question moves to the next page unless it is longer than a page. */
@@ -165,56 +175,73 @@
     mix-blend-mode: normal;
     break-inside: avoid;
   }
+}
 
-  .sheet-answers {
-    break-before: page;
-  }
+/* The answers. These rules are not only for printing, because the answers are measured first. */
+.sheet-answers {
+  break-before: page;
+}
 
-  .sheet-answer-columns {
-    column-gap: var(--space-5);
-    margin: 0 auto;
-  }
+.sheet-answer-columns {
+  column-count: var(--columns);
+  column-gap: var(--space-5);
+  margin: 0 auto;
+}
 
-  .sheet-answers table {
-    width: 100%;
-    font-variant-numeric: tabular-nums;
-    table-layout: fixed;
-    border-collapse: collapse;
-  }
+/* One printed page of answers to exercises. */
+.sheet-answer-page {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+  margin: 0 auto;
+  /* The outer half of the last table line would be cut off at the edge of the page. */
+  padding-right: var(--border);
+}
 
-  .sheet-answers tr {
-    break-inside: avoid;
-  }
+.sheet-answer-page + .sheet-answer-page {
+  break-before: page;
+}
 
-  .sheet-answers th,
-  .sheet-answers td {
-    padding: var(--space-1) var(--space-2);
-    border: var(--border) solid var(--color-line-strong);
-  }
+.sheet-answers table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
 
-  /* Six answers such as "Ճիշտ է" fit next to each other. */
-  .sheet-answers .is-exercises :is(th, td) {
-    padding-inline: var(--space-1);
-    font-size: var(--text-xs);
-    white-space: nowrap;
-  }
+.sheet-answers tr {
+  break-inside: avoid;
+}
 
-  .sheet-answers .is-exercises th:first-child {
-    width: var(--width-print-exercise-number);
-  }
+.sheet-answers th,
+.sheet-answers td {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border) solid var(--color-line-strong);
+}
 
-  .sheet-answers th {
-    width: var(--width-print-answer-number);
-    text-align: right;
-  }
+/* Six answers such as "Ճիշտ է" fit next to each other. */
+.sheet-answers .is-exercises :is(th, td) {
+  padding-inline: var(--space-1);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
 
-  .sheet-answers thead th {
-    width: auto;
-    text-align: left;
-  }
+.sheet-answers .is-exercises th:first-child {
+  width: var(--width-print-exercise-number);
+}
 
-  .sheet-answers thead th:first-child {
-    width: var(--width-print-answer-number);
-    text-align: right;
-  }
+.sheet-answers th {
+  width: var(--width-print-answer-number);
+  text-align: right;
+}
+
+.sheet-answers thead th {
+  width: auto;
+  text-align: left;
+}
+
+.sheet-answers thead th:first-child {
+  width: var(--width-print-answer-number);
+  text-align: right;
 }

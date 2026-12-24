@@ -1,3 +1,6 @@
+import { LANGUAGE } from './constants.js';
+import { DIFFICULTIES } from './taxonomy.js';
+
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 export const STRINGS = {
@@ -21,9 +24,10 @@ export const STRINGS = {
     insecure: 'The questions can only be unlocked on an https address or on localhost. Open the site there instead.',
   },
   topics: {
-    name: 'Topics',
+    name: 'Թեմաներ/Topics',
     pageTitle: 'Math topics',
     title: 'Topics',
+    language: 'Language',
     list: {
       searchPlaceholder: 'Topic name or words',
       exam: 'Exam',
@@ -41,14 +45,6 @@ export const STRINGS = {
       notInExam: '–',
       unknownCount: '…',
       noMatches: 'No topics match these filters.',
-      shown: (first, last, total) =>
-        total === 0 ? '' : `${first}–${last} of ${plural(total, 'topic', 'topics')}`,
-      pages: 'Pages of topics',
-      page: (page, pageCount) => `Page ${page} of ${pageCount}`,
-      goFirst: { symbol: '«', label: 'First page' },
-      goPrevious: { symbol: '‹', label: 'Previous page' },
-      goNext: { symbol: '›', label: 'Next page' },
-      goLast: { symbol: '»', label: 'Last page' },
     },
     back: '‹ All topics',
     idea: 'The main idea',
@@ -82,6 +78,7 @@ export const STRINGS = {
     answerType: 'Answer type',
     topics: 'Domains and skills',
     skillsOnly: 'Skills',
+    difficultyNames: Object.fromEntries(DIFFICULTIES.map(({ id, name }) => [id, name])),
     statusNames: { unanswered: 'Unanswered', correct: 'Correct', incorrect: 'Incorrect' },
     answerTypeNames: { choice: 'Multiple choice', typed: 'Typed answer' },
   },
@@ -116,6 +113,7 @@ export const STRINGS = {
     answersTitle: 'Answers',
     answerSeparator: ' or ',
     exerciseColumn: '№',
+    noQuestion: '–',
     confirm: (count) =>
       `The PDF will have ${count} questions, so preparing it can take a while. Continue?`,
     error: 'The PDF could not be prepared because a picture or font did not load. Please try again.',
@@ -166,5 +164,139 @@ export const STRINGS = {
       question: 'Question text not found',
       explanation: 'Explanation not found',
     },
+  },
+};
+
+/** The filters in Armenian. */
+const ARMENIAN_FILTERS = {
+  title: 'Ֆիլտրեր',
+  matchCount: STRINGS.filters.matchCount,
+  toggle: 'Ֆիլտրեր',
+  clear: 'Մաքրել',
+  topic: 'Թեմա',
+  removeIcon: STRINGS.filters.removeIcon,
+  removeTopic: (name) => `Ցույց տալ բոլոր թեմաները, ոչ միայն «${name}»`,
+  download: 'Ներբեռնել',
+  downloadBusy: 'Պատրաստվում է…',
+  search: 'Որոնում',
+  searchPlaceholder: 'Հարցի համարը կամ բառեր',
+  difficulty: 'Բարդություն',
+  status: 'Կարգավիճակ',
+  answerType: 'Պատասխանի տեսակ',
+  topics: 'Բաժիններ',
+  skillsOnly: 'Բաժիններ',
+  difficultyNames: { easy: 'Հեշտ', medium: 'Միջին', hard: 'Բարդ' },
+  statusNames: { unanswered: 'Չպատասխանված', correct: 'Ճիշտ', incorrect: 'Սխալ' },
+  answerTypeNames: { choice: 'Ընտրովի', typed: 'Գրավոր' },
+};
+
+/** The question cards and the buttons around them in Armenian. */
+const ARMENIAN_PRACTICE = {
+  topNavigator: 'Հարցերի ցանկ, վերևում',
+  bottomNavigator: 'Հարցերի ցանկ, ներքևում',
+  goFirst: { symbol: STRINGS.practice.goFirst.symbol, label: 'Առաջինը' },
+  goPrevious: { symbol: STRINGS.practice.goPrevious.symbol, label: 'Նախորդը' },
+  goNext: { symbol: STRINGS.practice.goNext.symbol, label: 'Հաջորդը' },
+  goLast: { symbol: STRINGS.practice.goLast.symbol, label: 'Վերջինը' },
+  jumpTo: (index, status) => `Հարց ${index}, ${status}`,
+  jumpToExercise: (index, status) => `Վարժանք ${index}, ${status}`,
+  questionNumber: STRINGS.practice.questionNumber,
+  idLabel: (id) => `Համար ${id}`,
+  pictureAlt: 'Հարցի նկարը',
+  typedLabel: 'Ձեր պատասխանը',
+  check: 'Ստուգել',
+  correct: 'Ճիշտ է։',
+  incorrect: 'Սխալ է։',
+  correctAnswerIs: 'Ճիշտ պատասխանն է՝ ',
+  explanation: 'Բացատրություն',
+  noExplanation: 'Այս հարցը բացատրություն չունի։',
+  reset: 'Պատասխանել նորից',
+  noMatches: 'Այս ֆիլտրերին համապատասխանող հարցեր չկան',
+  noMatchesHint: 'Հեռացրեք որևէ ֆիլտր՝ ավելի շատ հարցեր տեսնելու համար։',
+  emptyBank: 'Հարցեր դեռ չկան',
+  emptyBankHint: 'Ավելացրեք հարցեր questions.json ֆայլում և գաղտնագրեք դրանք։',
+};
+
+const ARMENIAN_PRINT = {
+  fileName: (title, count) => `${title} - ${count} հարց`,
+  answerBlank: 'Պատասխան՝',
+  answersTitle: 'Պատասխաններ',
+  answerSeparator: ' կամ ',
+  exerciseColumn: STRINGS.print.exerciseColumn,
+  noQuestion: STRINGS.print.noQuestion,
+  confirm: (count) =>
+    `PDF-ում կլինի ${count} հարց, ուստի պատրաստումը կարող է որոշ ժամանակ տևել։ Շարունակե՞լ։`,
+  error: 'PDF-ը չհաջողվեց պատրաստել, քանի որ նկարներից կամ տառատեսակներից մեկը չբեռնվեց։ Փորձեք նորից։',
+};
+
+/** The Topics page in Armenian. */
+const ARMENIAN_TOPICS = {
+  pageTitle: 'Մաթեմատիկայի թեմաներ',
+  title: 'Թեմաներ',
+  language: 'Լեզու',
+  list: {
+    searchPlaceholder: 'Թեմայի անունը կամ բառեր',
+    exam: 'Քննություն',
+    allExams: 'Բոլոր քննությունները',
+    category: 'Բաժին',
+    allCategories: 'Բոլոր բաժինները',
+    sort: 'Դասավորել',
+    defaultOrder: 'Դասերի հերթականությամբ',
+    sortOption: (title, isText, direction) =>
+      `${title}՝ ${isText ? { ascending: 'Ա-ից Ֆ', descending: 'Ֆ-ից Ա' }[direction] : { ascending: 'սկզբում քիչ', descending: 'սկզբում շատ' }[direction]}`,
+    sortIcons: STRINGS.topics.list.sortIcons,
+    topic: 'Թեմա',
+    questions: (examName) => `${examName} հարցեր`,
+    practiceLabel: (topicName, examName, count) => `${topicName}. ${examName}, ${count} հարց`,
+    notInExam: STRINGS.topics.list.notInExam,
+    unknownCount: STRINGS.topics.list.unknownCount,
+    noMatches: 'Այս ֆիլտրերին համապատասխանող թեմաներ չկան։',
+  },
+  back: '‹ Բոլոր թեմաները',
+  idea: 'Հիմնական գաղափարը',
+  rules: 'Հիմնական բանաձևեր և կանոններ',
+  examples: 'Լուծված օրինակներ',
+  example: (number) => `Օրինակ ${number}`,
+  solution: 'Լուծում',
+  mistakes: 'Տարածված սխալներ',
+  practice: 'Հարցեր այս թեմայից',
+  practiceExam: (examName) => `${examName} հարցեր`,
+  practiceCount: (examName, count) => `${examName}՝ ${count} հարց`,
+  neighbors: 'Այլ թեմաներ',
+  previous: STRINGS.topics.previous,
+  next: STRINGS.topics.next,
+  loadError: 'Դասը չհաջողվեց բեռնել։ Վերաբեռնեք էջը և փորձեք նորից։',
+};
+
+/** The texts of the Topics page, by the language chosen there. */
+export const TOPICS_STRINGS = {
+  [LANGUAGE.ENGLISH]: STRINGS.topics,
+  [LANGUAGE.ARMENIAN]: ARMENIAN_TOPICS,
+};
+
+/** Each language in its own words, in the order of the buttons. */
+export const LANGUAGE_NAMES = {
+  [LANGUAGE.ENGLISH]: 'English',
+  [LANGUAGE.ARMENIAN]: 'Հայերեն',
+};
+
+/** All texts of an exam page, by its language. */
+export const EXAM_STRINGS = {
+  [LANGUAGE.ENGLISH]: {
+    app: STRINGS.app,
+    filters: STRINGS.filters,
+    practice: STRINGS.practice,
+    print: STRINGS.print,
+  },
+  [LANGUAGE.ARMENIAN]: {
+    app: {
+      pageTitle: (examName) => `${examName}. հարցերի շտեմարան`,
+      loading: 'Բեռնվում է…',
+      progress: (answered, total) => `Պատասխանված՝ ${answered} / ${total}`,
+      loadError: 'Հարցերը չհաջողվեց բեռնել։ Վերաբեռնեք էջը և փորձեք նորից։',
+    },
+    filters: ARMENIAN_FILTERS,
+    practice: ARMENIAN_PRACTICE,
+    print: ARMENIAN_PRINT,
   },
 };

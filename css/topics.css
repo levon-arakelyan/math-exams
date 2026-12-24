@@ -23,6 +23,47 @@
   display: none;
 }
 
+/* The first row of the list and of a lesson, with the language buttons on the right */
+.topics-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.language-switch {
+  display: inline-flex;
+  margin-left: auto;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.language-switch button {
+  min-height: var(--size-control-narrow);
+  padding: 0 var(--space-4);
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+  background: none;
+  border: 0;
+}
+
+.language-switch button:hover {
+  background: var(--color-accent-soft);
+}
+
+.language-switch button[aria-pressed="true"] {
+  color: var(--color-surface);
+  background: var(--color-accent);
+}
+
+/* The border cuts off an outline outside the button. */
+.language-switch button:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+
 /* The list of all topics */
 .topic-filters {
   display: flex;
@@ -52,17 +93,14 @@
   min-height: var(--size-control);
 }
 
-.list-status {
-  color: var(--color-ink-soft);
-}
-
 .topic-table {
   width: 100%;
   background: var(--color-surface);
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-lg);
   border-spacing: 0;
-  overflow: hidden;
+  /* Unlike "hidden", this lets the column titles stick to the top of the window. */
+  overflow: clip;
 }
 
 .topic-table th,
@@ -84,6 +122,8 @@
   font-weight: var(--weight-medium);
   white-space: nowrap;
   background: var(--color-accent-soft);
+  position: sticky;
+  top: 0;
 }
 
 .topic-table .is-count {
@@ -133,18 +173,6 @@
 /* The column title already says it. */
 .count-exam {
   display: none;
-}
-
-.pager {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.pager span {
-  padding: 0 var(--space-3);
 }
 
 /* Phones: each topic is a card. Media queries can't read custom properties. */

@@ -74,6 +74,8 @@
   --size-print-number: 1.75rem;
   --size-print-letter: 1.5rem;
   --scale-print-picture: 0.75;
+  --width-print-page: 182mm;
+  --height-print-page: 267mm;
   --width-print-line: 14rem;
   --width-print-answer-number: 3rem;
   --width-print-exercise-number: 2rem;

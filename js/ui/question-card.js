@@ -1,15 +1,27 @@
-import { STRINGS } from '../config/strings.js';
 import { DIFFICULTIES, getDifficulty, getDomainOfSkill, getSkill } from '../config/taxonomy.js';
 import { answersToTex } from '../services/answer-checker.js';
 import { difficultyMeter, el } from './dom.js';
 import { renderFormula } from './markup-view.js';
 import { createMarkupRenderer } from './question-markup.js';
 
-const TEXT = STRINGS.practice;
+/** The difficulty and ID in the corner of a card. */
+export const cardMeta = (id, difficultyId, { filters, practice }) =>
+  el(
+    'div',
+    { class: 'card-meta' },
+    difficultyMeter(
+      { ...getDifficulty(difficultyId), name: filters.difficultyNames[difficultyId] },
+      DIFFICULTIES,
+    ),
+    el('span', { class: 'card-id' }, practice.idLabel(id)),
+  );
 
-/** Renders one question. `attempt` is null until it has been answered. */
-export function createQuestionCard(question, attempt, handlers) {
-  const render = createMarkupRenderer(question);
+/**
+ * Renders one question. `attempt` is null until it has been answered. `context` holds `text`, one
+ * of EXAM_STRINGS, and what to do on an answer or reset.
+ */
+export function createQuestionCard(question, attempt, context) {
+  const render = createMarkupRenderer(question, context.text.practice.pictureAlt);
 
   return el(
     'article',
@@ -23,31 +35,26 @@ export function createQuestionCard(question, attempt, handlers) {
         el('p', { class: 'card-domain' }, getDomainOfSkill(question.skill)?.name),
         el('h2', {}, getSkill(question.skill)?.name),
       ),
-      el(
-        'div',
-        { class: 'card-meta' },
-        difficultyMeter(getDifficulty(question.difficulty), DIFFICULTIES),
-        el('span', { class: 'card-id' }, TEXT.idLabel(question.id)),
-      ),
+      cardMeta(question.id, question.difficulty, context.text),
     ),
     render(question.question),
-    answerArea(question, attempt, render, handlers),
+    answerArea(question, attempt, render, context),
   );
 }
 
 /** The options or the text field, and the result once there is an attempt. */
-export function answerArea(question, attempt, render, { onAnswer, onReset }) {
+export function answerArea(question, attempt, render, { text, onAnswer, onReset }) {
   const isTyped = question.options.length === 0;
   const answer = (value) => onAnswer(question, value);
   return [
     isTyped
-      ? typedAnswer(attempt, answer)
+      ? typedAnswer(attempt, answer, text.practice)
       : el(
           'div',
           { class: 'options' },
           question.options.map((option) => optionButton(question, option, attempt, render, answer)),
         ),
-    attempt && resultPanel(question, attempt, isTyped, render, () => onReset(question)),
+    attempt && resultPanel(question, attempt, isTyped, render, () => onReset(question), text.practice),
   ];
 }
 
@@ -70,7 +77,7 @@ function optionButton(question, { letter, content }, attempt, render, onAnswer) 
   );
 }
 
-function typedAnswer(attempt, onAnswer) {
+function typedAnswer(attempt, onAnswer, TEXT) {
   const input = el('input', {
     class: 'input',
     type: 'text',
@@ -95,7 +102,7 @@ function typedAnswer(attempt, onAnswer) {
   );
 }
 
-function resultPanel(question, attempt, isTyped, render, onReset) {
+function resultPanel(question, attempt, isTyped, render, onReset, TEXT) {
   const answer = isTyped
     ? answersToTex(question.correctAnswer).flatMap((tex, i) => [i > 0 ? ', ' : null, renderFormula(tex)])
     : [question.correctAnswer];

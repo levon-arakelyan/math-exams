@@ -185,7 +185,7 @@ textarea.input {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--size-chip);
-  padding: 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
   color: var(--color-surface);
   font-size: var(--text-sm);
   text-align: left;
