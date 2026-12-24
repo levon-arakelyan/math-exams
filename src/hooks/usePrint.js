@@ -1,0 +1,53 @@
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { pictureLoader } from '../storage/bank.js';
+
+/** Loaded pictures are placed at once, so none can be missing from the PDF. */
+const loadPictures = (pages) =>
+  Promise.all(
+    pages
+      .flatMap(({ exercise, questions }) => [exercise, ...questions])
+      .filter(Boolean)
+      .flatMap(({ figures }) => Object.values(figures))
+      .map(({ src }) => pictureLoader.load(src)),
+  );
+
+/** Anything still loading when the print window opens would be missing from the PDF. */
+const waitForContent = (sheet) =>
+  Promise.all([
+    ...[...document.fonts].map((font) => font.load()),
+    ...[...sheet.querySelectorAll('img')].map((image) => image.decode()),
+  ]);
+
+/**
+ * `sheet` is null, or what PrintSheet needs while pages are being printed. `print` opens the
+ * print window, and fails when a picture or font can't be loaded.
+ */
+export function usePrint() {
+  const sheetRef = useRef(null);
+  const [sheet, setSheet] = useState(null);
+  const [isPreparing, setIsPreparing] = useState(false);
+
+  const print = async (pages) => {
+    setIsPreparing(true);
+    try {
+      await loadPictures(pages);
+      flushSync(() => setSheet({ pages, hasAnswers: false, ref: sheetRef }));
+      // It is missing if another page was opened in the meantime.
+      if (!sheetRef.current) return;
+      await waitForContent(sheetRef.current);
+      if (!sheetRef.current) return;
+      // The answers need the fonts, because they are measured.
+      flushSync(() => setSheet({ pages, hasAnswers: true, ref: sheetRef }));
+      window.addEventListener('afterprint', () => setSheet(null), { once: true });
+      window.print();
+    } catch (error) {
+      setSheet(null);
+      throw error;
+    } finally {
+      setIsPreparing(false);
+    }
+  };
+
+  return { sheet, isPreparing, print };
+}

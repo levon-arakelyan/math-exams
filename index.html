@@ -3,38 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Math question bank</title>
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="vendor/katex/katex.min.css" />
-    <link rel="stylesheet" href="css/tokens.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/layout.css" />
-    <link rel="stylesheet" href="css/content.css" />
-    <link rel="stylesheet" href="css/components.css" />
-    <link rel="stylesheet" href="css/topics.css" />
-    <link rel="stylesheet" href="css/gate.css" />
-    <link rel="stylesheet" href="css/print.css" />
-    <script type="module" src="js/app.js"></script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- React sets the title of each page. -->
   </head>
   <body>
-    <header class="topbar">
-      <div class="brand">
-        <img src="favicon.svg" alt="" width="36" height="36" />
-        <h1><span id="app-name">Math</span> <small id="app-tagline"></small></h1>
-      </div>
-      <nav id="menu" class="menu"></nav>
-      <div id="progress" class="progress"></div>
-    </header>
-    <div id="layout" class="layout">
-      <button id="filter-toggle" type="button" class="button filter-toggle" aria-controls="filters" aria-expanded="false"></button>
-      <aside id="filters" class="filters"></aside>
-      <main id="practice" class="practice">
-        <!-- Replaced as soon as the app starts; double-clicking the file never gets that far. -->
-        <p class="notice">
-          Loading… If this message stays, open the site through a local server
-          (see README.md) instead of double-clicking index.html.
-        </p>
-      </main>
-    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,0 +1,261 @@
+{
+  "categories": {
+    "arithmetic": "Arithmetic",
+    "expressions": "Expressions",
+    "equations": "Equations",
+    "inequalities": "Inequalities",
+    "word-problems": "Word problems",
+    "progressions": "Progressions",
+    "functions": "Functions",
+    "plane-geometry": "Plane geometry",
+    "solid-geometry": "Solid geometry",
+    "coordinates-vectors": "Coordinates and vectors",
+    "combinatorics": "Combinatorics",
+    "trigonometry": "Trigonometry",
+    "statistics-probability": "Statistics and probability",
+    "complex-numbers": "Complex numbers",
+    "matrices": "Matrices"
+  },
+  "topics": {
+    "divisibility": {
+      "name": "Divisibility, multiples and remainders",
+      "summary": "Prime factors, GCD and LCM, divisibility tests, and remainders"
+    },
+    "fractions-decimals": {
+      "name": "Fractions and decimals",
+      "summary": "Common denominators, operations with fractions, and repeating decimals"
+    },
+    "powers-roots": {
+      "name": "Powers, roots and scientific notation",
+      "summary": "Rules of exponents, square and cube roots, and very large or small numbers"
+    },
+    "ratios-rates-units": {
+      "name": "Ratios, rates and units",
+      "summary": "Proportions, sharing in a given ratio, unit rates, scale, and changing units"
+    },
+    "percentages": {
+      "name": "Percentages",
+      "summary": "Parts of a whole, increases and decreases, and finding the original amount"
+    },
+    "polynomials": {
+      "name": "Polynomials and factoring",
+      "summary": "Expanding, factoring, special products, and division with a remainder"
+    },
+    "rational-expressions": {
+      "name": "Rational expressions",
+      "summary": "Simplifying, multiplying, and adding fractions with letters"
+    },
+    "radicals-exponents": {
+      "name": "Radicals and rational exponents",
+      "summary": "Fractional exponents, roots of any order, and removing roots from denominators"
+    },
+    "logarithms": {
+      "name": "Logarithms",
+      "summary": "The definition, the rules, and changing the base"
+    },
+    "linear-equations": {
+      "name": "Linear equations",
+      "summary": "Solving for one unknown, rearranging formulas, and equations with no solution or many"
+    },
+    "systems-equations": {
+      "name": "Systems of equations",
+      "summary": "Substitution, elimination, the number of solutions, and a line that meets a curve"
+    },
+    "quadratic-equations": {
+      "name": "Quadratic equations",
+      "summary": "Factoring, the quadratic formula, the discriminant, and the sum and product of the roots"
+    },
+    "absolute-value-equations": {
+      "name": "Absolute value equations",
+      "summary": "Distance from zero, splitting into two cases, and solutions that must be checked"
+    },
+    "rational-radical-equations": {
+      "name": "Rational and radical equations",
+      "summary": "Clearing fractions, squaring both sides, and removing false solutions"
+    },
+    "exponential-logarithmic-equations": {
+      "name": "Exponential and logarithmic equations",
+      "summary": "Equal bases, substitution, the rules of logarithms, and the domain"
+    },
+    "parameter-equations": {
+      "name": "Equations with a parameter",
+      "summary": "Finding the value of a constant from the number or the kind of solutions"
+    },
+    "linear-inequalities": {
+      "name": "Linear inequalities",
+      "summary": "Solving, flipping the sign, number lines, and regions in the plane"
+    },
+    "quadratic-rational-inequalities": {
+      "name": "Quadratic and rational inequalities",
+      "summary": "Reading the parabola, and the interval method for products and fractions"
+    },
+    "absolute-value-inequalities": {
+      "name": "Absolute value inequalities",
+      "summary": "Closer than or farther than: turning an absolute value into simple inequalities"
+    },
+    "radical-exponential-logarithmic-inequalities": {
+      "name": "Radical, exponential and logarithmic inequalities",
+      "summary": "When the sign flips for small bases, and the conditions for roots and logarithms"
+    },
+    "text-to-equations": {
+      "name": "Turning text into equations",
+      "summary": "Naming the unknown, translating sentences, ages, digits, and numbers"
+    },
+    "motion": {
+      "name": "Motion problems",
+      "summary": "Meeting, catching up, rivers, and average speed"
+    },
+    "work": {
+      "name": "Work problems",
+      "summary": "Rates of work, working together, and pipes that fill and empty"
+    },
+    "mixtures": {
+      "name": "Mixture problems",
+      "summary": "Solutions, alloys, evaporation, and mixing two concentrations"
+    },
+    "arithmetic-progressions": {
+      "name": "Arithmetic progressions",
+      "summary": "Sequences that change by the same amount: any term and the sum"
+    },
+    "geometric-progressions": {
+      "name": "Geometric progressions",
+      "summary": "Sequences that grow by the same factor, and infinite sums"
+    },
+    "function-basics": {
+      "name": "Function notation, domain and range",
+      "summary": "Reading f(x), finding the domain and range, zeros, and reading graphs"
+    },
+    "linear-functions": {
+      "name": "Linear functions and lines",
+      "summary": "Slope, intercepts, equations of lines, and what they mean in word problems"
+    },
+    "quadratic-functions": {
+      "name": "Quadratic functions",
+      "summary": "Vertex, zeros, axis of symmetry, and largest or smallest values"
+    },
+    "exponential-logarithmic-functions": {
+      "name": "Exponential and logarithmic functions",
+      "summary": "Growth and decay, asymptotes, and graphs that mirror each other"
+    },
+    "graph-transformations": {
+      "name": "Graph transformations",
+      "summary": "Moving, stretching, and reflecting graphs, and graphs with absolute values"
+    },
+    "composite-inverse-functions": {
+      "name": "Composite and inverse functions",
+      "summary": "Functions inside functions, and functions that undo each other"
+    },
+    "function-properties": {
+      "name": "Even, odd, periodic and monotonic functions",
+      "summary": "Symmetry, repeating graphs, and where a function rises or falls"
+    },
+    "derivatives": {
+      "name": "Derivatives and their uses",
+      "summary": "Slope of a curve, rules, tangents, maximum and minimum, and simple integrals"
+    },
+    "lines-angles": {
+      "name": "Lines and angles",
+      "summary": "Vertical, adjacent, and parallel-line angles, and points on a line"
+    },
+    "triangles": {
+      "name": "Triangles",
+      "summary": "Angles, similar triangles, area formulas, and the laws of sines and cosines"
+    },
+    "quadrilaterals-polygons": {
+      "name": "Quadrilaterals and polygons",
+      "summary": "Parallelograms, trapezoids, rhombuses, areas, and angles of polygons"
+    },
+    "circles": {
+      "name": "Circles",
+      "summary": "Arcs, sectors, angles, tangents, and the equation of a circle"
+    },
+    "inscribed-circumscribed": {
+      "name": "Inscribed and circumscribed figures",
+      "summary": "Circles inside and around triangles, quadrilaterals, and regular polygons"
+    },
+    "prisms": {
+      "name": "Prisms and boxes",
+      "summary": "Boxes, cubes, and prisms: diagonals, surface area, and volume"
+    },
+    "pyramids": {
+      "name": "Pyramids",
+      "summary": "Height, slant height, surface, volume, and cut-off pyramids"
+    },
+    "round-solids": {
+      "name": "Cylinders, cones and spheres",
+      "summary": "Volumes and surfaces, slant height, and solids made by rotation"
+    },
+    "space-angles-distances": {
+      "name": "Angles and distances in space",
+      "summary": "Angles between lines and planes, dihedral angles, and distances in 3D"
+    },
+    "coordinates-distance": {
+      "name": "Distance, midpoint and coordinates",
+      "summary": "Distance, midpoint, areas, and points in the plane and in space"
+    },
+    "vectors": {
+      "name": "Vectors",
+      "summary": "Adding vectors, length, the scalar product, and angles"
+    },
+    "counting": {
+      "name": "Counting, permutations and combinations",
+      "summary": "The multiplication rule, order or no order, and counting with conditions"
+    },
+    "sets": {
+      "name": "Sets",
+      "summary": "Union, intersection, difference, subsets, and Venn diagrams"
+    },
+    "right-triangle-trigonometry": {
+      "name": "Right triangle trigonometry",
+      "summary": "Sine, cosine, and tangent as ratios of sides, and special triangles"
+    },
+    "unit-circle": {
+      "name": "Radians and the unit circle",
+      "summary": "Radians, signs in the four quadrants, and angles beyond 90°"
+    },
+    "trigonometric-identities": {
+      "name": "Trigonometric identities",
+      "summary": "The main identity, sum and double angles, and simplifying expressions"
+    },
+    "trigonometric-graphs": {
+      "name": "Trigonometric graphs",
+      "summary": "Amplitude, period, shifts, and the largest and smallest values"
+    },
+    "trigonometric-equations": {
+      "name": "Trigonometric equations and inequalities",
+      "summary": "General solutions, factoring, substitution, and inequalities on the circle"
+    },
+    "inverse-trigonometry": {
+      "name": "Inverse trigonometric functions",
+      "summary": "Arcsine, arccosine, arctangent: their values, ranges, and combinations"
+    },
+    "mean-median": {
+      "name": "Mean and median",
+      "summary": "Mean, median, mode, frequency tables, and the effect of one large value"
+    },
+    "data-spread": {
+      "name": "Spread and distributions",
+      "summary": "Range, quartiles, standard deviation, and reading charts and box plots"
+    },
+    "scatterplots": {
+      "name": "Scatterplots and models",
+      "summary": "Lines of best fit, predictions, residuals, and linear or exponential models"
+    },
+    "probability": {
+      "name": "Probability",
+      "summary": "Favorable over total, tables, \"at least one\", and conditional probability"
+    },
+    "statistical-inference": {
+      "name": "Samples, margin of error and claims",
+      "summary": "What a sample tells about everyone, margin of error, and cause and effect"
+    },
+    "complex-numbers": {
+      "name": "Complex numbers",
+      "summary": "The number i, operations, conjugates, and equations without real solutions"
+    },
+    "matrices": {
+      "name": "Matrices",
+      "summary": "Adding and multiplying matrices, sizes, and the determinant"
+    }
+  }
+}

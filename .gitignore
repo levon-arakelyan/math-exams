@@ -1,12 +1,5 @@
 .claude
-# Readable questions: only the copies in encrypted/ go to GitHub
 /data/
-questions-sample.pdf
-matem-1-sponsor.pdf
-matem-2-sponsor.pdf
-problem_solving.pdf
-algebra.pdf
+/questions-pdf/
 node_modules/
-advanced_math.pdf
-geometry.pdf
-act-math-*.pdf
+dist/

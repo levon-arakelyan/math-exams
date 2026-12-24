@@ -1,0 +1,132 @@
+{
+  "languageNames": {
+    "en": "English",
+    "hy": "Հայերեն"
+  },
+  "app": {
+    "name": "Math Exams",
+    "tagline": "Question bank",
+    "menu": "Pages",
+    "topics": "Թեմաներ/Topics",
+    "pageTitle": "{{exam}} question bank",
+    "loading": "Loading…",
+    "progress": "{{answered}} of {{total}} answered",
+    "loadError": "The questions could not be loaded. Reload the page to try again."
+  },
+  "gate": {
+    "title": "Enter the password",
+    "hint": "This browser will remember it, so you only need it once.",
+    "label": "Password",
+    "submit": "Open",
+    "checking": "Checking…",
+    "wrong": "That password is not right. Try again.",
+    "loadError": "The password could not be checked. Check your connection and try again.",
+    "insecure": "The questions can only be unlocked on an https address or on localhost. Open the site there instead."
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "status": {
+    "unanswered": "Unanswered",
+    "correct": "Correct",
+    "incorrect": "Incorrect"
+  },
+  "answerType": {
+    "choice": "Multiple choice",
+    "typed": "Typed answer"
+  },
+  "filters": {
+    "title": "Filters",
+    "toggle": "Filters",
+    "clear": "Clear all",
+    "topic": "Topic",
+    "removeTopic": "Show all topics, not only {{topic}}",
+    "download": "Download PDF",
+    "downloadBusy": "Preparing…",
+    "search": "Search",
+    "searchPlaceholder": "Question ID or words",
+    "difficulty": "Difficulty",
+    "status": "Status",
+    "answerType": "Answer type",
+    "topics": "Domains and skills",
+    "skillsOnly": "Skills"
+  },
+  "practice": {
+    "topNavigator": "Question navigation, top",
+    "bottomNavigator": "Question navigation, bottom",
+    "goFirst": "First",
+    "goPrevious": "Previous",
+    "goNext": "Next",
+    "goLast": "Last",
+    "jumpTo": "Question {{number}}, {{status}}",
+    "jumpToExercise": "Exercise {{number}}, {{status}}",
+    "idLabel": "ID {{id}}",
+    "pictureAlt": "Picture for this question",
+    "typedLabel": "Your answer",
+    "check": "Check answer",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "correctAnswerIs": "The correct answer is ",
+    "explanation": "Explanation",
+    "noExplanation": "This question has no explanation.",
+    "reset": "Reset question",
+    "noMatches": "No questions match these filters",
+    "noMatchesHint": "Remove a filter to see more questions.",
+    "emptyBank": "Your question bank is empty",
+    "emptyBankHint": "Add questions to its questions.json file and encrypt them to get started."
+  },
+  "print": {
+    "fileName_one": "{{title}} - {{count}} question",
+    "fileName_other": "{{title}} - {{count}} questions",
+    "answerBlank": "Answer:",
+    "answersTitle": "Answers",
+    "answerSeparator": " or ",
+    "exerciseColumn": "№",
+    "noQuestion": "–",
+    "confirm": "The PDF will have {{count}} questions, so preparing it can take a while. Continue?",
+    "error": "The PDF could not be prepared because a picture or font did not load. Please try again."
+  },
+  "topicList": {
+    "pageTitle": "Math topics",
+    "title": "Topics",
+    "language": "Language",
+    "searchPlaceholder": "Topic name or words",
+    "exam": "Exam",
+    "allExams": "All exams",
+    "category": "Category",
+    "allCategories": "All categories",
+    "sort": "Sort by",
+    "defaultOrder": "Lesson order",
+    "sortText": {
+      "ascending": "{{title}}: A to Z",
+      "descending": "{{title}}: Z to A"
+    },
+    "sortCount": {
+      "ascending": "{{title}}: fewest first",
+      "descending": "{{title}}: most first"
+    },
+    "topic": "Topic",
+    "questions": "{{exam}} questions",
+    "practiceLabel": "Practice {{topic}}: {{count}} {{exam}} questions",
+    "notInExam": "–",
+    "unknownCount": "…",
+    "noMatches": "No topics match these filters."
+  },
+  "lesson": {
+    "back": "All topics",
+    "idea": "The main idea",
+    "rules": "Key formulas and rules",
+    "examples": "Worked examples",
+    "example": "Example {{number}}",
+    "solution": "Solution",
+    "mistakes": "Common mistakes",
+    "practice": "Practice this topic",
+    "practiceExam": "{{exam}} questions",
+    "practiceCount_one": "{{count}} {{exam}} question",
+    "practiceCount_other": "{{count}} {{exam}} questions",
+    "neighbors": "Other topics",
+    "loadError": "The lesson could not be loaded. Reload the page to try again."
+  }
+}

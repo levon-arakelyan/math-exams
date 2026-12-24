@@ -1,8 +1,8 @@
 /**
- * Encrypts the readable questions in data/ into encrypted/, which is what the site reads.
+ * Encrypts the readable questions in data/ into public/encrypted/, which is what the site reads.
  *
  *   node tools/vault.mjs encrypt        after changing or adding questions
- *   node tools/vault.mjs decrypt        restores missing files of data/ from encrypted/
+ *   node tools/vault.mjs decrypt        restores missing files of data/ from public/encrypted/
  *   node tools/vault.mjs new-password   makes a new password and encrypts everything with it
  *
  * Asks for the password, or takes it from the QUESTIONS_PASSWORD environment variable.
@@ -11,12 +11,14 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
-import { BANK, VAULT } from '../js/config/constants.js';
-import { EXAMS } from '../js/config/exams.js';
-import { createKeyFile, decrypt, encrypt, openKeyFile } from '../js/services/encryption.js';
+import { BANK, VAULT } from '../src/config/constants.js';
+import { EXAMS } from '../src/config/exams.js';
+import { createKeyFile, decrypt, encrypt, openKeyFile } from '../src/services/encryption.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const inRoot = (file) => path.join(ROOT, file);
+/** Encrypted files are named as on the site, so the public folder is added only here. */
+const inRoot = (file) =>
+  file.split('/')[0] === VAULT.DIR ? path.join(ROOT, VAULT.PUBLIC_DIR, file) : path.join(ROOT, file);
 const exists = (file) => stat(inRoot(file)).then(() => true, () => false);
 
 /** All files of a folder as paths like data/sat/questions.json. */
@@ -25,7 +27,7 @@ async function listFiles(folder) {
   const entries = await readdir(inRoot(folder), { recursive: true, withFileTypes: true });
   return entries
     .filter((entry) => entry.isFile())
-    .map((entry) => path.relative(ROOT, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/'));
+    .map((entry) => path.join(folder, path.relative(inRoot(folder), entry.parentPath), entry.name).replaceAll('\\', '/'));
 }
 
 async function save(file, content) {
@@ -62,7 +64,7 @@ function generatePassword() {
   return Array.from({ length: GROUPS }, () => Array.from({ length: GROUP_LENGTH }, pick).join('')).join('-');
 }
 
-/** Without these files in data/, encrypting would drop content that exists only in encrypted/. */
+/** Without these files in data/, encrypting would drop content that exists only in public/encrypted/. */
 async function checkSources() {
   const files = EXAMS.map(({ dataDir }) => `${dataDir}/${BANK.QUESTIONS_FILE}`);
   for (const file of [...files, ...Object.values(BANK.TOPICS_FILES)]) {

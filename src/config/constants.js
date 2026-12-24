@@ -1,0 +1,99 @@
+/** Languages of the pages and the lessons, as in the `lang` attribute. */
+export const LANGUAGE = { ENGLISH: 'en', ARMENIAN: 'hy' };
+
+/** The language of the header and the password form. Texts missing in a language are taken from it. */
+export const SITE_LANGUAGE = LANGUAGE.ENGLISH;
+
+/** The language of the Topics page. This browser remembers the one that was chosen last. */
+export const TOPIC_LANGUAGE = { DEFAULT: LANGUAGE.ARMENIAN, STORAGE_KEY: 'topics-language' };
+
+export const STATUS = { UNANSWERED: 'unanswered', CORRECT: 'correct', INCORRECT: 'incorrect' };
+export const ANSWER_TYPE = { CHOICE: 'choice', TYPED: 'typed' };
+
+/** The question bank on disk. Paths are relative to the project folder. */
+export const BANK = {
+  JSON_INDENT: 2,
+  /** Readable files, only on this computer. The site reads the copies in VAULT.DIR. */
+  DATA_DIR: 'data',
+  QUESTIONS_FILE: 'questions.json',
+  /** The lessons of the Topics page by language. Their list is in topics.js. */
+  TOPICS_FILES: {
+    [LANGUAGE.ENGLISH]: 'data/topics/topics.json',
+    [LANGUAGE.ARMENIAN]: 'data/topics/topics.hy.json',
+  },
+};
+
+/** The encrypted copy of the question bank. Made by tools/vault.mjs. */
+export const VAULT = {
+  /** Vite copies everything in this folder to the site, without the folder's own name. */
+  PUBLIC_DIR: 'public',
+  DIR: 'encrypted',
+  KEY_FILE: 'encrypted/key.json',
+  toEncryptedPath: (path) => `${path.replace(BANK.DATA_DIR, VAULT.DIR)}${VAULT.EXTENSION}`,
+  toReadablePath: (path) =>
+    path.replace(VAULT.DIR, BANK.DATA_DIR).slice(0, -VAULT.EXTENSION.length),
+  EXTENSION: '.enc',
+  STORAGE_KEY: 'questions-password',
+  PASSWORD_VARIABLE: 'QUESTIONS_PASSWORD',
+  CIPHER: 'AES-GCM',
+  KEY_BITS: 256,
+  IV_BYTES: 12,
+  KEY_DERIVATION: 'PBKDF2',
+  HASH: 'SHA-256',
+  ITERATIONS: 600000,
+  SALT_BYTES: 16,
+  COMPRESSION: 'gzip',
+  /** Without characters that look alike, such as l, 1, o and 0. */
+  PASSWORD: { ALPHABET: 'abcdefghjkmnpqrstuvwxyz23456789', GROUPS: 4, GROUP_LENGTH: 5 },
+};
+
+/** Types of all pictures the site shows, by file extension. */
+export const PICTURE_TYPES = { webp: 'image/webp', svg: 'image/svg+xml' };
+
+export const BROWSER_DB = {
+  NAME: 'sat-math-prep',
+  /** Raising this empties the database (the saved answers) in every browser. */
+  VERSION: 2,
+  STORE: 'keyval',
+  KEYS: { PROGRESS: 'progress' },
+};
+
+/** Also the values of aria-sort. */
+export const SORT_DIRECTION = { ASCENDING: 'ascending', DESCENDING: 'descending' };
+
+/** The list of all topics. It is sorted by name, by category, or by the ID of an exam. */
+export const TOPIC_LIST = { NAME_KEY: 'name', CATEGORY_KEY: 'category' };
+
+/** The order of the topics when the page is opened. */
+export const DEFAULT_TOPIC_SORT = { key: TOPIC_LIST.NAME_KEY, direction: SORT_DIRECTION.ASCENDING };
+
+/** Exercises show their answers in the first of these numbers of columns that fits. */
+export const EXERCISE = { OPTION_COLUMNS: [4, 2, 1] };
+
+/** The PDF for students. Its look is in styles/print.css. */
+export const PRINT = {
+  /** Larger PDFs are slow to prepare, so the app asks first. */
+  CONFIRM_ABOVE: 100,
+  /** Options are printed in two columns when no line of them is longer than this, as stored. */
+  SHORT_OPTION_LENGTH: 40,
+  /** Columns for the options of an exercise, by the length of the longest one as printed. */
+  EXERCISE_OPTION_COLUMNS: [
+    { columns: 4, maxLength: 14 },
+    { columns: 2, maxLength: 40 },
+    { columns: 1, maxLength: Infinity },
+  ],
+  MAX_ANSWER_COLUMNS: 5,
+  /** Rows of exercises are wider: they hold the answers of several questions. */
+  MAX_EXERCISE_ANSWER_COLUMNS: 2,
+  MIN_ANSWERS_PER_COLUMN: 10,
+  /** Pixels left free below the answers, because printed heights are rounded differently. */
+  ANSWER_PAGE_RESERVE: 8,
+};
+
+export const ANSWER_CHECK = {
+  EPSILON: 1e-9,
+  /** SAT rule: 2/3 may be typed as 0.666 or 0.667, but not as 0.67. */
+  MIN_ROUNDED_DECIMALS: 3,
+  /** Fractions that end within this many decimals must be typed exactly. */
+  MAX_EXACT_DECIMALS: 4,
+};
