@@ -48,10 +48,11 @@ have `data/`, you can make a new one. The page needs https or `localhost` to unl
 
 In Միասնական, questions come in exercises that share a condition, and all questions of an exercise are shown
 together. The `exercises` list of its `questions.json` holds the conditions, and the `exercise` of a question is
-the ID of its exercise. `MIA-1-1-07-3` is chapter 1, section 1, exercise 7, question 3 of the
-first book, and `MIA2-1-1-07-3` is the same place in the second one.
+the ID of its exercise. `SHT-1-1-1-7-3` is book 1, chapter 1, section 1, exercise 7, question 3, and
+`SHT-2-1-1-7-3` is the same place in book 2. The filters Շտեմարան, Գլուխ,
+Բաժին, and Խնդիր find an exercise by these places.
 The sections are its skills, in `src/config/taxonomy.js`; it has no domains. The chapter sets the difficulty: 1 is easy, 2 is medium,
-3 is hard. In other exams, questions without an `exercise` are shown one at a time.
+3 is hard. The site doesn't show it for this exam. In other exams, questions without an `exercise` are shown one at a time.
 
 In chapter 3, each question is a statement with the options `Ճիշտ է` and `Սխալ է`. These have no `letter`, and
 `correctAnswer` is the text of the right one.

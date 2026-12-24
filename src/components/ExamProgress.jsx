@@ -5,6 +5,7 @@ import { useLoaded } from '../hooks/useLoaded.js';
 import { useProgress } from '../hooks/useProgress.jsx';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 import { questionLoader } from '../storage/bank.js';
+import { ScreenText } from './ScreenText.jsx';
 
 /** How many questions of the open exam are answered. Other pages don't have it. */
 export function ExamProgress() {
@@ -23,10 +24,13 @@ function AnsweredCount({ exam }) {
   const { progress } = useProgress();
   const { data: questions } = useLoaded(questionLoader, exam.dataDir);
   if (!questions) return null;
-  const answered = questions.filter(({ id }) => progress[id]).length;
+  const counts = {
+    answered: questions.filter(({ id }) => progress[id]).length,
+    total: questions.length,
+  };
   return (
     <div className="progress" lang={exam.language}>
-      {t('app.progress', { answered, total: questions.length })}
+      <ScreenText text={t('app.progress', counts)} shortText={t('app.progressShort', counts)} />
     </div>
   );
 }

@@ -18,18 +18,21 @@
   font-size: var(--text-lg);
 }
 
-.brand small {
-  margin-left: var(--space-1);
-  color: var(--color-ink-soft);
-  font-size: var(--text-md);
-  font-weight: normal;
+.menu-button {
+  display: none;
 }
 
+/* A popover only on phones: here the browser's look of a popover is undone. */
 .menu {
+  position: static;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
-  margin-right: auto;
+  margin: 0 auto 0 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
 }
 
 .menu-link {
@@ -60,79 +63,282 @@
 
 .layout {
   display: grid;
-  grid-template-columns: var(--width-sidebar) minmax(0, 1fr);
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--space-5);
+}
+
+/* The filter button and the download button */
+.filter-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--space-3);
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.download {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
 }
 
 .filter-toggle {
-  display: none;
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  align-items: center;
 }
 
+/* The count goes under the title when they don't fit in one line. */
+.filter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  align-items: baseline;
+  text-align: start;
+  white-space: normal;
+}
+
+.filter-toggle svg {
+  margin-left: auto;
+  transition: rotate var(--duration-panel);
+}
+
+.filter-toggle[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+/* Opens and closes the filters by changing its height, which works only for the row of a grid. */
+.filter-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  align-self: start;
+  overflow: hidden;
+  visibility: hidden;
+  transition: grid-template-rows var(--duration-panel), visibility var(--duration-panel);
+}
+
+.has-filters .filter-slot {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.filter-slot > div {
+  min-height: 0;
+}
+
+/* The list and the footer. The space at the rounded corners is outside the list, so its scrollbar
+   doesn't reach them. */
 .filters {
   display: grid;
-  align-content: start;
-  gap: var(--space-5);
-  padding: var(--space-5);
+  grid-template-rows: minmax(0, 1fr) auto;
+  margin-bottom: var(--space-4);
+  padding-block: var(--radius-lg);
   background: var(--color-surface);
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
-/* Exactly as tall as the filters: its own content doesn't count, a long question scrolls inside. */
-.practice {
+.filter-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  contain: size;
+  gap: var(--space-5);
+  padding: calc(var(--space-5) - var(--radius-lg)) var(--space-5);
 }
 
-.practice > .card,
-.practice > .empty {
-  flex: 1;
-  min-height: 0;
-}
-
-/* An exercise is as tall as its content, so all its questions are visible at once. */
-.practice:has(> .is-exercise) {
-  contain: none;
-}
-
-.practice > .card.is-exercise {
+.filter-list > * {
   flex: none;
 }
 
-.layout:has(.is-exercise) .filters {
-  align-self: start;
+.filter-footer {
+  display: flex;
+  justify-content: end;
+  padding: var(--space-4) var(--space-5) calc(var(--space-5) - var(--radius-lg));
 }
 
-/* Media queries can't read custom properties: 64rem is where the sidebar stops fitting. */
-@media (max-width: 64rem) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    padding: var(--space-4);
+.practice {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Media queries can't read custom properties: up to 64rem the filters stand above the question. */
+@media (width > 64rem) {
+  .layout.is-exam {
+    grid-template-columns: 0 minmax(0, 1fr);
+    transition: grid-template-columns var(--duration-panel), column-gap var(--duration-panel);
   }
 
-  .practice {
-    contain: none;
-  }
-
-  .practice > .card,
-  .practice > .empty {
-    flex: none;
+  .layout.is-exam.has-filters {
+    grid-template-columns: var(--width-sidebar) minmax(0, 1fr);
+    column-gap: var(--space-6);
   }
 
   .filter-toggle {
-    display: block;
-    justify-self: start;
+    flex: none;
+    width: var(--width-sidebar);
   }
 
-  .filters:not(.is-open) {
-    display: none;
+  /* Always at full width, so its content doesn't move while it opens. */
+  .filters {
+    width: var(--width-sidebar);
+    margin-bottom: 0;
+  }
+}
+
+/* The exam page is as tall as the window: the card and the filters scroll inside. Not in print. */
+@media screen and (width > 64rem) {
+  #root:has(> .is-exam) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: var(--height-min-exam);
+  }
+
+  .layout.is-exam {
+    flex: 1;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  /* The filters reach the end of the page, like the card. */
+  .filter-slot {
+    align-self: stretch;
+  }
+
+  .filter-slot > div {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* While it opens, it can be lower than its footer. */
+  .filters {
+    overflow: clip;
+  }
+
+  .filter-list {
+    padding-bottom: var(--space-5);
+    overflow-y: auto;
+    scroll-padding-bottom: var(--space-5);
+  }
+
+  .filter-footer {
+    padding-top: var(--space-2);
+  }
+
+  .practice {
+    min-height: 0;
+  }
+
+  .practice > .empty {
+    flex: 1;
+  }
+
+  /* Its scrollbar starts below the rounded corner. A result scrolled to stays above the blur. */
+  .practice > .card {
+    flex: 1;
+    min-height: 0;
+    margin-top: var(--radius-lg);
+    padding-top: calc(var(--space-6) - var(--radius-lg));
+    scroll-padding-bottom: var(--space-5);
+  }
+
+  /* What scrolls fades and blurs where it goes under the navigator or the footer of the filters.
+     The scrollbar stays clear. */
+  .practice > .navigator,
+  .filter-footer {
+    --edge-inset: var(--space-6);
+    position: relative;
+  }
+
+  .filter-footer {
+    --edge-inset: var(--space-5);
+  }
+
+  .practice > .navigator::before,
+  .filter-footer::before {
+    position: absolute;
+    inset: auto var(--edge-inset) 100%;
+    height: var(--space-5);
+    background: linear-gradient(transparent, var(--color-surface));
+    backdrop-filter: blur(var(--blur-edge));
+    mask-image: linear-gradient(transparent, black);
+    pointer-events: none;
+    content: "";
+  }
+}
+
+@media (max-width: 64rem) {
+  .layout {
+    padding: var(--space-4);
   }
 
   .topbar {
     padding-inline: var(--space-4);
+  }
+}
+
+/* So the title and the count fit in one line. */
+@media (max-width: 48rem) {
+  .filter-bar {
+    gap: var(--space-2);
+  }
+
+  .filter-summary {
+    column-gap: var(--space-1);
+  }
+}
+
+/* The header is one row: the name, the progress and the menu button. */
+@media (max-width: 48rem) {
+  .topbar {
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+  }
+
+  .brand {
+    gap: var(--space-2);
+    margin-right: auto;
+  }
+
+  .progress {
+    white-space: nowrap;
+  }
+
+  /* After the progress */
+  .menu-button {
+    position: relative;
+    display: block;
+    flex: none;
+    order: 1;
+    min-height: var(--size-control);
+    padding: 0;
+    font-size: var(--text-lg);
+    background: none;
+    border: 0;
+  }
+
+  /* The icon alone is too narrow for a finger: the space around it can be pressed too. */
+  .menu-button::after {
+    position: absolute;
+    inset: 0 calc(-1 * var(--space-4));
+    content: "";
+  }
+
+  .menu:not(:popover-open) {
+    display: none;
+  }
+
+  /* Right below the header, which is as tall as the button and its own padding. */
+  .menu {
+    position: absolute;
+    inset: calc(var(--size-control) + 2 * var(--space-3)) var(--space-4) auto;
+    flex-direction: column;
+    width: auto;
+    margin: var(--space-2) 0 0;
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
   }
 }

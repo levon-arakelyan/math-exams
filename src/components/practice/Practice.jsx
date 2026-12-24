@@ -5,7 +5,7 @@ import { ExerciseCard } from './ExerciseCard.jsx';
 import { QuestionCard } from './QuestionCard.jsx';
 import { QuestionNavigator } from './QuestionNavigator.jsx';
 
-/** One page (a question or an exercise) at a time, with a row of squares above and below it. */
+/** One page (a question or an exercise) at a time, with a row of squares below it. */
 export function Practice({ pages, pageId, isBankEmpty, onOpenPage }) {
   const { t, i18n } = useTranslation();
   const rootRef = useRef(null);
@@ -17,21 +17,17 @@ export function Practice({ pages, pageId, isBankEmpty, onOpenPage }) {
     flushSync(() => onOpenPage(pages[nextIndex].id));
     rootRef.current.scrollIntoView({ block: 'start' });
   };
-  const navigator = (label) => (
-    <QuestionNavigator label={label} pages={pages} index={index} onSelect={goTo} />
-  );
 
   return (
     <main ref={rootRef} className="practice" lang={i18n.language}>
       {page ? (
         <>
-          {navigator(t('practice.topNavigator'))}
           {page.exercise ? (
             <ExerciseCard key={page.id} exercise={page.exercise} questions={page.questions} />
           ) : (
             <QuestionCard key={page.id} question={page.questions[0]} />
           )}
-          {navigator(t('practice.bottomNavigator'))}
+          <QuestionNavigator pages={pages} index={index} onSelect={goTo} />
         </>
       ) : (
         <div className="empty">

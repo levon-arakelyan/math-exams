@@ -4,15 +4,16 @@ import { isTyped } from '../../services/filters.js';
 import { FormulaList } from '../Formula.jsx';
 import { Markup } from '../Markup.jsx';
 
-export function Result({ question, isCorrect, textRef, onReset }) {
+export function Result({ question, isCorrect, resultRef, textRef, onReset }) {
   const { t } = useTranslation();
   return (
-    <section className={`result ${isCorrect ? 'is-correct' : 'is-incorrect'}`}>
+    <section ref={resultRef} className={`result ${isCorrect ? 'is-correct' : 'is-incorrect'}`}>
       <div className="result-head">
         <p ref={textRef} className="result-text" tabIndex={-1}>
           <strong>{t(isCorrect ? 'practice.correct' : 'practice.incorrect')}</strong>
           {!isCorrect && (
             <span>
+              {' '}
               {t('practice.correctAnswerIs')}
               {isTyped(question) ? (
                 <FormulaList formulas={answersToTex(question.correctAnswer)} separator=", " />

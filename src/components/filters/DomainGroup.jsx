@@ -1,6 +1,6 @@
 import { toggleValues } from '../../services/filters.js';
 
-/** A domain with its skills. A domain without a name shows only its skills. */
+/** A domain with its skills. */
 export function DomainGroup({ domain, counts, chosen, onChange }) {
   const ids = domain.skills.map(({ id }) => id);
   const chosenCount = ids.filter((id) => chosen.includes(id)).length;
@@ -14,7 +14,6 @@ export function DomainGroup({ domain, counts, chosen, onChange }) {
       onToggle={(isOn) => onChange(toggleValues(chosen, [id], isOn))}
     />
   ));
-  if (!domain.name) return <div className="domain">{skills}</div>;
   return (
     <div className="domain">
       <CheckRow

@@ -4,6 +4,7 @@ import { TOPIC_CATEGORIES, TOPICS } from '../../config/topics.js';
 import { getCategoryName } from '../../i18n/index.js';
 import { getDirections, isTextKey, NO_TOPIC_FILTERS } from '../../services/topic-list.js';
 import { Field } from '../Field.jsx';
+import { Select } from '../Select.jsx';
 
 const USED_CATEGORIES = TOPIC_CATEGORIES.filter((id) => TOPICS.some(({ category }) => category === id));
 
@@ -49,19 +50,6 @@ export function TopicFilters({ filters, onChange, sort, onSort, columns }) {
         </button>
       )}
     </div>
-  );
-}
-
-function Select({ value, allLabel, items, onChange }) {
-  return (
-    <select className="input" value={value} onChange={(event) => onChange(event.target.value)}>
-      <option value="">{allLabel}</option>
-      {items.map(({ id, name }) => (
-        <option key={id} value={id}>
-          {name}
-        </option>
-      ))}
-    </select>
   );
 }
 

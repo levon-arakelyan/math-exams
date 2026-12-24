@@ -19,9 +19,7 @@ function Brand() {
   return (
     <div className="brand">
       <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="36" height="36" />
-      <h1>
-        {t('app.name')} <small>{t('app.tagline')}</small>
-      </h1>
+      <h1>{t('app.name')}</h1>
     </div>
   );
 }

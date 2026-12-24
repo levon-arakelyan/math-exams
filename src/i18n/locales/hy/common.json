@@ -12,49 +12,58 @@
   },
   "status": {
     "unanswered": "Չպատասխանված",
-    "correct": "Ճիշտ",
-    "incorrect": "Սխալ"
+    "correct": "Ճիշտ պատասխանած",
+    "incorrect": "Սխալ պատասխանած"
   },
-  "answerType": {
-    "choice": "Ընտրովի",
-    "typed": "Գրավոր"
+  "idParts": {
+    "book": "Շտեմարան",
+    "chapter": "Գլուխ",
+    "section": "Բաժին",
+    "number": "Խնդիր"
+  },
+  "books": {
+    "1": "Շտեմարան 1",
+    "2": "Շտեմարան 2"
+  },
+  "chapters": {
+    "1": "Առաջադրանքներ ընտրովի պատասխաններով",
+    "2": "Առաջադրանքներ կարճ պատասխանով",
+    "3": "Պնդումների փունջ"
   },
   "filters": {
     "title": "Ֆիլտրեր",
-    "toggle": "Ֆիլտրեր",
+    "found": "(Գտնվել է {{count}} հատ)",
+    "foundShort": "({{count}})",
     "clear": "Մաքրել",
     "topic": "Թեմա",
     "removeTopic": "Ցույց տալ բոլոր թեմաները, ոչ միայն «{{topic}}»",
-    "download": "Ներբեռնել",
+    "download": "Ներբեռնել PDF",
+    "downloadShort": "Ներբեռնել",
     "downloadBusy": "Պատրաստվում է…",
     "search": "Որոնում",
-    "searchPlaceholder": "Հարցի համարը կամ բառեր",
-    "difficulty": "Բարդություն",
+    "searchPlaceholder": "Ցանկացած բառ",
     "status": "Կարգավիճակ",
-    "answerType": "Պատասխանի տեսակ",
-    "topics": "Բաժիններ",
-    "skillsOnly": "Բաժիններ"
+    "all": "Բոլորը"
   },
   "practice": {
-    "topNavigator": "Հարցերի ցանկ, վերևում",
-    "bottomNavigator": "Հարցերի ցանկ, ներքևում",
+    "navigator": "Հարցերի ցանկ",
     "goFirst": "Առաջինը",
     "goPrevious": "Նախորդը",
     "goNext": "Հաջորդը",
     "goLast": "Վերջինը",
     "jumpTo": "Հարց {{number}}, {{status}}",
     "jumpToExercise": "Վարժանք {{number}}, {{status}}",
-    "idLabel": "Համար {{id}}",
+    "idLabel": "{{id}}",
     "pictureAlt": "Հարցի նկարը",
     "typedLabel": "Ձեր պատասխանը",
     "check": "Ստուգել",
-    "correct": "Ճիշտ է։",
+    "correct": "Ճիշտ է",
     "incorrect": "Սխալ է։",
     "correctAnswerIs": "Ճիշտ պատասխանն է՝ ",
-    "explanation": "Բացատրություն",
+    "explanation": "Համառոտ լուծում",
     "noExplanation": "Այս հարցը բացատրություն չունի։",
-    "reset": "Պատասխանել նորից",
-    "noMatches": "Այս ֆիլտրերին համապատասխանող հարցեր չկան",
+    "reset": "Փակել",
+    "noMatches": "Ընտրված ֆիլտրերին համապատասխանող հարցեր չկան",
     "noMatchesHint": "Հեռացրեք որևէ ֆիլտր՝ ավելի շատ հարցեր տեսնելու համար։",
     "emptyBank": "Հարցեր դեռ չկան",
     "emptyBankHint": "Ավելացրեք հարցեր questions.json ֆայլում և գաղտնագրեք դրանք։"

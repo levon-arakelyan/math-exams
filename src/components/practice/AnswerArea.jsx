@@ -14,6 +14,7 @@ export function AnswerArea({ question, optionColumns }) {
   const { progress, saveAnswer, resetAnswer } = useProgress();
   const attempt = progress[question.id];
   const resultRef = useRef(null);
+  const resultTextRef = useRef(null);
   const inputRef = useRef(null);
 
   // The pressed button is disabled or removed, so keyboard users continue on what replaced it.
@@ -25,7 +26,11 @@ export function AnswerArea({ question, optionColumns }) {
     question,
     attempt,
     inputRef,
-    onAnswer: (answer) => changeAndFocus(() => saveAnswer(question, answer), resultRef),
+    onAnswer: (answer) => {
+      changeAndFocus(() => saveAnswer(question, answer), resultTextRef);
+      // Only as far as needed: nothing moves when the whole result is visible.
+      resultRef.current.scrollIntoView({ block: 'nearest' });
+    },
   };
 
   return (
@@ -40,7 +45,8 @@ export function AnswerArea({ question, optionColumns }) {
         <Result
           question={question}
           isCorrect={attempt.isCorrect}
-          textRef={resultRef}
+          resultRef={resultRef}
+          textRef={resultTextRef}
           onReset={() => changeAndFocus(() => resetAnswer(question), inputRef)}
         />
       )}

@@ -24,14 +24,15 @@ export function useFittedColumns(gridRef, choices) {
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid || !choices) return undefined;
-    let width = 0;
+    let { width } = grid.getBoundingClientRect();
     const fit = () => fitColumns(grid, choices);
+    // At once, so the card has its final height when the page scrolls to it.
+    fit();
     const observer = new ResizeObserver(([{ contentRect }]) => {
       if (contentRect.width === width) return;
       width = contentRect.width;
       fit();
     });
-    grid.style.setProperty(COLUMNS, choices[0]);
     observer.observe(grid);
     document.fonts.addEventListener('loadingdone', fit);
     return () => {

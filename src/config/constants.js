@@ -58,6 +58,9 @@ export const BROWSER_DB = {
   KEYS: { PROGRESS: 'progress' },
 };
 
+/** Where the page has one column, as in styles/layout.css. */
+export const NARROW_SCREEN = '(max-width: 64rem)';
+
 /** Also the values of aria-sort. */
 export const SORT_DIRECTION = { ASCENDING: 'ascending', DESCENDING: 'descending' };
 
@@ -67,8 +70,15 @@ export const TOPIC_LIST = { NAME_KEY: 'name', CATEGORY_KEY: 'category' };
 /** The order of the topics when the page is opened. */
 export const DEFAULT_TOPIC_SORT = { key: TOPIC_LIST.NAME_KEY, direction: SORT_DIRECTION.ASCENDING };
 
-/** Exercises show their answers in the first of these numbers of columns that fits. */
-export const EXERCISE = { OPTION_COLUMNS: [4, 2, 1] };
+export const EXERCISE = {
+  /** Answers are shown in the first of these numbers of columns that fits. */
+  OPTION_COLUMNS: [4, 2, 1],
+  /** What the numbers of an ID such as SHT-1-1-1-7 are, in its order. */
+  ID_PARTS: ['book', 'chapter', 'section', 'number'],
+  ID_SEPARATOR: '-',
+  BOOKS: ['1', '2'],
+  CHAPTERS: ['1', '2', '3'],
+};
 
 /** The PDF for students. Its look is in styles/print.css. */
 export const PRINT = {
@@ -96,4 +106,12 @@ export const ANSWER_CHECK = {
   MIN_ROUNDED_DECIMALS: 3,
   /** Fractions that end within this many decimals must be typed exactly. */
   MAX_EXACT_DECIMALS: 4,
+};
+
+/** The row of squares under a question. */
+export const NAVIGATOR = {
+  /** An odd number keeps the current one in the middle. */
+  MAX_SQUARES: 15,
+  /** With fewer squares, dots at both ends would leave almost no numbers. */
+  MIN_SQUARES_WITH_DOTS: 5,
 };

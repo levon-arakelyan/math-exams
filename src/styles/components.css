@@ -95,19 +95,9 @@
 }
 
 /* Filters */
-.filter-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-
-.filter-head h2 {
-  margin-right: auto;
-}
-
 .match-count {
   color: var(--color-ink-soft);
+  font-size: var(--text-sm);
   font-weight: normal;
   font-variant-numeric: tabular-nums;
 }
@@ -221,13 +211,37 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Question */
-.card,
-.navigator,
+/* A dropdown shows only one line, so its chosen text is covered by one that can wrap. The text also
+   makes the dropdown higher, and leaves the arrow free. */
+.wrapping-select {
+  display: grid;
+}
+
+.wrapping-select > * {
+  grid-area: 1 / 1;
+}
+
+.wrapping-text {
+  z-index: 1;
+  align-content: center;
+  margin: var(--border-strong) var(--width-select-arrow) var(--border-strong) var(--border-strong);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+/* Question. The card and the navigator below it look like one container. */
+.practice:has(> .card),
 .empty {
   background: var(--color-surface);
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.practice:has(> .card) {
+  overflow: clip;
 }
 
 .card {
@@ -238,7 +252,6 @@
   position: relative;
   padding: var(--space-6);
   overflow-y: auto;
-  box-shadow: var(--shadow-card);
 }
 
 .card-head {
@@ -253,6 +266,21 @@
 
 .card-head > :first-child {
   flex: 1 1 var(--width-typed);
+}
+
+/* The ID stays in the row of the skill: a long skill name wraps instead. It goes under the name only
+   if the longest word of the name leaves no room for it. */
+.is-exercise > .card-head {
+  column-gap: var(--space-3);
+  align-items: baseline;
+}
+
+.is-exercise > .card-head > h2 {
+  flex-basis: min-content;
+}
+
+.is-exercise > .card-head > .card-id {
+  white-space: nowrap;
 }
 
 .card-domain,
@@ -428,10 +456,7 @@
 
 .exercise-body .result {
   gap: var(--space-2);
-}
-
-.exercise-body .result-head {
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-3);
 }
 
 .typed {
@@ -449,7 +474,10 @@
 .result {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-sm);
 }
 
 .result-head {
@@ -458,55 +486,40 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
 }
 
 .result-text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
   outline: none;
 }
 
-.result-head strong {
-  font-size: var(--text-lg);
-}
-
-.result.is-correct .result-head {
+.is-correct > .result-head {
   color: var(--color-correct);
-  background: var(--color-correct-soft);
 }
 
-.result.is-incorrect .result-head {
+.is-incorrect > .result-head {
   color: var(--color-incorrect);
-  background: var(--color-incorrect-soft);
 }
 
 .result-head .button {
   color: var(--color-ink);
 }
 
-/* Question navigator: always one row, QuestionNavigator.jsx fills the strip with as many squares as fit */
+/* Question navigator: always one row, QuestionNavigator.jsx shows as many squares as fit */
 .navigator {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  justify-content: center;
+  padding: var(--space-4);
 }
 
 .navigator-strip {
   display: flex;
-  flex: 1;
-  justify-content: center;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-1);
-  overflow: hidden;
+  flex: none;
 }
 
+/* The same border in every state: only the background and the text change. */
 .jump {
+  position: relative;
   flex: none;
   width: var(--size-control);
   height: var(--size-control);
@@ -514,61 +527,92 @@
   font-variant-numeric: tabular-nums;
   background: var(--color-surface);
   border: var(--border) solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
+  transition: background-color var(--duration);
+}
+
+/* The buttons touch: neighbors share a border, and only the ends of the row are rounded. */
+.navigator > :not(:first-child),
+.navigator-strip > :not(:first-child) {
+  margin-left: calc(-1 * var(--border));
+}
+
+.navigator > :first-child {
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+}
+
+.navigator > :last-child {
+  border-start-end-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
 }
 
 .navigator > .jump {
   font-size: var(--text-lg);
 }
 
-.jump:hover:enabled {
-  border-color: var(--color-accent);
-}
-
 .jump:disabled {
   color: var(--color-ink-soft);
   background: var(--color-paper);
-  border-color: var(--color-line);
 }
 
 .jump.is-correct {
   color: var(--color-correct);
   background: var(--color-correct-soft);
-  border-color: var(--color-correct);
 }
 
 .jump.is-incorrect {
   color: var(--color-incorrect);
   background: var(--color-incorrect-soft);
-  border-color: var(--color-incorrect);
 }
 
-.jump[aria-current] {
+.jump:hover:enabled {
+  background: var(--color-accent-soft);
+}
+
+.jump[aria-current],
+.jump[aria-current]:hover:enabled {
+  color: var(--color-surface);
   font-weight: var(--weight-bold);
-  box-shadow: 0 0 0 var(--border-strong) var(--color-ink);
+  background: var(--color-accent);
+}
+
+/* The focus outline above the neighbors */
+.jump:focus-visible {
+  z-index: 1;
 }
 
 .empty {
   display: grid;
+  align-content: center;
   gap: var(--space-2);
   padding: var(--space-7) var(--space-5);
   text-align: center;
 }
 
+/* Two versions of a text: the short one is for phones. */
+.short-text {
+  display: none;
+}
+
 @media (max-width: 48rem) {
+  .long-text {
+    display: none;
+  }
+
+  .short-text {
+    display: inline;
+  }
+
+  /* Leaves room for the ID in the same row. */
+  .is-exercise > .card-head > h2 {
+    font-size: var(--text-reading);
+  }
+
   .card {
     padding: var(--space-4);
   }
 
-  .navigator {
-    padding-inline: var(--space-1);
-  }
-
   .navigator > .jump {
     width: var(--size-control-narrow);
-  }
-
-  .navigator-strip {
-    gap: var(--space-1);
   }
 }

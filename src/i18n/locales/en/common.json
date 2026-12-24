@@ -5,12 +5,12 @@
   },
   "app": {
     "name": "Math Exams",
-    "tagline": "Question bank",
     "menu": "Pages",
     "topics": "Թեմաներ/Topics",
     "pageTitle": "{{exam}} question bank",
     "loading": "Loading…",
     "progress": "{{answered}} of {{total}} answered",
+    "progressShort": "{{answered}} / {{total}}",
     "loadError": "The questions could not be loaded. Reload the page to try again."
   },
   "gate": {
@@ -37,13 +37,30 @@
     "choice": "Multiple choice",
     "typed": "Typed answer"
   },
+  "idParts": {
+    "book": "Book",
+    "chapter": "Chapter",
+    "section": "Topic",
+    "number": "Question"
+  },
+  "books": {
+    "1": "Book 1",
+    "2": "Book 2"
+  },
+  "chapters": {
+    "1": "Multiple choice",
+    "2": "Short answer",
+    "3": "True or false statements"
+  },
   "filters": {
     "title": "Filters",
-    "toggle": "Filters",
+    "found": "({{count}} found)",
+    "foundShort": "({{count}})",
     "clear": "Clear all",
     "topic": "Topic",
     "removeTopic": "Show all topics, not only {{topic}}",
     "download": "Download PDF",
+    "downloadShort": "Download",
     "downloadBusy": "Preparing…",
     "search": "Search",
     "searchPlaceholder": "Question ID or words",
@@ -51,11 +68,10 @@
     "status": "Status",
     "answerType": "Answer type",
     "topics": "Domains and skills",
-    "skillsOnly": "Skills"
+    "all": "All"
   },
   "practice": {
-    "topNavigator": "Question navigation, top",
-    "bottomNavigator": "Question navigation, bottom",
+    "navigator": "Question navigation",
     "goFirst": "First",
     "goPrevious": "Previous",
     "goNext": "Next",
@@ -67,7 +83,7 @@
     "typedLabel": "Your answer",
     "check": "Check answer",
     "correct": "Correct",
-    "incorrect": "Incorrect",
+    "incorrect": "Incorrect.",
     "correctAnswerIs": "The correct answer is ",
     "explanation": "Explanation",
     "noExplanation": "This question has no explanation.",

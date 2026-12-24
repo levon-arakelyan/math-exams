@@ -4,7 +4,9 @@ import { ACT_DOMAINS, MIASNAKAN_DOMAINS, SAT_DOMAINS } from './taxonomy.js';
 /**
  * The sections of the app, in menu order. `id` is also the address (/act), `dataDir` holds the
  * exam's questions.json, `printTitle` is the heading and file name of its PDF, and `language` is
- * the language of its page. Questions are never translated.
+ * the language of its page. Questions are never translated. With `hasExercises`,
+ * questions are grouped into exercises: these are counted instead of questions and found by the
+ * parts of their ID, and their difficulty is not shown.
  */
 export const EXAMS = [
   {
@@ -14,6 +16,7 @@ export const EXAMS = [
     domains: SAT_DOMAINS,
     printTitle: 'SAT Math',
     language: LANGUAGE.ENGLISH,
+    hasExercises: false,
   },
   {
     id: 'act',
@@ -22,6 +25,7 @@ export const EXAMS = [
     domains: ACT_DOMAINS,
     printTitle: 'ACT Math',
     language: LANGUAGE.ENGLISH,
+    hasExercises: false,
   },
   {
     id: 'miasnakan',
@@ -30,6 +34,7 @@ export const EXAMS = [
     domains: MIASNAKAN_DOMAINS,
     printTitle: 'Միասնական քննություն',
     language: LANGUAGE.ARMENIAN,
+    hasExercises: true,
   },
 ];
 

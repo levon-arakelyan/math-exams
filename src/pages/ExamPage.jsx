@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { FilterBar } from '../components/filters/FilterBar.jsx';
 import { FilterPanel } from '../components/filters/FilterPanel.jsx';
 import { Notice } from '../components/Notice.jsx';
 import { Practice } from '../components/practice/Practice.jsx';
 import { PrintSheet } from '../components/print/PrintSheet.jsx';
-import { PRINT } from '../config/constants.js';
+import { NARROW_SCREEN, PRINT } from '../config/constants.js';
 import { findExam } from '../config/exams.js';
 import { findTopic } from '../config/topics.js';
 import { useExamSession } from '../hooks/useExamSession.js';
@@ -37,8 +38,11 @@ function Exam({ exam }) {
   const { data, error } = useLoaded(questionLoader, exam.dataDir);
   const questions = data ?? NO_QUESTIONS;
   const { filters, progress, pageId, setFilters, openPage } = useExamSession(exam.id);
-  // On phones the filters are closed at first.
-  const [areFiltersOpen, setAreFiltersOpen] = usePageState(FILTERS_ID, false);
+  // Until the button is used, the filters are closed only where they would push the question down.
+  const [areFiltersOpen, setAreFiltersOpen] = usePageState(
+    FILTERS_ID,
+    !window.matchMedia(NARROW_SCREEN).matches,
+  );
   const { sheet, isPreparing, print } = usePrint();
 
   const matches = useMemo(
@@ -51,6 +55,7 @@ function Exam({ exam }) {
     [questions, filters, progress, exam.id],
   );
   const pages = useMemo(() => createPages(matches, questions), [matches, questions]);
+  const matchCount = exam.hasExercises ? pages.length : matches.length;
 
   // Exercises are printed whole, so there can be more questions than matches.
   const printCount = (sheet?.pages ?? pages).flatMap((page) => page.questions).length;
@@ -65,34 +70,32 @@ function Exam({ exam }) {
   };
 
   return (
-    <div className="layout">
+    <div className={areFiltersOpen ? 'layout is-exam has-filters' : 'layout is-exam'}>
       {/* While printing, the browser suggests the title as the name of the PDF. */}
       <title>
         {sheet
           ? t('print.fileName', { title: exam.printTitle, count: printCount })
           : t('app.pageTitle', { exam: exam.name })}
       </title>
-      <button
-        type="button"
-        className="button filter-toggle"
-        lang={exam.language}
-        aria-controls={FILTERS_ID}
-        aria-expanded={areFiltersOpen}
-        onClick={() => setAreFiltersOpen(!areFiltersOpen)}
-      >
-        {t('filters.toggle')}
-      </button>
-      <FilterPanel
-        id={FILTERS_ID}
+      <FilterBar
+        panelId={FILTERS_ID}
         isOpen={areFiltersOpen}
-        exam={exam}
-        questions={questions}
-        filters={filters}
-        onChange={setFilters}
-        matchCount={matches.length}
+        onToggle={() => setAreFiltersOpen(!areFiltersOpen)}
+        matchCount={matchCount}
         isPreparing={isPreparing}
         onDownload={download}
       />
+      <div className="filter-slot">
+        <div>
+          <FilterPanel
+            id={FILTERS_ID}
+            exam={exam}
+            questions={questions}
+            filters={filters}
+            onChange={setFilters}
+          />
+        </div>
+      </div>
       {data ? (
         <Practice
           pages={pages}

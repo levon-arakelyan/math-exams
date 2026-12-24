@@ -30,6 +30,11 @@
   mix-blend-mode: multiply;
 }
 
+/* Until it is loaded: as an inline element it would ignore its width and height. */
+.picture:not([src]) {
+  display: inline-block;
+}
+
 .table-scroll {
   overflow-x: auto;
 }

@@ -48,6 +48,7 @@
   --radius-full: 999px;
   --border: 1px;
   --border-strong: 2px;
+  --blur-edge: 3px;
   --shadow-card: 0 1px 2px rgb(23 35 63 / 6%), 0 12px 32px rgb(23 35 63 / 7%);
 
   /* Size */
@@ -62,10 +63,13 @@
   --size-exercise-number: 1.25rem;
   --size-bar-width: 1.125rem;
   --size-bar-height: 0.375rem;
+  /* A lower window gets a page scrollbar instead of a very low question card. */
+  --height-min-exam: 36rem;
   --width-sidebar: 27rem;
   --width-gate: 26rem;
   --width-lesson: 52rem;
   --width-topic-filter: 14rem;
+  --width-select-arrow: 1.5rem;
   --width-typed: 18rem;
   --size-print-number: 1.75rem;
   --size-print-letter: 1.5rem;
@@ -77,4 +81,5 @@
   --width-print-exercise-number: 2rem;
 
   --duration: 140ms;
+  --duration-panel: 300ms;
 }
