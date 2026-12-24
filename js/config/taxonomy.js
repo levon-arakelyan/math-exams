@@ -68,6 +68,7 @@ export const ACT_DOMAINS = [
     skills: [
       { id: 'act-exponents', name: 'Exponents and scientific notation' },
       { id: 'act-complex-numbers', name: 'Complex numbers' },
+      { id: 'act-vectors', name: 'Vectors' },
       { id: 'act-matrices', name: 'Matrices' },
       { id: 'act-fractions-multiples', name: 'Fractions and multiples' },
       { id: 'act-real-numbers', name: 'Roots and real numbers' },
@@ -114,6 +115,7 @@ export const ACT_DOMAINS = [
       { id: 'act-data-spread', name: 'Standard deviation' },
       { id: 'act-probability', name: 'Probability' },
       { id: 'act-counting', name: 'Counting' },
+      { id: 'act-charts', name: 'Charts, tables, and graphs' },
     ],
   },
   {

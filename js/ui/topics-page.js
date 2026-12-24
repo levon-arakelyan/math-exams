@@ -1,4 +1,4 @@
-import { EXAMS } from '../config/exams.js';
+import { EXAMS, findExam } from '../config/exams.js';
 import { pageAddress, practiceAddress, topicAddress, TOPICS_PAGE } from '../config/routes.js';
 import { EXAM_STRINGS, TOPICS_STRINGS } from '../config/strings.js';
 import { DIFFICULTIES, getDifficulty } from '../config/taxonomy.js';
@@ -12,8 +12,8 @@ import { createMarkupRenderer } from './question-markup.js';
 
 const examsOf = (topic) => EXAMS.filter(({ id }) => isInExam(topic, id));
 
-const examBadges = (topic) =>
-  el('span', { class: 'badges' }, examsOf(topic).map(({ name }) => el('span', { class: 'badge' }, name)));
+const examBadges = (exams) =>
+  el('span', { class: 'badges' }, exams.map(({ name }) => el('span', { class: 'badge' }, name)));
 
 /** One lesson in a language. Its text appears as soon as it is loaded. */
 export function createTopicPage(topic, language, onLanguageChange) {
@@ -38,7 +38,7 @@ export function createTopicPage(topic, language, onLanguageChange) {
     el(
       'article',
       { class: 'lesson' },
-      el('header', { class: 'lesson-head' }, el('h2', {}, getTopicName(topic, language)), examBadges(topic)),
+      el('header', { class: 'lesson-head' }, el('h2', {}, getTopicName(topic, language)), examBadges(examsOf(topic))),
       body,
       section(TEXT.practice, el('div', { class: 'practice-links' }, examsOf(topic).map((exam) => practiceLink(topic, exam, TEXT)))),
     ),
@@ -56,7 +56,7 @@ function renderLesson(lesson, language) {
     section(TEXT.idea, render(lesson.idea)),
     section(
       TEXT.rules,
-      lesson.rules.map(({ title, text }) => el('div', { class: 'lesson-rule' }, el('h4', {}, title), render(text))),
+      lesson.rules.map((rule) => renderRule(rule, render)),
     ),
     section(
       TEXT.examples,
@@ -67,6 +67,16 @@ function renderLesson(lesson, language) {
       el('ul', { class: 'mistakes' }, lesson.mistakes.map((text) => el('li', {}, render(text)))),
     ),
   ];
+}
+
+/** `exams` holds the IDs of the exams that need this rule. Without it, the rule is for all of them. */
+function renderRule({ title, text, exams }, render) {
+  return el(
+    'div',
+    { class: 'lesson-rule' },
+    el('div', { class: 'lesson-rule-head' }, el('h4', {}, title), exams && examBadges(exams.map(findExam))),
+    render(text),
+  );
 }
 
 /** The solution is closed at first, so students can try the example themselves. */

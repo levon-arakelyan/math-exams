@@ -188,7 +188,7 @@ export const TOPICS = [
     category: 'equations',
     summary: 'Finding the value of a constant from the number or the kind of solutions',
     armenianSummary: 'Հաստատունի արժեքի գտնելն ըստ լուծումների քանակի կամ տեսակի',
-    exams: ['sat', 'miasnakan'],
+    exams: ['sat', 'act', 'miasnakan'],
     skills: {},
   },
   {
@@ -208,7 +208,7 @@ export const TOPICS = [
     category: 'inequalities',
     summary: 'Reading the parabola, and the interval method for products and fractions',
     armenianSummary: 'Պարաբոլի ընթերցումը և միջակայքերի եղանակն արտադրյալների և կոտորակների համար',
-    exams: ['miasnakan'],
+    exams: ['act', 'miasnakan'],
     skills: {},
   },
   {
@@ -248,7 +248,7 @@ export const TOPICS = [
     category: 'word-problems',
     summary: 'Meeting, catching up, rivers, and average speed',
     armenianSummary: 'Հանդիպում, հասնել հետևից, շարժում գետում և միջին արագություն',
-    exams: ['miasnakan'],
+    exams: ['act', 'miasnakan'],
     skills: {},
   },
   {
@@ -258,7 +258,7 @@ export const TOPICS = [
     category: 'word-problems',
     summary: 'Rates of work, working together, and pipes that fill and empty',
     armenianSummary: 'Արտադրողականություն, համատեղ աշխատանք, լցնող և դատարկող խողովակներ',
-    exams: ['miasnakan'],
+    exams: ['act', 'miasnakan'],
     skills: {},
   },
   {
@@ -268,7 +268,7 @@ export const TOPICS = [
     category: 'word-problems',
     summary: 'Solutions, alloys, evaporation, and mixing two concentrations',
     armenianSummary: 'Լուծույթներ, համաձուլվածքներ, գոլորշիացում և երկու կոնցենտրացիաների խառնում',
-    exams: ['miasnakan'],
+    exams: ['act', 'miasnakan'],
     skills: {},
   },
   {
@@ -418,7 +418,7 @@ export const TOPICS = [
     category: 'plane-geometry',
     summary: 'Circles inside and around triangles, quadrilaterals, and regular polygons',
     armenianSummary: 'Եռանկյուններին, քառանկյուններին և կանոնավոր բազմանկյուններին ներգծված և արտագծված շրջանագծեր',
-    exams: ['miasnakan'],
+    exams: ['act', 'miasnakan'],
     skills: {},
   },
   {
@@ -479,7 +479,7 @@ export const TOPICS = [
     summary: 'Adding vectors, length, the scalar product, and angles',
     armenianSummary: 'Վեկտորների գումարում, երկարություն, սկալյար արտադրյալ և անկյուններ',
     exams: ['act', 'miasnakan'],
-    skills: {},
+    skills: { act: ['act-vectors'] },
   },
   {
     id: 'counting',
@@ -498,7 +498,7 @@ export const TOPICS = [
     category: 'combinatorics',
     summary: 'Union, intersection, difference, subsets, and Venn diagrams',
     armenianSummary: 'Միավորում, հատում, տարբերություն, ենթաբազմություններ և Վեննի դիագրամներ',
-    exams: ['miasnakan'],
+    exams: ['act', 'miasnakan'],
     skills: {},
   },
   {
@@ -548,7 +548,7 @@ export const TOPICS = [
     category: 'trigonometry',
     summary: 'General solutions, factoring, substitution, and inequalities on the circle',
     armenianSummary: 'Ընդհանուր լուծումներ, վերլուծում արտադրիչների, փոխարինում և անհավասարումներ շրջանագծի վրա',
-    exams: ['miasnakan'],
+    exams: ['act', 'miasnakan'],
     skills: {},
   },
   {
@@ -579,7 +579,7 @@ export const TOPICS = [
     summary: 'Range, quartiles, standard deviation, and reading charts and box plots',
     armenianSummary: 'Լայնք, քվարտիլներ, ստանդարտ շեղում, դիագրամների ընթերցում',
     exams: ['sat', 'act'],
-    skills: { act: ['act-data-spread'] },
+    skills: { act: ['act-data-spread', 'act-charts'] },
   },
   {
     id: 'scatterplots',
