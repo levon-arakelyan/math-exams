@@ -6,11 +6,9 @@ import { QuestionCard } from './QuestionCard.jsx';
 import { QuestionNavigator } from './QuestionNavigator.jsx';
 
 /** One page (a question or an exercise) at a time, with a row of squares below it. */
-export function Practice({ pages, pageId, isBankEmpty, onOpenPage }) {
+export function Practice({ pages, index, isBankEmpty, onOpenPage }) {
   const { t, i18n } = useTranslation();
   const rootRef = useRef(null);
-  // The first page is shown when the current one doesn't match the filters.
-  const index = Math.max(0, pages.findIndex(({ id }) => id === pageId));
   const page = pages[index];
 
   const goTo = (nextIndex) => {

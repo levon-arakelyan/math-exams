@@ -14,7 +14,7 @@ import { useLoaded } from '../hooks/useLoaded.js';
 import { usePageState } from '../hooks/usePageState.jsx';
 import { usePrint } from '../hooks/usePrint.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
-import { createPages } from '../services/exercises.js';
+import { createPages, findPageIndex } from '../services/exercises.js';
 import { filterQuestions } from '../services/filters.js';
 import { shuffle } from '../services/shuffle.js';
 import { questionLoader } from '../storage/bank.js';
@@ -56,6 +56,7 @@ function Exam({ exam }) {
     [questions, filters, progress, exam.id],
   );
   const pages = useMemo(() => createPages(matches, questions), [matches, questions]);
+  const pageIndex = findPageIndex(pages, pageId);
   const matchCount = exam.hasExercises ? pages.length : matches.length;
 
   // Exercises are printed whole, so there can be more questions than matches.
@@ -83,6 +84,7 @@ function Exam({ exam }) {
         isOpen={areFiltersOpen}
         onToggle={() => setAreFiltersOpen(!areFiltersOpen)}
         matchCount={matchCount}
+        page={pages[pageIndex]}
         isPreparing={isPreparing}
         onDownload={download}
       />
@@ -100,7 +102,7 @@ function Exam({ exam }) {
       {data ? (
         <Practice
           pages={pages}
-          pageId={pageId}
+          index={pageIndex}
           isBankEmpty={questions.length === 0}
           onOpenPage={openPage}
         />

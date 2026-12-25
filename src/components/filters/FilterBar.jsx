@@ -1,12 +1,24 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
 import { ICONS } from '../../config/icons.js';
+import { Blackboard } from '../blackboard/Blackboard.jsx';
 import { Calculator } from '../Calculator.jsx';
 import { ScreenText } from '../ScreenText.jsx';
 import { DownloadMenu } from './DownloadMenu.jsx';
 
-/** The row above the filters and the question. `panelId` is the ID of the filter panel. */
-export function FilterBar({ panelId, isOpen, onToggle, matchCount, isPreparing, onDownload }) {
+/**
+ * The row above the filters and the question. `panelId` is the ID of the filter panel, and `page`
+ * is the current question or exercise, if there is one.
+ */
+export function FilterBar({
+  panelId,
+  isOpen,
+  onToggle,
+  matchCount,
+  page,
+  isPreparing,
+  onDownload,
+}) {
   const { t, i18n } = useTranslation();
   return (
     <div className="filter-bar" lang={i18n.language}>
@@ -28,6 +40,7 @@ export function FilterBar({ panelId, isOpen, onToggle, matchCount, isPreparing, 
         </span>
         <FontAwesomeIcon icon={ICONS.OPEN} />
       </button>
+      <Blackboard page={page} />
       <Calculator />
       <DownloadMenu
         isPreparing={isPreparing}

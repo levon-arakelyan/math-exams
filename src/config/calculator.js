@@ -1,3 +1,5 @@
+export const CALCULATOR_ID = 'calculator';
+
 /** The keys of the calculator. The values are also the names of their labels in common.json. */
 export const KEY = {
   ROOT: 'root',

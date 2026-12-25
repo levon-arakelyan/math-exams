@@ -6,19 +6,29 @@ import {
   faAnglesRight,
   faBars,
   faCalculator,
+  faArrowPointer,
+  faChalkboard,
   faDivide,
   faDownload,
   faEllipsis,
   faEquals,
+  faEraser,
+  faFileLines,
+  faFont,
   faGrip,
   faMinus,
+  faPencil,
   faPercent,
   faPlus,
   faSort,
   faSortDown,
   faSortUp,
+  faRotateLeft,
+  faRotateRight,
+  faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
+import { TOOL } from './blackboard.js';
 import { KEY } from './calculator.js';
 import { SORT_DIRECTION } from './constants.js';
 
@@ -42,6 +52,18 @@ export const ICONS = {
     [KEY.ADD]: faPlus,
     [KEY.PERCENT]: faPercent,
     [KEY.EQUALS]: faEquals,
+  },
+  BLACKBOARD: faChalkboard,
+  CLEAR: faTrashCan,
+  QUESTION: faFileLines,
+  UNDO: faRotateLeft,
+  REDO: faRotateRight,
+  /** The other tools have pictures in tool-icons.js. */
+  TOOLS: {
+    [TOOL.MOVE]: faArrowPointer,
+    [TOOL.PENCIL]: faPencil,
+    [TOOL.TEXT]: faFont,
+    [TOOL.ERASER]: faEraser,
   },
   UNSORTED: faSort,
   SORTED: {

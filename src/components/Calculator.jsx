@@ -1,13 +1,13 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useReducer, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { INDICATOR, KEY, KEY_ROWS, KEYBOARD, STEPS } from '../config/calculator.js';
+import { CALCULATOR_ID, INDICATOR, KEY, KEY_ROWS, KEYBOARD, STEPS } from '../config/calculator.js';
 import { ICONS } from '../config/icons.js';
 import { useDrag } from '../hooks/useDrag.js';
 import { getScreen, INITIAL_STATE, press } from '../services/calculator.js';
+import { CalculatorButton } from './CalculatorButton.jsx';
 import { Formula } from './Formula.jsx';
 
-const PANEL_ID = 'calculator';
 const DIGIT = /^\d$/;
 
 /** The calculator and the button that opens it. It stays open until it is closed, and can be moved. */
@@ -45,18 +45,10 @@ export function Calculator() {
 
   return (
     <>
-      <button
-        type="button"
-        className="button calculator-button"
-        popoverTarget={PANEL_ID}
-        aria-label={t('calculator.title')}
-        title={t('calculator.title')}
-      >
-        <FontAwesomeIcon icon={ICONS.CALCULATOR} />
-      </button>
+      <CalculatorButton />
       <section
         ref={panelRef}
-        id={PANEL_ID}
+        id={CALCULATOR_ID}
         popover="manual"
         className="calculator"
         style={style}

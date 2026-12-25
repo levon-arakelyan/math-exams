@@ -10,6 +10,12 @@
   transition: background-color var(--duration), border-color var(--duration);
 }
 
+.button.is-icon {
+  flex: none;
+  min-width: var(--size-control);
+  padding: 0;
+}
+
 .button:hover:enabled {
   background: var(--color-accent-soft);
   border-color: var(--color-accent);

@@ -10,7 +10,6 @@ import {
 } from '../../config/constants.js';
 import { ICONS } from '../../config/icons.js';
 import { usePageState } from '../../hooks/usePageState.jsx';
-import { ScreenText } from '../ScreenText.jsx';
 
 const MENU_ID = 'download-menu';
 const OPTIONS_KEY = 'download-options';
@@ -50,12 +49,13 @@ export function DownloadMenu({ isPreparing, isDisabled, onDownload }) {
         className="button is-primary download"
         disabled={isPreparing || isDisabled}
         popoverTarget={MENU_ID}
+        aria-label={t('filters.download')}
       >
         <FontAwesomeIcon icon={ICONS.DOWNLOAD} />
         {isPreparing ? (
           t('filters.downloadBusy')
         ) : (
-          <ScreenText text={t('filters.download')} shortText={t('filters.downloadShort')} />
+          <span className="long-text">{t('filters.download')}</span>
         )}
         <FontAwesomeIcon icon={ICONS.OPEN} />
       </button>

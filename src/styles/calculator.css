@@ -1,11 +1,3 @@
-/* Square on phones too, where the row has little space */
-.calculator-button {
-  flex: none;
-  min-width: var(--size-control);
-  margin-left: auto;
-  padding: 0;
-}
-
 /* It stays in the corner while the page scrolls. */
 .calculator {
   position: fixed;

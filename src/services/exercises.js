@@ -31,6 +31,10 @@ export function createPages(matches, allQuestions) {
   });
 }
 
+/** The first page is shown when the current one doesn't match the filters. */
+export const findPageIndex = (pages, pageId) =>
+  Math.max(0, pages.findIndex(({ id }) => id === pageId));
+
 /** An exercise is correct when all its questions are, and unanswered until all are answered. */
 export function getPageStatus({ questions }, progress) {
   const statuses = questions.map(({ id }) => getStatus(progress, id));

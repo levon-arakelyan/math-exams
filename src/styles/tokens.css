@@ -73,6 +73,8 @@
   --size-bar-height: 0.375rem;
   /* A lower window gets a page scrollbar instead of a very low question card. */
   --height-min-exam: 36rem;
+  /* On a narrower screen the page is not made narrower. */
+  --width-min-page: 350px;
   --width-sidebar: 27rem;
   --width-calculator: 19rem;
   --size-calculator-key: 2.75rem;
@@ -80,6 +82,13 @@
   --size-calculator-sign: 0.875rem;
   --text-calculator-sign: 0.625rem;
   --text-calculator-words: 0.6875rem;
+  --size-tool-icon: 1.5rem;
+  --text-tool-chevron: 0.5rem;
+  --width-tool-input: 5rem;
+  --width-tool-text: 12rem;
+  --width-blackboard-question: 28rem;
+  /* The buttons in the lower corners, with the space around them */
+  --height-blackboard-corner: calc(var(--size-control) + 2 * var(--space-2));
   --width-gate: 26rem;
   --width-lesson: 52rem;
   --width-topic-filter: 14rem;
@@ -94,6 +103,9 @@
   --width-print-line: 14rem;
   --width-print-answer-number: 3rem;
   --width-print-exercise-number: 2rem;
+
+  /* Above everything else on the page */
+  --layer-blackboard: 10;
 
   --duration: 140ms;
   --duration-panel: 300ms;
