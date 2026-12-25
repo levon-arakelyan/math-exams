@@ -22,11 +22,24 @@
   --color-calculator-key: #24262d;
   --color-calculator-number: #f3ecdf;
   --color-calculator-clear: #f2a63e;
+  --color-blank: #fce4e2;
+  --color-blank-edge: #fbd7da;
+  --color-blank-line: #f4775e;
+  --color-blank-box: #fdd0bd;
+  --color-blank-bar: #f9bda6;
+  --color-blank-level: #f8a685;
+  --color-blank-attention: #ee2f5b;
+  --color-blank-hatch: #d889ab;
+  --color-blank-ink: #373435;
   --brightness-hover: 1.15;
 
   /* Type */
   --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  /* As similar as possible to those of the original answer blank */
+  --font-blank-title: Sylfaen, "Noto Serif Armenian", Mshtakan, serif;
+  --font-blank-number: Verdana, "Noto Sans Armenian", "Segoe UI", sans-serif;
+  --font-blank-serif-number: Cambria, "Noto Serif", serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
@@ -91,6 +104,13 @@
   --width-blackboard-question: 28rem;
   /* The buttons in the lower corners, with the space around them */
   --height-blackboard-corner: calc(var(--size-control) + 2 * var(--space-2));
+  /* On narrower screens the answer blank scrolls: otherwise its boxes would be too small. */
+  --width-blank-min: 42rem;
+  /* The bar at the top, with the space below it */
+  --height-test-bar: calc(var(--size-control) + 2 * var(--space-3) + var(--space-4));
+  --width-test: 90rem;
+  --width-test-sections: 20rem;
+  --width-confirm-text: 12rem;
   --width-gate: 26rem;
   --width-lesson: 52rem;
   --width-topic-filter: 14rem;

@@ -1,11 +1,18 @@
 import { BANK } from '../config/constants.js';
+import { TESTS } from '../config/tests.js';
 import { linkExercises } from '../services/exercises.js';
+import { readTest } from '../services/test-blank.js';
 import { createLoader } from './loader.js';
 import { loadJson, loadPictureUrl } from './vault.js';
 
 /** Questions by the folder of their exam. */
 export const questionLoader = createLoader(async (dataDir) =>
   linkExercises(await loadJson(`${dataDir}/${BANK.QUESTIONS_FILE}`)),
+);
+
+/** Tests by their ID: { pages, answers }. */
+export const testLoader = createLoader(async (testId) =>
+  readTest(await loadJson(TESTS.find(({ id }) => id === testId).file), testId),
 );
 
 /** Lessons by language: an object with the topic IDs as keys. */

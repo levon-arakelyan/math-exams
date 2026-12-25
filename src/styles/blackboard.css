@@ -200,23 +200,6 @@ body:has(> .blackboard) .calculator {
   box-shadow: var(--shadow-card);
 }
 
-.blackboard-option {
-  display: flex;
-  gap: var(--space-2);
-  align-items: baseline;
-  font-size: var(--text-reading);
-}
-
-/* Otherwise the letter would be at the bottom of the picture. */
-.blackboard-option:has(.picture) {
-  align-items: start;
-}
-
-.blackboard-option .content {
-  flex: 1;
-  min-width: 0;
-}
-
 .blackboard-hint {
   display: flex;
   flex-wrap: wrap;

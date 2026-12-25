@@ -6,6 +6,7 @@
   "app": {
     "name": "Math Exams",
     "menu": "Pages",
+    "tests": "Tests",
     "topics": "Թեմաներ/Topics",
     "pageTitle": "{{exam}} question bank",
     "loading": "Loading…",

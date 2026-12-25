@@ -20,7 +20,7 @@ import { QuestionPanel } from './QuestionPanel.jsx';
 import { TextEditor } from './TextEditor.jsx';
 import { Toolbar } from './Toolbar.jsx';
 
-const DRAWING_KEY = 'blackboard';
+const SHARED_DRAWING = 'blackboard';
 const NO_ITEMS = [];
 const START_VALUES = Object.fromEntries(
   Object.entries(TOOL_STEPS).map(([tool, { input }]) => [tool, String(input?.initial ?? '')]),
@@ -39,10 +39,16 @@ function readValue(tool, text) {
   return step === 1 ? Math.round(limited) : limited;
 }
 
-/** The drawing is the same in all exams until the page is reloaded. */
-export default function Board({ page, onClose }) {
+/** Without a `drawingKey`, the drawing is the same in all exams until the page is reloaded. */
+export default function Board({
+  page,
+  allowedTools,
+  drawingKey = SHARED_DRAWING,
+  onClose,
+  children,
+}) {
   const { t } = useTranslation();
-  const [saved, setSaved] = usePageState(DRAWING_KEY, null);
+  const [saved, setSaved] = usePageState(drawingKey, null);
   const { history, commit, undo, redo } = useHistory(saved?.history ?? NO_ITEMS);
   const { past, present: items, future } = history;
   const [hasGrid, setHasGrid] = useState(saved?.hasGrid ?? false);
@@ -70,6 +76,8 @@ export default function Board({ page, onClose }) {
     value: readValue(tool, values[tool] ?? ''),
     items,
     canvasRef,
+    // A ruler alone can't draw an angle of 45°.
+    canAlign: !allowedTools,
     onFinish: (made) => {
       if (made.length) commit([...items, ...made]);
       isDoneRef.current = true;
@@ -278,6 +286,7 @@ export default function Board({ page, onClose }) {
     <>
       <Toolbar
         tool={tool}
+        allowedTools={allowedTools}
         hasGrid={hasGrid}
         isQuestionOpen={isQuestionOpen && Boolean(page)}
         onChoose={choose}
@@ -286,7 +295,9 @@ export default function Board({ page, onClose }) {
         onRedo={future.length ? change(redo) : undefined}
         onClear={items.length ? () => setIsClearing(true) : undefined}
         onClose={onClose}
-      />
+      >
+        {children}
+      </Toolbar>
       <div className="blackboard-top">
         <HintBar
           key={tool}

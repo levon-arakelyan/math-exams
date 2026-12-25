@@ -55,7 +55,8 @@ export const BROWSER_DB = {
   /** Raising this empties the database (the saved answers) in every browser. */
   VERSION: 2,
   STORE: 'keyval',
-  KEYS: { PROGRESS: 'progress' },
+  /** The attempt at a test is saved as test-2026-june-1. */
+  KEYS: { PROGRESS: 'progress', TEST: 'test' },
 };
 
 /** Where the page has one column, as in styles/layout.css. */

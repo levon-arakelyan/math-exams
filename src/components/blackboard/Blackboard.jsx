@@ -16,8 +16,10 @@ const Board = lazy(() =>
 /**
  * The button that opens the blackboard, and the blackboard itself, which covers the page of the
  * site. `page` is the current question or exercise, which can be shown next to the drawing.
+ * `allowedTools` limits the geometry tools, `drawingKey` separates its drawing from others, and
+ * `children` are shown in the toolbar.
  */
-export function Blackboard({ page }) {
+export function Blackboard({ page, allowedTools, drawingKey, children }) {
   const { t, i18n } = useTranslation();
   const buttonRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -49,7 +51,14 @@ export function Blackboard({ page }) {
             lang={i18n.language}
           >
             <Suspense fallback={<Notice>{t('app.loading')}</Notice>}>
-              <Board page={page} onClose={close} />
+              <Board
+                page={page}
+                allowedTools={allowedTools}
+                drawingKey={drawingKey}
+                onClose={close}
+              >
+                {children}
+              </Board>
             </Suspense>
           </section>,
           document.body,

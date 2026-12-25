@@ -5,6 +5,8 @@ import { ExamTopicPage } from './pages/ExamTopicPage.jsx';
 import { Layout } from './pages/Layout.jsx';
 import { DefaultPage } from './pages/DefaultPage.jsx';
 import { LessonPage } from './pages/LessonPage.jsx';
+import { TestPage } from './pages/TestPage.jsx';
+import { TestsPage } from './pages/TestsPage.jsx';
 import { TopicsPage } from './pages/TopicsPage.jsx';
 
 /** GitHub Pages opens every address through 404.html, a copy of index.html made in deploy.yml. */
@@ -13,6 +15,8 @@ export const router = createBrowserRouter(
     {
       element: <Layout />,
       children: [
+        { path: ROUTES.TESTS, element: <TestsPage /> },
+        { path: ROUTES.TEST, element: <TestPage /> },
         { path: ROUTES.TOPICS, element: <TopicsPage /> },
         { path: ROUTES.LESSON, element: <LessonPage /> },
         { path: ROUTES.EXAM, element: <ExamPage /> },

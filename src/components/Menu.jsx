@@ -17,6 +17,7 @@ export function Menu() {
   const menuRef = useRef(null);
   const links = [
     ...EXAMS.map(({ id, name }) => ({ to: generatePath(ROUTES.EXAM, { examId: id }), name })),
+    { to: ROUTES.TESTS, name: t('app.tests') },
     { to: ROUTES.TOPICS, name: t('app.topics') },
   ];
   return (

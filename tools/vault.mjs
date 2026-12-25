@@ -13,6 +13,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { BANK, VAULT } from '../src/config/constants.js';
 import { EXAMS } from '../src/config/exams.js';
+import { TESTS } from '../src/config/tests.js';
 import { createKeyFile, decrypt, encrypt, openKeyFile } from '../src/services/encryption.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -67,7 +68,8 @@ function generatePassword() {
 /** Without these files in data/, encrypting would drop content that exists only in public/encrypted/. */
 async function checkSources() {
   const files = EXAMS.map(({ dataDir }) => `${dataDir}/${BANK.QUESTIONS_FILE}`);
-  for (const file of [...files, ...Object.values(BANK.TOPICS_FILES)]) {
+  const testFiles = TESTS.map(({ file }) => file);
+  for (const file of [...files, ...testFiles, ...Object.values(BANK.TOPICS_FILES)]) {
     if (!(await exists(file))) throw new Error(`${file} is missing. Run "decrypt" first. Nothing was changed.`);
     JSON.parse(await readFile(inRoot(file), 'utf8'));
   }

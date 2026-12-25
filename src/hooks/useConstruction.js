@@ -9,9 +9,17 @@ const NO_ITEMS = [];
 /**
  * Collects what a geometry tool needs, one click after another. `onFinish` gets the items it makes.
  * `onMiss` is called instead if the chosen figures don't cross. `extra` are the items to show until
- * then.
+ * then. With `canAlign`, lines are drawn at certain angles while Shift is held.
  */
-export function useConstruction({ tool, value, items, canvasRef, onFinish, onMiss }) {
+export function useConstruction({
+  tool,
+  value,
+  items,
+  canvasRef,
+  canAlign,
+  onFinish,
+  onMiss,
+}) {
   const [chosen, setChosen] = useState(NOTHING);
   const [preview, setPreview] = useState(NO_ITEMS);
   /** Where the pointer was last, to show the preview again when Shift is pressed or released */
@@ -43,7 +51,8 @@ export function useConstruction({ tool, value, items, canvasRef, onFinish, onMis
       return { picks, made, isComplete: true };
     }
     const last = all.find(({ id }) => id === picks.at(-1));
-    if (event.shiftKey && step === PICK.POINT && last && PICK.POINT.includes(last.type)) {
+    const isAligned = canAlign && event.shiftKey;
+    if (isAligned && step === PICK.POINT && last && PICK.POINT.includes(last.type)) {
       const place = canvas.align(event, last.id, found);
       found = canvas.findPointAt(place, all);
       if (!found) return add(ITEM.POINT, [], place);

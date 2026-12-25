@@ -8,10 +8,11 @@ import { ToolIcon } from './ToolIcon.jsx';
 
 /**
  * `onUndo`, `onRedo`, `onClear` and `onToggleQuestion` are undefined when there is nothing to undo,
- * redo, clear or show.
+ * redo, clear or show. Without `allowedTools`, all tools are allowed.
  */
 export function Toolbar({
   tool,
+  allowedTools,
   hasGrid,
   isQuestionOpen,
   onChoose,
@@ -20,8 +21,12 @@ export function Toolbar({
   onClear,
   onToggleQuestion,
   onClose,
+  children,
 }) {
   const { t } = useTranslation();
+  const groups = Object.entries(TOOL_GROUPS)
+    .map(([group, tools]) => [group, tools.filter((id) => allowedTools?.includes(id) ?? true)])
+    .filter(([, tools]) => tools.length > 0);
   return (
     <div role="toolbar" aria-label={t('blackboard.title')} className="blackboard-bar">
       <div className="blackboard-tools">
@@ -36,7 +41,7 @@ export function Toolbar({
         <ActionButton icon={ICONS.CLEAR} label={t('blackboard.clear')} onClick={onClear} />
       </div>
       <div className="blackboard-tools is-groups">
-        {Object.entries(TOOL_GROUPS).map(([group, tools]) => (
+        {groups.map(([group, tools]) => (
           <ToolGroup
             key={group}
             group={group}
@@ -48,6 +53,7 @@ export function Toolbar({
         ))}
       </div>
       <div className="blackboard-tools is-end">
+        {children}
         <div className="blackboard-helpers">
           <ActionButton
             icon={ICONS.QUESTION}
