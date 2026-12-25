@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
 import { ICONS } from '../../config/icons.js';
+import { Calculator } from '../Calculator.jsx';
 import { ScreenText } from '../ScreenText.jsx';
 import { DownloadMenu } from './DownloadMenu.jsx';
 
@@ -27,6 +28,7 @@ export function FilterBar({ panelId, isOpen, onToggle, matchCount, isPreparing, 
         </span>
         <FontAwesomeIcon icon={ICONS.OPEN} />
       </button>
+      <Calculator />
       <DownloadMenu
         isPreparing={isPreparing}
         isDisabled={matchCount === 0}

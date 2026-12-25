@@ -62,6 +62,30 @@
     "status": "Կարգավիճակ",
     "all": "Բոլորը"
   },
+  "calculator": {
+    "title": "Հաշվիչ",
+    "close": "Փակել",
+    "keys": {
+      "root": "Քառակուսի արմատ",
+      "backspace": "Ջնջել վերջին թվանշանը",
+      "grandTotal": "Ընդհանուր գումար",
+      "memoryRecall": "Ցույց տալ կամ մաքրել հիշողությունը",
+      "memorySubtract": "Հանել հիշողությունից",
+      "memoryAdd": "Գումարել հիշողությանը",
+      "divide": "Բաժանել",
+      "multiply": "Բազմապատկել",
+      "subtract": "Հանել",
+      "add": "Գումարել",
+      "percent": "Տոկոս",
+      "clearEntry": "Մաքրել թիվը",
+      "clearAll": "Մաքրել ամբողջը",
+      "point": "Տասնորդական կետ",
+      "equals": "Հավասար է",
+      "autoReplay": "Ցույց տալ բոլոր քայլերը",
+      "checkPrevious": "Նախորդ քայլը",
+      "checkNext": "Հաջորդ քայլը"
+    }
+  },
   "practice": {
     "navigator": "Հարցերի ցանկ",
     "goFirst": "Առաջինը",

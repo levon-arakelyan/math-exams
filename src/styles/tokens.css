@@ -15,6 +15,13 @@
   --color-correct-soft: #e3f5ed;
   --color-incorrect: #b8322a;
   --color-incorrect-soft: #fcebe9;
+  --color-calculator: #4b4d57;
+  --color-calculator-text: #ffffff;
+  --color-calculator-screen: #cfd8d3;
+  --color-calculator-key: #24262d;
+  --color-calculator-number: #f3ecdf;
+  --color-calculator-clear: #f2a63e;
+  --brightness-hover: 1.15;
 
   /* Type */
   --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
@@ -50,6 +57,7 @@
   --border-strong: 2px;
   --blur-edge: 3px;
   --shadow-card: 0 1px 2px rgb(23 35 63 / 6%), 0 12px 32px rgb(23 35 63 / 7%);
+  --shadow-calculator: 0 8px 32px rgb(23 35 63 / 35%);
 
   /* Size */
   --size-grid: 24px;
@@ -66,6 +74,12 @@
   /* A lower window gets a page scrollbar instead of a very low question card. */
   --height-min-exam: 36rem;
   --width-sidebar: 27rem;
+  --width-calculator: 19rem;
+  --size-calculator-key: 2.75rem;
+  --size-calculator-key-small: 2rem;
+  --size-calculator-sign: 0.875rem;
+  --text-calculator-sign: 0.625rem;
+  --text-calculator-words: 0.6875rem;
   --width-gate: 26rem;
   --width-lesson: 52rem;
   --width-topic-filter: 14rem;

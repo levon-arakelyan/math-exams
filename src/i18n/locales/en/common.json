@@ -87,6 +87,30 @@
     "topics": "Domains and skills",
     "all": "All"
   },
+  "calculator": {
+    "title": "Calculator",
+    "close": "Close",
+    "keys": {
+      "root": "Square root",
+      "backspace": "Delete the last digit",
+      "grandTotal": "Grand total",
+      "memoryRecall": "Recall or clear memory",
+      "memorySubtract": "Subtract from memory",
+      "memoryAdd": "Add to memory",
+      "divide": "Divide",
+      "multiply": "Multiply",
+      "subtract": "Subtract",
+      "add": "Add",
+      "percent": "Percent",
+      "clearEntry": "Clear entry",
+      "clearAll": "Clear all",
+      "point": "Decimal point",
+      "equals": "Equals",
+      "autoReplay": "Replay all steps",
+      "checkPrevious": "Previous step",
+      "checkNext": "Next step"
+    }
+  },
   "practice": {
     "navigator": "Question navigation",
     "goFirst": "First",
