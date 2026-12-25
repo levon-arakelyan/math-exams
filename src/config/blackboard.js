@@ -100,6 +100,8 @@ export const TOOL_GROUPS = {
 export const ITEM = {
   ...TOOL,
   STROKE: 'stroke',
+  /** The x-axis or the y-axis of the grid */
+  AXIS: 'axis',
   /** A point that stays on a line or curve */
   GLIDER: 'glider',
   /** A corner of a regular polygon */
@@ -124,6 +126,7 @@ const POINTS = [
 const SEGMENTS = [ITEM.SEGMENT, ITEM.VECTOR];
 /** Lines that aren't defined by points on them */
 const DERIVED_LINES = [
+  ITEM.AXIS,
   ITEM.PERPENDICULAR,
   ITEM.PARALLEL,
   ITEM.PERPENDICULAR_BISECTOR,
@@ -145,6 +148,15 @@ export const KIND = {
   /** They have a place of their own, which changes when they are dragged. */
   MOVABLE: [ITEM.POINT, ITEM.GLIDER, ITEM.TEXT],
 };
+
+/**
+ * Always on the blackboard, but only visible with the grid. They aren't a part of the drawing, so
+ * they can't be erased, and their IDs are never used for something else.
+ */
+export const AXES = [
+  { id: -1, group: -1, type: ITEM.AXIS, parents: [], direction: [1, 0] },
+  { id: -2, group: -2, type: ITEM.AXIS, parents: [], direction: [0, 1] },
+];
 
 /** What can be chosen in a step of a tool: any of these items. */
 export const PICK = {
@@ -229,6 +241,7 @@ export const BOARD_COLOR = {
   FIGURE: '--color-ink',
   MARK: '--color-accent',
   GRID: '--color-line',
+  AXIS: '--color-ink-soft',
 };
 
 /** Sizes on the screen, in pixels. */

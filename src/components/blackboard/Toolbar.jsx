@@ -57,7 +57,7 @@ export function Toolbar({
           >
             <span className="long-text">{t('blackboard.question')}</span>
           </ActionButton>
-          <CalculatorButton hasText />
+          <CalculatorButton />
         </div>
         <ActionButton icon={ICONS.REMOVE} label={t('blackboard.close')} onClick={onClose} />
       </div>

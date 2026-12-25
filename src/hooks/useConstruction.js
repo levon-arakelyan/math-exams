@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ITEM, PICK, TOOL_STEPS } from '../config/blackboard.js';
+import { AXES, ITEM, PICK, TOOL, TOOL_STEPS } from '../config/blackboard.js';
 import { build, connect, getNextId, getStep, makeItem } from '../services/blackboard/items.js';
 
 /** The IDs that were chosen for the tool, and the new points among them. */
@@ -8,9 +8,10 @@ const NO_ITEMS = [];
 
 /**
  * Collects what a geometry tool needs, one click after another. `onFinish` gets the items it makes.
- * `extra` are the items to show until then.
+ * `onMiss` is called instead if the chosen figures don't cross. `extra` are the items to show until
+ * then.
  */
-export function useConstruction({ tool, value, items, canvasRef, onFinish }) {
+export function useConstruction({ tool, value, items, canvasRef, onFinish, onMiss }) {
   const [chosen, setChosen] = useState(NOTHING);
   const [preview, setPreview] = useState(NO_ITEMS);
   /** Where the pointer was last, to show the preview again when Shift is pressed or released */
@@ -35,7 +36,9 @@ export function useConstruction({ tool, value, items, canvasRef, onFinish }) {
     };
 
     const { picks: steps, isOpen } = TOOL_STEPS[tool];
-    let found = canvas.find(event, all, step);
+    // The same line or curve can't be chosen twice, so the other one is meant where they cross.
+    const isFree = ({ id }) => step === PICK.POINT || !picks.includes(id);
+    let found = canvas.find(event, [...all, ...AXES].filter(isFree), step);
     if (isOpen && found?.id === picks[0] && picks.length >= steps.length) {
       return { picks, made, isComplete: true };
     }
@@ -62,8 +65,14 @@ export function useConstruction({ tool, value, items, canvasRef, onFinish }) {
   /** The items for these picks, or undefined if some are missing. */
   const complete = ({ picks, made, place, isComplete }) => {
     if (getStep(tool, picks) && !isComplete) return undefined;
-    const all = [...items, ...made];
+    const all = [...items, ...made, ...AXES];
     return [...made, ...build(tool, { picks, value, place }, all, group)];
+  };
+
+  const isMissed = (finished) => {
+    if (tool !== TOOL.INTERSECTION) return false;
+    canvasRef.current.show([...items, ...finished]);
+    return !finished.some(({ id }) => canvasRef.current.isSomewhere(id));
   };
 
   const click = (event) => {
@@ -72,7 +81,8 @@ export function useConstruction({ tool, value, items, canvasRef, onFinish }) {
     const finished = complete(next);
     if (finished) {
       reset();
-      onFinish(finished);
+      if (isMissed(finished)) onMiss();
+      else onFinish(finished);
     } else {
       setChosen(next);
       setPreview(NO_ITEMS);
@@ -87,7 +97,7 @@ export function useConstruction({ tool, value, items, canvasRef, onFinish }) {
     const next = choose(event);
     if (!next) return;
     const { picks, made } = next;
-    const all = [...items, ...made];
+    const all = [...items, ...made, ...AXES];
     const points = picks.filter((id) =>
       PICK.POINT.includes(all.find((item) => item.id === id).type),
     );

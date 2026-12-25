@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BOARD_SIZE, ITEM, PICK, TOOL, TOOL_STEPS } from '../../config/blackboard.js';
 import { useConstruction } from '../../hooks/useConstruction.js';
 import { useHistory } from '../../hooks/useHistory.js';
@@ -13,6 +14,7 @@ import {
   moveItems,
   replaceItem,
 } from '../../services/blackboard/items.js';
+import { Modal } from '../Modal.jsx';
 import { HintBar } from './HintBar.jsx';
 import { QuestionPanel } from './QuestionPanel.jsx';
 import { TextEditor } from './TextEditor.jsx';
@@ -39,16 +41,20 @@ function readValue(tool, text) {
 
 /** The drawing is the same in all exams until the page is reloaded. */
 export default function Board({ page, onClose }) {
+  const { t } = useTranslation();
   const [saved, setSaved] = usePageState(DRAWING_KEY, null);
   const { history, commit, undo, redo } = useHistory(saved?.history ?? NO_ITEMS);
   const { past, present: items, future } = history;
   const [hasGrid, setHasGrid] = useState(saved?.hasGrid ?? false);
-  const [isQuestionOpen, setIsQuestionOpen] = useState(saved?.isQuestionOpen ?? false);
+  const [isQuestionOpen, setIsQuestionOpen] = useState(saved?.isQuestionOpen ?? true);
   const [tool, setTool] = useState(TOOL.PENCIL);
   const [values, setValues] = useState(START_VALUES);
   /** The items while something is erased, before the pointer is released */
   const [erasing, setErasing] = useState(null);
   const [editor, setEditor] = useState(null);
+  const [isClearing, setIsClearing] = useState(false);
+  /** The last chosen figures don't cross. */
+  const [isMissed, setIsMissed] = useState(false);
 
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -56,13 +62,19 @@ export default function Board({ page, onClose }) {
   const eraserRef = useRef(null);
   /** While the pointer is down: where it started, and the points of a free drawing */
   const gestureRef = useRef(null);
+  /** The tool is done, but the pointer is still down. */
+  const isDoneRef = useRef(false);
 
   const construction = useConstruction({
     tool,
     value: readValue(tool, values[tool] ?? ''),
     items,
     canvasRef,
-    onFinish: (made) => made.length && commit([...items, ...made]),
+    onFinish: (made) => {
+      if (made.length) commit([...items, ...made]);
+      isDoneRef.current = true;
+    },
+    onMiss: () => setIsMissed(true),
   });
 
   const save = useEffectEvent(() => {
@@ -100,7 +112,15 @@ export default function Board({ page, onClose }) {
       return;
     }
     construction.reset();
+    setIsMissed(false);
     setTool(next);
+  };
+
+  /** After every figure and text, but not after free drawing and erasing. */
+  const finishTool = () => {
+    if (!isDoneRef.current) return;
+    isDoneRef.current = false;
+    setTool(TOOL.MOVE);
   };
 
   const change = (action) => () => {
@@ -114,7 +134,7 @@ export default function Board({ page, onClose }) {
     }
   });
   const onShortcut = useEffectEvent((event) => {
-    if (event.target.closest('input, .calculator')) return;
+    if (event.target.closest('input, .calculator, .modal')) return;
     if (event.key === 'Escape') construction.reset();
     if (!event.ctrlKey && !event.metaKey) return;
     // The place of the key, because Armenian keyboards have other letters on it.
@@ -166,6 +186,7 @@ export default function Board({ page, onClose }) {
     if (!event.isPrimary || event.button !== 0) return;
     gestureRef.current = { start: event, points: [], pixels: [], items, wasEditing: !!editor };
     if (editor) return;
+    setIsMissed(false);
     if (tool !== TOOL.TEXT) event.currentTarget.setPointerCapture(event.pointerId);
     if (tool === TOOL.PENCIL) drawStroke(event);
     else if (tool === TOOL.ERASER) eraseAt(event);
@@ -209,12 +230,14 @@ export default function Board({ page, onClose }) {
       // Lines and circles can also be drawn by dragging from one point to the next.
       construction.click(event);
     }
+    finishTool();
   };
 
   const onPointerCancel = () => {
     gestureRef.current = null;
     strokeRef.current.setAttribute('points', '');
     setErasing(null);
+    finishTool();
   };
 
   // Not when the pointer goes down, because then the browser would take the
@@ -232,6 +255,7 @@ export default function Board({ page, onClose }) {
   const saveText = (text) => {
     const { item, at } = editor;
     setEditor(null);
+    setTool(TOOL.MOVE);
     if (!item) {
       const [x, y] = at;
       if (text) commit([...items, makeItem(items, getNextId(items), ITEM.TEXT, [], { x, y, text })]);
@@ -243,7 +267,10 @@ export default function Board({ page, onClose }) {
 
   const drawFunction = () => {
     const value = canvasRef.current.readFunction(values[tool]);
-    if (value) commit([...items, ...build(tool, { picks: [], value }, items, getNextId(items))]);
+    if (value) {
+      commit([...items, ...build(tool, { picks: [], value }, items, getNextId(items))]);
+      setTool(TOOL.MOVE);
+    }
     return Boolean(value);
   };
 
@@ -252,12 +279,12 @@ export default function Board({ page, onClose }) {
       <Toolbar
         tool={tool}
         hasGrid={hasGrid}
-        isQuestionOpen={isQuestionOpen}
+        isQuestionOpen={isQuestionOpen && Boolean(page)}
         onChoose={choose}
         onToggleQuestion={page && (() => setIsQuestionOpen(!isQuestionOpen))}
         onUndo={past.length ? change(undo) : undefined}
         onRedo={future.length ? change(redo) : undefined}
-        onClear={items.length ? change(() => commit(NO_ITEMS)) : undefined}
+        onClear={items.length ? () => setIsClearing(true) : undefined}
         onClose={onClose}
       />
       <div className="blackboard-top">
@@ -265,11 +292,23 @@ export default function Board({ page, onClose }) {
           key={tool}
           tool={tool}
           value={values[tool]}
+          isMissed={isMissed}
           onChange={(value) => setValues({ ...values, [tool]: value })}
           onDraw={drawFunction}
         />
         {isQuestionOpen && page && <QuestionPanel page={page} />}
       </div>
+      {isClearing && (
+        <Modal
+          title={t('blackboard.clear')}
+          submitText={t('blackboard.clear')}
+          hasCancel
+          onSubmit={change(() => commit(NO_ITEMS))}
+          onClose={() => setIsClearing(false)}
+        >
+          <p>{t('blackboard.confirmClear')}</p>
+        </Modal>
+      )}
       <div
         className="blackboard-canvas"
         data-tool={tool}

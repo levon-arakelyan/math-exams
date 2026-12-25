@@ -4,11 +4,12 @@ import { ICONS } from '../../config/icons.js';
 import { Blackboard } from '../blackboard/Blackboard.jsx';
 import { Calculator } from '../Calculator.jsx';
 import { ScreenText } from '../ScreenText.jsx';
-import { DownloadMenu } from './DownloadMenu.jsx';
+import { DownloadModal } from './DownloadModal.jsx';
 
 /**
  * The row above the filters and the question. `panelId` is the ID of the filter panel, and `page`
- * is the current question or exercise, if there is one.
+ * is the current question or exercise, if there is one. `questionCount` is how many questions the
+ * PDF would have.
  */
 export function FilterBar({
   panelId,
@@ -16,6 +17,7 @@ export function FilterBar({
   onToggle,
   matchCount,
   page,
+  questionCount,
   isPreparing,
   onDownload,
 }) {
@@ -42,9 +44,9 @@ export function FilterBar({
       </button>
       <Blackboard page={page} />
       <Calculator />
-      <DownloadMenu
+      <DownloadModal
+        questionCount={questionCount}
         isPreparing={isPreparing}
-        isDisabled={matchCount === 0}
         onDownload={onDownload}
       />
     </div>

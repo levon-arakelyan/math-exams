@@ -16,6 +16,16 @@
   padding: 0;
 }
 
+/* Some of them also have a text, except on phones. */
+@media (width > 48rem) {
+  .button.is-icon:has(> .long-text) {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    padding-inline: var(--space-4);
+  }
+}
+
 .button:hover:enabled {
   background: var(--color-accent-soft);
   border-color: var(--color-accent);
@@ -627,4 +637,77 @@
   .navigator > .jump {
     width: var(--size-control-narrow);
   }
+}
+
+/* Modal */
+.modal {
+  width: var(--width-modal);
+  max-width: calc(100vw - 2 * var(--space-4));
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.modal[open] {
+  display: flex;
+}
+
+.modal::backdrop {
+  background: var(--color-backdrop);
+}
+
+/* The page behind it doesn't scroll. */
+:root:has(.modal[open]) {
+  overflow: hidden;
+}
+
+.modal > form {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Leaves room for the close button. */
+.modal h2 {
+  padding: var(--space-5) var(--space-6) var(--space-3) var(--space-5);
+}
+
+/* Reaches the edges of the modal, so that the scrollbar is there. */
+.modal-content {
+  display: grid;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-1) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.modal-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: var(--size-control);
+  height: var(--size-control);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.modal-close:hover {
+  color: var(--color-accent);
 }

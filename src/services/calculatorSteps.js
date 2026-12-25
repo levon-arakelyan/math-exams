@@ -26,6 +26,9 @@ export function recordStep(before, after, key) {
   // Another operator right after the first one replaces it.
   if (OPERATORS.includes(key)) return last && !last.isAnswer ? signLast() : addSigned();
 
+  // Repeating the last operation only adds its answer.
+  if (key === KEY.EQUALS && before.repeated) return [...steps, answer(after.value)];
+
   const isCalculated = after.value !== before.value;
   if (FINISHING.includes(key) && (isTyping || isCalculated)) {
     return [...(isTyping ? signLast() : addSigned()), answer(after.value)];

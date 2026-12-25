@@ -1,8 +1,9 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useRef } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   DEFAULT_PRINT_OPTIONS,
+  PRINT,
   PRINT_BORDER,
   PRINT_CHOICES,
   PRINT_OPTION,
@@ -10,17 +11,17 @@ import {
 } from '../../config/constants.js';
 import { ICONS } from '../../config/icons.js';
 import { usePageState } from '../../hooks/usePageState.jsx';
+import { Modal } from '../Modal.jsx';
 
-const MENU_ID = 'download-menu';
 const OPTIONS_KEY = 'download-options';
 
 /**
- * The download button and its popover, where students choose how the PDF looks. `onDownload` gets
+ * The download button and its modal, where students choose how the PDF looks. `onDownload` gets
  * the choice of each option, true for a checked one without choices, and null for the others.
  */
-export function DownloadMenu({ isPreparing, isDisabled, onDownload }) {
+export function DownloadModal({ questionCount, isPreparing, onDownload }) {
   const { t } = useTranslation();
-  const menuRef = useRef(null);
+  const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = usePageState(OPTIONS_KEY, DEFAULT_PRINT_OPTIONS);
 
   const change = (id, changes) =>
@@ -29,9 +30,7 @@ export function DownloadMenu({ isPreparing, isDisabled, onDownload }) {
   const isChoiceDisabled = (choice) =>
     choice === PRINT_BORDER.LINE && options.pageBreaks.choice === PRINT_PAGE_BREAK.SEPARATE;
 
-  const submit = (event) => {
-    event.preventDefault();
-    menuRef.current.hidePopover();
+  const submit = () =>
     onDownload(
       Object.fromEntries(
         Object.entries(options).map(([id, { isChecked, choice = true }]) => [
@@ -40,16 +39,16 @@ export function DownloadMenu({ isPreparing, isDisabled, onDownload }) {
         ]),
       ),
     );
-  };
 
   return (
     <>
       <button
         type="button"
         className="button is-primary download"
-        disabled={isPreparing || isDisabled}
-        popoverTarget={MENU_ID}
+        disabled={isPreparing || questionCount === 0}
+        aria-haspopup="dialog"
         aria-label={t('filters.download')}
+        onClick={() => setIsOpen(true)}
       >
         <FontAwesomeIcon icon={ICONS.DOWNLOAD} />
         {isPreparing ? (
@@ -57,22 +56,28 @@ export function DownloadMenu({ isPreparing, isDisabled, onDownload }) {
         ) : (
           <span className="long-text">{t('filters.download')}</span>
         )}
-        <FontAwesomeIcon icon={ICONS.OPEN} />
       </button>
-      <form ref={menuRef} id={MENU_ID} popover="auto" className="download-menu" onSubmit={submit}>
-        {Object.values(PRINT_OPTION).map((id) => (
-          <DownloadOption
-            key={id}
-            id={id}
-            {...options[id]}
-            isChoiceDisabled={isChoiceDisabled}
-            onChange={(changes) => change(id, changes)}
-          />
-        ))}
-        <button type="submit" className="button is-primary">
-          {t('filters.downloadStart')}
-        </button>
-      </form>
+      {isOpen && (
+        <Modal
+          title={t('filters.download')}
+          submitText={t('filters.downloadStart')}
+          onSubmit={submit}
+          onClose={() => setIsOpen(false)}
+        >
+          {Object.values(PRINT_OPTION).map((id) => (
+            <DownloadOption
+              key={id}
+              id={id}
+              {...options[id]}
+              isChoiceDisabled={isChoiceDisabled}
+              onChange={(changes) => change(id, changes)}
+            />
+          ))}
+          {questionCount > PRINT.LARGE_ABOVE && (
+            <p className="download-note">{t('print.large', { count: questionCount })}</p>
+          )}
+        </Modal>
+      )}
     </>
   );
 }
@@ -83,7 +88,7 @@ function DownloadOption({ id, isRequired, isChecked, choice, isChoiceDisabled, o
   const label = t(`filters.printOption.${id}`);
   const choices = PRINT_CHOICES[id];
   return (
-    <div>
+    <div className="download-option">
       {isRequired ? (
         <p className="download-title">{label}</p>
       ) : (
@@ -102,7 +107,7 @@ function DownloadOption({ id, isRequired, isChecked, choice, isChoiceDisabled, o
             <label key={value} className="check-row">
               <input
                 type="radio"
-                name={`${MENU_ID}-${id}`}
+                name={id}
                 checked={choice === value}
                 disabled={!isChecked || isChoiceDisabled(value)}
                 onChange={() => onChange({ choice: value })}

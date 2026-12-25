@@ -4,9 +4,9 @@ import { TOOL, TOOL_STEPS } from '../../config/blackboard.js';
 
 /**
  * What to do with the tool, and the field for its value if it needs one. `onDraw` draws a function
- * and returns if it could be read.
+ * and returns if it could be read. With `isMissed`, the chosen figures don't cross.
  */
-export function HintBar({ tool, value, onChange, onDraw }) {
+export function HintBar({ tool, value, isMissed, onChange, onDraw }) {
   const { t } = useTranslation();
   const [isWrong, setIsWrong] = useState(false);
   const input = TOOL_STEPS[tool]?.input;
@@ -43,6 +43,7 @@ export function HintBar({ tool, value, onChange, onDraw }) {
         </button>
       )}
       {isWrong && <span role="alert">{t('blackboard.wrongFunction')}</span>}
+      {isMissed && <span role="alert">{t('blackboard.noIntersection')}</span>}
     </form>
   );
 }

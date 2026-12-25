@@ -11,6 +11,7 @@
   --color-accent-dark: #1a389c;
   --color-accent-soft: #e8edfc;
   --color-marker: #ffd23f;
+  --color-backdrop: rgb(23 35 63 / 50%);
   --color-correct: #0f7350;
   --color-correct-soft: #e3f5ed;
   --color-incorrect: #b8322a;
@@ -76,6 +77,7 @@
   /* On a narrower screen the page is not made narrower. */
   --width-min-page: 350px;
   --width-sidebar: 27rem;
+  --width-modal: 28rem;
   --width-calculator: 19rem;
   --size-calculator-key: 2.75rem;
   --size-calculator-key-small: 2rem;

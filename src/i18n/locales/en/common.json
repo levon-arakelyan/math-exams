@@ -13,6 +13,10 @@
     "progressShort": "{{answered}} / {{total}}",
     "loadError": "The questions could not be loaded. Reload the page to try again."
   },
+  "modal": {
+    "close": "Close",
+    "cancel": "Cancel"
+  },
   "gate": {
     "title": "Enter the password",
     "hint": "This browser will remember it, so you only need it once.",
@@ -64,19 +68,20 @@
     "downloadStart": "Download",
     "printOption": {
       "shuffle": "Shuffle questions",
+      "shuffleAnswers": "Shuffle answers",
       "answers": "Include correct answers",
       "solutions": "Include solutions",
-      "borders": "Show borders",
-      "pageBreaks": "Question splitting"
+      "borders": "Separate questions from each other",
+      "pageBreaks": "What if a question doesn't fit on the page?"
     },
     "printChoice": {
       "afterQuestion": "After each question",
       "atEnd": "At the end",
-      "line": "Line between questions",
-      "box": "Box around each question",
-      "anywhere": "Split questions between pages",
-      "whole": "Don't split questions between pages",
-      "separate": "Start each question on a new page"
+      "line": "With a solid line",
+      "box": "With a box around each question",
+      "anywhere": "Continue it on the next page",
+      "whole": "Move the whole question to a new page",
+      "separate": "Start every question on a new page"
     },
     "search": "Search",
     "searchPlaceholder": "Question ID or words",
@@ -115,10 +120,12 @@
     "undo": "Undo",
     "redo": "Redo",
     "clear": "Clear all",
+    "confirmClear": "Are you sure you want to clear the whole board? You can bring the drawing back with \"Undo\".",
     "question": "Question",
     "close": "Close",
     "draw": "Draw",
     "wrongFunction": "This function could not be read.",
+    "noIntersection": "These figures don't cross.",
     "loadError": "The blackboard could not be loaded. Reload the page to try again.",
     "groups": {
       "points": "Points",
@@ -264,7 +271,7 @@
     "answerSeparator": " or ",
     "exerciseColumn": "№",
     "noQuestion": "–",
-    "confirm": "The PDF will have {{count}} questions, so preparing it can take a while. Continue?",
+    "large": "The PDF will have {{count}} questions, so preparing it can take a while.",
     "error": "The PDF could not be prepared because a picture or font did not load. Please try again."
   },
   "topicList": {

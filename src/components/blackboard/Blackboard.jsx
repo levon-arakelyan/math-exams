@@ -38,6 +38,7 @@ export function Blackboard({ page }) {
         onClick={() => setIsOpen(true)}
       >
         <FontAwesomeIcon icon={ICONS.BLACKBOARD} />
+        <span className="long-text">{t('blackboard.title')}</span>
       </button>
       {isOpen &&
         createPortal(

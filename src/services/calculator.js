@@ -20,6 +20,7 @@ const OPERATIONS = {
 /**
  * `value` is the number on the screen. While it is typed, `typed` is its text, otherwise null.
  * `first` and `operator` wait for the second number, and `hasSecond` tells if there is one.
+ * Right after `=`, `repeated` is its { operator, second }, which the next `=` uses again.
  */
 export const INITIAL_STATE = {
   value: ZERO,
@@ -27,6 +28,7 @@ export const INITIAL_STATE = {
   first: null,
   operator: null,
   hasSecond: false,
+  repeated: null,
   memory: ZERO,
   grandTotal: ZERO,
   hasError: false,
@@ -72,6 +74,16 @@ function takePercent(state) {
   return addToGrandTotal(finish(state, isPartOfFirst ? state.first.times(part) : part));
 }
 
+/** Calculates, or repeats the last calculation with the number on the screen. */
+function takeEquals(state) {
+  const { operator, value, repeated } = state;
+  if (operator) {
+    return { ...addToGrandTotal(finish(state)), repeated: { operator, second: value } };
+  }
+  if (!repeated) return finish(state);
+  return addToGrandTotal(show(state, OPERATIONS[repeated.operator](value, repeated.second)));
+}
+
 function addToMemory(state, sign) {
   const ready = finish(state);
   return { ...ready, memory: ready.memory.plus(ready.value.times(sign)) };
@@ -88,7 +100,7 @@ const ACTIONS = {
   [KEY.CLEAR_ALL]: ({ memory }) => ({ ...INITIAL_STATE, memory }),
   [KEY.ROOT]: (state) => show(state, state.value.sqrt()),
   [KEY.PERCENT]: takePercent,
-  [KEY.EQUALS]: (state) => (state.operator ? addToGrandTotal(finish(state)) : finish(state)),
+  [KEY.EQUALS]: takeEquals,
   [KEY.MEMORY_ADD]: (state) => addToMemory(state, 1),
   [KEY.MEMORY_SUBTRACT]: (state) => addToMemory(state, -1),
   [KEY.MEMORY_RECALL]: (state) =>
@@ -119,7 +131,8 @@ export function press(state, key) {
     const next = apply(state, key);
     if (isTooLong(next)) return failed;
     const steps = key === KEY.CLEAR_ALL ? [] : recordStep(state, next, key);
-    return { ...next, ...NO_STEPS, steps, hasError: false, lastKey: key };
+    const repeated = key === KEY.EQUALS ? next.repeated : null;
+    return { ...next, ...NO_STEPS, steps, repeated, hasError: false, lastKey: key };
   } catch {
     // big.js throws when dividing by zero and for the root of a negative number.
     return failed;

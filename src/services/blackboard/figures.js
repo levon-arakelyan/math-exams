@@ -12,6 +12,7 @@ import {
   average,
   getCorner,
   getDirection,
+  getShares,
   lineThrough,
   middle,
   projectOnLine,
@@ -134,6 +135,51 @@ function transformPlace({ item, parents: [, ...by] }, place) {
 
 const getForm = (line) => line.stdform.slice(0, 3);
 
+const isArc = ({ type }) => type === JXG.OBJECT_TYPE_ARC || type === JXG.OBJECT_TYPE_SECTOR;
+const isRound = (figure) => figure.elementClass === JXG.OBJECT_CLASS_CIRCLE || isArc(figure);
+
+/** If a place on the extended figure is on the figure itself: a segment, a ray or an arc. */
+function isOnFigure(figure, place) {
+  if (figure.elementClass === JXG.OBJECT_CLASS_LINE) {
+    const [start, end] = getEnds(figure);
+    const along = subtract(end, start);
+    const share = getShares(subtract(place, start), along)[0] / Math.hypot(...along) ** 2;
+    return (
+      (figure.evalVisProp('straightfirst') || share > -JXG.Math.eps) &&
+      (figure.evalVisProp('straightlast') || share < 1 + JXG.Math.eps)
+    );
+  }
+  if (!isArc(figure)) return true;
+  const coords = new JXG.Coords(JXG.COORDS_BY_USER, place, figure.board);
+  return JXG.Math.Geometry.coordsOnArc(figure, coords);
+}
+
+const NOWHERE = [NaN, NaN];
+
+/** Where two figures cross. JSXGraph also finds crossings of their extensions. */
+function createIntersection(context) {
+  const { board, item, parents } = context;
+  const { Geometry } = JXG.Math;
+  const createFinder = (index) => {
+    const find = parents.every(isRound)
+      ? () => Geometry.meet(...parents.map(({ stdform }) => stdform), index, board)
+      : Geometry.intersectionFunction(board, ...parents, index, 0, true);
+    // Two curves that don't cross have no coordinates at all.
+    return () => find().usrCoords ?? [0, ...NOWHERE];
+  };
+  const [findFirst, find] = [0, item.index].map(createFinder);
+
+  return createDerivedPoint(context, () => {
+    const [isFound, ...place] = find();
+    if (!isFound || !parents.every((figure) => isOnFigure(figure, place))) return NOWHERE;
+    // Figures that only touch each other have one common point.
+    const isRepeated =
+      item.index > 0 &&
+      Math.hypot(...subtract(place, findFirst().slice(1))) < JXG.Math.eps;
+    return isRepeated ? NOWHERE : place;
+  });
+}
+
 const CREATORS = {
   [ITEM.STROKE]: ({ board, item, look }) =>
     board.create(
@@ -152,8 +198,7 @@ const CREATORS = {
   [ITEM.POINT]: (context) => createPoint('point', context, [context.item.x, context.item.y]),
   [ITEM.GLIDER]: (context) =>
     createPoint('glider', context, [context.item.x, context.item.y, context.parents[0]]),
-  [ITEM.INTERSECTION]: (context) =>
-    createPoint('intersection', context, [...context.parents, context.item.index]),
+  [ITEM.INTERSECTION]: createIntersection,
   [ITEM.MIDPOINT]: (context) =>
     createDerivedPoint(context, () => middle(...getPlaces(context.parents))),
   [ITEM.CORNER]: (context) =>
@@ -163,6 +208,25 @@ const CREATORS = {
   [ITEM.POINT_IMAGE]: (context) =>
     createDerivedPoint(context, () => transformPlace(context, getPlace(context.parents[0]))),
 
+  [ITEM.AXIS]: ({ board, item, look, getGridStep }) => {
+    const axis = board.create('axis', [[0, 0], item.direction], {
+      // As high as the board, which makes them a grid
+      ticks: {
+        majorHeight: -1,
+        minorTicks: 0,
+        insertTicks: false,
+        ticksDistance: getGridStep(),
+        strokeColor: look.grid,
+        strokeOpacity: 1,
+      },
+      strokeColor: look.axis,
+      highlight: false,
+      visible: false,
+    });
+    // The step follows the zoom. JSXGraph takes a function only after the axis is made.
+    axis.defaultTicks.setAttribute({ ticksDistance: getGridStep });
+    return axis;
+  },
   [ITEM.SEGMENT]: simple('segment'),
   [ITEM.LINE]: simple('line'),
   [ITEM.RAY]: simple('line', { straightFirst: false }),

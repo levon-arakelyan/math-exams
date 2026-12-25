@@ -1,5 +1,6 @@
 import JXG from 'jsxgraph';
 import {
+  AXES,
   BOARD_COLOR,
   BOARD_PRECISION,
   BOARD_SIZE,
@@ -43,12 +44,17 @@ export function createCanvas(container, view) {
   });
   const styles = getComputedStyle(container);
   const getColor = (name) => styles.getPropertyValue(name).trim();
-  const look = { figure: getColor(BOARD_COLOR.FIGURE), mark: getColor(BOARD_COLOR.MARK) };
+  const look = {
+    figure: getColor(BOARD_COLOR.FIGURE),
+    mark: getColor(BOARD_COLOR.MARK),
+    grid: getColor(BOARD_COLOR.GRID),
+    axis: getColor(BOARD_COLOR.AXIS),
+  };
 
   /** What is on the board, by the ID of the item: { item, elements } */
   const shown = new Map();
   let chosen = [];
-  let gridElements = [];
+  let hasGrid = false;
 
   const remove = (elements) => [...elements].reverse().forEach((el) => board.removeObject(el));
 
@@ -82,7 +88,7 @@ export function createCanvas(container, view) {
     const from = [point.X(), point.Y()];
     const direction = getNearestDirection(subtract(place, from), SHIFT_ANGLE);
     const aligned = add(from, direction, getShares(subtract(place, from), direction)[0]);
-    if (!gridElements.length) return { place: aligned, from, direction };
+    if (!hasGrid) return { place: aligned, from, direction };
     const onAxes = [1, 0]
       .filter((axis) => Math.abs(direction[axis]) > JXG.Math.eps)
       .map((axis) => add(from, direction, -from[axis] / direction[axis]));
@@ -94,7 +100,7 @@ export function createCanvas(container, view) {
 
   /** The nearest crossing of the visible grid lines or, if it is too far, the nearest axis. */
   function stickToGrid([x, y], pointerType) {
-    if (!gridElements.length) return [x, y];
+    if (!hasGrid) return [x, y];
     const places = [[x, 0], [0, y]].sort((a, b) => getLength(a, [x, y]) - getLength(b, [x, y]));
     return findNear([getCrossing([x, y]), ...places], [x, y], pointerType) ?? [x, y];
   }
@@ -111,7 +117,7 @@ export function createCanvas(container, view) {
     const parents = item.parents.map((id) => shown.get(id).elements[0]);
     const count = board.objectsList.length;
     try {
-      const elements = createFigure({ board, item, parents, look });
+      const elements = createFigure({ board, item, parents, look, getGridStep });
       if (item.type === ITEM.POINT) letStick(elements[0]);
       return elements;
     } catch (error) {
@@ -122,6 +128,8 @@ export function createCanvas(container, view) {
     }
   }
 
+  AXES.forEach((item) => shown.set(item.id, { item, elements: create(item) }));
+
   const getPixels = ({ clientX, clientY }) => {
     const { left, top } = container.getBoundingClientRect();
     return [clientX - left, clientY - top];
@@ -130,7 +138,7 @@ export function createCanvas(container, view) {
   return {
     /** Items that are the same object as before stay, and the others are made again. */
     show(items) {
-      const kept = new Set();
+      const kept = new Set(AXES.map(({ id }) => id));
       items.forEach((item) => {
         const isSame = shown.get(item.id)?.item === item;
         if (isSame && item.parents.every((id) => kept.has(id))) kept.add(item.id);
@@ -150,7 +158,8 @@ export function createCanvas(container, view) {
       const paint = (id, isChosen) => {
         const { item, elements } = shown.get(id) ?? {};
         if (!elements?.length || KIND.POINTS.includes(item.type)) return;
-        elements[0].setAttribute({ strokeColor: isChosen ? look.mark : look.figure });
+        const color = item.type === ITEM.AXIS ? look.axis : look.figure;
+        elements[0].setAttribute({ strokeColor: isChosen ? look.mark : color });
       };
       chosen.filter((id) => !ids.includes(id)).forEach((id) => paint(id, false));
       ids.forEach((id) => paint(id, true));
@@ -217,32 +226,13 @@ export function createCanvas(container, view) {
     },
 
     showGrid(isVisible) {
-      remove(gridElements);
-      if (!isVisible) {
-        gridElements = [];
-        return;
-      }
-      const color = getColor(BOARD_COLOR.GRID);
-      gridElements = [
-        [1, 0],
-        [0, 1],
-      ].map((end) =>
-        board.create('axis', [[0, 0], end], {
-          // As high as the board, which makes them a grid
-          ticks: {
-            majorHeight: -1,
-            minorTicks: 0,
-            insertTicks: false,
-            ticksDistance: getGridStep(),
-            strokeColor: color,
-            strokeOpacity: 1,
-          },
-          highlight: false,
-        }),
-      );
-      // The step follows the zoom. JSXGraph takes a function only after the axes are made.
-      gridElements.forEach((axis) => axis.defaultTicks.setAttribute({ ticksDistance: getGridStep }));
+      hasGrid = isVisible;
+      AXES.forEach(({ id }) => shown.get(id).elements[0].setAttribute({ visible: isVisible }));
+      board.fullUpdate();
     },
+
+    /** If a point is somewhere, which an intersection isn't when the figures don't cross. */
+    isSomewhere: (id) => shown.get(id).elements[0]?.isReal ?? false,
 
     /** The function without `y =`, or null if it can't be calculated. */
     readFunction(text) {

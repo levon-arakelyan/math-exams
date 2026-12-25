@@ -82,8 +82,8 @@ export const EXERCISE = {
 
 /** The PDF for students. Its look is in styles/print.css. */
 export const PRINT = {
-  /** Larger PDFs are slow to prepare, so the app asks first. */
-  CONFIRM_ABOVE: 100,
+  /** PDFs with more questions are slow to prepare, so the app tells it before. */
+  LARGE_ABOVE: 100,
   /** Options are printed in two columns when no line of them is longer than this, as stored. */
   SHORT_OPTION_LENGTH: 40,
   /** Columns for the options of an exercise, by the length of the longest one as printed. */
@@ -100,9 +100,10 @@ export const PRINT = {
   ANSWER_PAGE_RESERVE: 8,
 };
 
-/** The options of the download menu, in its order. */
+/** The options of the download modal, in its order. */
 export const PRINT_OPTION = {
   SHUFFLE: 'shuffle',
+  SHUFFLE_ANSWERS: 'shuffleAnswers',
   ANSWERS: 'answers',
   SOLUTIONS: 'solutions',
   BORDERS: 'borders',
@@ -122,9 +123,10 @@ export const PRINT_CHOICES = {
   [PRINT_OPTION.PAGE_BREAKS]: Object.values(PRINT_PAGE_BREAK),
 };
 
-/** The download menu when the site is opened. Required options have no checkbox. */
+/** The download modal when the site is opened. Required options have no checkbox. */
 export const DEFAULT_PRINT_OPTIONS = {
   [PRINT_OPTION.SHUFFLE]: { isChecked: false },
+  [PRINT_OPTION.SHUFFLE_ANSWERS]: { isChecked: false },
   [PRINT_OPTION.ANSWERS]: { isChecked: true, choice: PRINT_PLACEMENT.AT_END },
   [PRINT_OPTION.SOLUTIONS]: { isChecked: false, choice: PRINT_PLACEMENT.AT_END },
   [PRINT_OPTION.BORDERS]: { isChecked: true, choice: PRINT_BORDER.BOX },

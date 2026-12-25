@@ -1,12 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { FilterBar } from '../components/filters/FilterBar.jsx';
 import { FilterPanel } from '../components/filters/FilterPanel.jsx';
+import { Modal } from '../components/Modal.jsx';
 import { Notice } from '../components/Notice.jsx';
 import { Practice } from '../components/practice/Practice.jsx';
 import { PrintSheet } from '../components/print/PrintSheet.jsx';
-import { NARROW_SCREEN, PRINT } from '../config/constants.js';
+import { NARROW_SCREEN } from '../config/constants.js';
 import { findExam } from '../config/exams.js';
 import { findTopic } from '../config/topics.js';
 import { useExamSession } from '../hooks/useExamSession.js';
@@ -16,7 +17,7 @@ import { usePrint } from '../hooks/usePrint.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 import { createPages, findPageIndex } from '../services/exercises.js';
 import { filterQuestions } from '../services/filters.js';
-import { shuffle } from '../services/shuffle.js';
+import { shuffle, shuffleAnswers } from '../services/shuffle.js';
 import { questionLoader } from '../storage/bank.js';
 import { DefaultPage } from './DefaultPage.jsx';
 
@@ -45,6 +46,7 @@ function Exam({ exam }) {
     !window.matchMedia(NARROW_SCREEN).matches,
   );
   const { sheet, isPreparing, print } = usePrint();
+  const [hasPrintFailed, setHasPrintFailed] = useState(false);
 
   const matches = useMemo(
     () =>
@@ -62,12 +64,12 @@ function Exam({ exam }) {
   // Exercises are printed whole, so there can be more questions than matches.
   const printCount = (sheet?.pages ?? pages).flatMap((page) => page.questions).length;
   const download = async (options) => {
-    if (printCount > PRINT.CONFIRM_ABOVE && !confirm(t('print.confirm', { count: printCount }))) return;
     try {
-      await print(options.shuffle ? shuffle(pages) : pages, options);
+      const ordered = options.shuffle ? shuffle(pages) : pages;
+      await print(options.shuffleAnswers ? shuffleAnswers(ordered) : ordered, options);
     } catch (reason) {
       console.error(reason);
-      alert(t('print.error'));
+      setHasPrintFailed(true);
     }
   };
 
@@ -85,6 +87,7 @@ function Exam({ exam }) {
         onToggle={() => setAreFiltersOpen(!areFiltersOpen)}
         matchCount={matchCount}
         page={pages[pageIndex]}
+        questionCount={printCount}
         isPreparing={isPreparing}
         onDownload={download}
       />
@@ -110,6 +113,15 @@ function Exam({ exam }) {
         <main className="practice" lang={exam.language}>
           <Notice isError={Boolean(error)}>{t(error ? 'app.loadError' : 'app.loading')}</Notice>
         </main>
+      )}
+      {hasPrintFailed && (
+        <Modal
+          title={t('filters.download')}
+          submitText={t('modal.close')}
+          onClose={() => setHasPrintFailed(false)}
+        >
+          <p>{t('print.error')}</p>
+        </Modal>
       )}
       {sheet && <PrintSheet title={exam.printTitle} {...sheet} />}
     </div>
