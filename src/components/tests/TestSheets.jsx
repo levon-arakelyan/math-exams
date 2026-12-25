@@ -32,8 +32,9 @@ export function TestSheets({ pages, pageIndex, onOpenPage, renderAfter, ...blank
   const openView = (id) => {
     flushSync(() => setView(id));
     if (id === VIEW.BLANK) {
+      const [{ number }] = pages[pageIndex].questions;
       sheetsRef.current
-        .querySelector('.blank-number.is-current')
+        .querySelector(`.blank-number[data-number="${number}"]`)
         .scrollIntoView({ block: 'center', inline: 'center' });
     }
   };
@@ -64,7 +65,6 @@ export function TestSheets({ pages, pageIndex, onOpenPage, renderAfter, ...blank
         />
         <AnswerBlank
           {...blank}
-          currentNumbers={pages[pageIndex].questions.map(({ number }) => number)}
           onOpen={openQuestion}
         />
       </div>

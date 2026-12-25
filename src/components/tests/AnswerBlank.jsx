@@ -30,10 +30,9 @@ const CHOICE_ROWS = CHOICES.map((value) => ({ value, label: value }));
 /**
  * The answer blank of the exam, drawn as in its guide. `marks` are final, and `drafting` (from
  * useDrafts) are the ones that aren't confirmed yet. After the test there is no `drafting`, but
- * `answers` with the correct answers. The questions in `currentNumbers` are open in the booklet,
- * and `onOpen` opens another.
+ * `answers` with the correct answers. `onOpen` opens a question in the booklet.
  */
-export function AnswerBlank({ marks, drafting, answers, currentNumbers, onConfirm, onOpen }) {
+export function AnswerBlank({ marks, drafting, answers, onConfirm, onOpen }) {
   const { t } = useTranslation();
   // After the test the corrections are already applied.
   const corrected = answers ? [] : getCorrectedKeys(marks);
@@ -54,7 +53,8 @@ export function AnswerBlank({ marks, drafting, answers, currentNumbers, onConfir
   const renderNumber = (number, x, y, look = '') => (
     <button
       type="button"
-      className={`blank-number ${look} ${currentNumbers.includes(number) ? 'is-current' : ''}`}
+      className={`blank-number ${look}`}
+      data-number={number}
       style={toPlace(x, y)}
       title={t('tests.openQuestion', { number })}
       aria-label={t('tests.openQuestion', { number })}

@@ -306,11 +306,6 @@
   color: var(--color-accent);
 }
 
-.blank-number.is-current {
-  color: var(--color-surface);
-  background: var(--color-blank-ink);
-}
-
 .mark {
   display: grid;
   place-items: center;
