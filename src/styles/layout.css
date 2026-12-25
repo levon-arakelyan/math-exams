@@ -82,6 +82,49 @@
   align-items: center;
 }
 
+/* Below the download button. Browsers without anchors show it in the middle of the window. */
+.download {
+  anchor-name: --download;
+}
+
+.download-menu {
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-4);
+  color: inherit;
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.download-menu:popover-open {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@supports (anchor-name: --download) {
+  .download-menu {
+    position: absolute;
+    inset: anchor(bottom) anchor(right) auto auto;
+    margin: var(--space-2) 0 0;
+    position-anchor: --download;
+  }
+}
+
+.download-title {
+  padding: var(--space-1) var(--space-2);
+  font-weight: var(--weight-medium);
+}
+
+/* In line with the text of the checkbox */
+.download-choices {
+  margin-left: calc(var(--size-checkbox) + var(--space-2));
+}
+
+.download-menu > .button {
+  justify-self: end;
+}
+
 .filter-toggle {
   display: flex;
   flex: 1;
@@ -285,6 +328,10 @@
 
   .filter-summary {
     column-gap: var(--space-1);
+  }
+
+  .download > svg:last-child {
+    display: none;
   }
 }
 

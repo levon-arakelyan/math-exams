@@ -191,6 +191,12 @@
   background: var(--color-accent-soft);
 }
 
+.check-row:has(:disabled) {
+  color: var(--color-ink-soft);
+  background: none;
+  cursor: default;
+}
+
 .check-row.is-domain {
   font-size: var(--text-md);
   font-weight: var(--weight-medium);

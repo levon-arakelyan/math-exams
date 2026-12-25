@@ -3,8 +3,8 @@ import { PRINT } from '../../config/constants.js';
 import { Markup } from '../Markup.jsx';
 import { QuestionBody } from './QuestionBody.jsx';
 
-/** The shared condition once, then the questions, each with its options in as few rows as fit. */
-export function ExerciseBox({ number, exercise, questions }) {
+/** The shared condition once, then the questions, each with its options in as few rows as fit. `children` go below. */
+export function ExerciseBox({ number, exercise, questions, children }) {
   return (
     <article className="sheet-question">
       <span className="sheet-number">{number}</span>
@@ -18,6 +18,7 @@ export function ExerciseBox({ number, exercise, questions }) {
             <FittedQuestion question={question} />
           </div>
         ))}
+        {children}
       </div>
     </article>
   );

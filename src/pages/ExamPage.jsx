@@ -16,6 +16,7 @@ import { usePrint } from '../hooks/usePrint.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 import { createPages } from '../services/exercises.js';
 import { filterQuestions } from '../services/filters.js';
+import { shuffle } from '../services/shuffle.js';
 import { questionLoader } from '../storage/bank.js';
 import { DefaultPage } from './DefaultPage.jsx';
 
@@ -59,10 +60,10 @@ function Exam({ exam }) {
 
   // Exercises are printed whole, so there can be more questions than matches.
   const printCount = (sheet?.pages ?? pages).flatMap((page) => page.questions).length;
-  const download = async () => {
+  const download = async (options) => {
     if (printCount > PRINT.CONFIRM_ABOVE && !confirm(t('print.confirm', { count: printCount }))) return;
     try {
-      await print(pages);
+      await print(options.shuffle ? shuffle(pages) : pages, options);
     } catch (reason) {
       console.error(reason);
       alert(t('print.error'));

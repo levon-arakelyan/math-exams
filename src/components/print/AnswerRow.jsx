@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { answersToTex } from '../../services/answer-checker.js';
-import { isTyped } from '../../services/filters.js';
-import { FormulaList } from '../Formula.jsx';
+import { CorrectAnswer } from '../CorrectAnswer.jsx';
 
 /** The answers of a page. Missing ones get dashes up to `answerCount`. */
 export function AnswerRow({ number, questions, answerCount = questions.length }) {
@@ -11,14 +9,7 @@ export function AnswerRow({ number, questions, answerCount = questions.length })
       <th scope="row">{number}</th>
       {questions.map((question) => (
         <td key={question.id}>
-          {isTyped(question) ? (
-            <FormulaList
-              formulas={answersToTex(question.correctAnswer)}
-              separator={t('print.answerSeparator')}
-            />
-          ) : (
-            question.correctAnswer
-          )}
+          <CorrectAnswer question={question} separator={t('print.answerSeparator')} />
         </td>
       ))}
       {Array.from({ length: answerCount - questions.length }, (_, i) => (

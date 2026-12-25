@@ -2,6 +2,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
 import { ICONS } from '../../config/icons.js';
 import { ScreenText } from '../ScreenText.jsx';
+import { DownloadMenu } from './DownloadMenu.jsx';
 
 /** The row above the filters and the question. `panelId` is the ID of the filter panel. */
 export function FilterBar({ panelId, isOpen, onToggle, matchCount, isPreparing, onDownload }) {
@@ -26,19 +27,11 @@ export function FilterBar({ panelId, isOpen, onToggle, matchCount, isPreparing, 
         </span>
         <FontAwesomeIcon icon={ICONS.OPEN} />
       </button>
-      <button
-        type="button"
-        className="button is-primary download"
-        disabled={isPreparing || matchCount === 0}
-        onClick={onDownload}
-      >
-        <FontAwesomeIcon icon={ICONS.DOWNLOAD} />
-        {isPreparing ? (
-          t('filters.downloadBusy')
-        ) : (
-          <ScreenText text={t('filters.download')} shortText={t('filters.downloadShort')} />
-        )}
-      </button>
+      <DownloadMenu
+        isPreparing={isPreparing}
+        isDisabled={matchCount === 0}
+        onDownload={onDownload}
+      />
     </div>
   );
 }

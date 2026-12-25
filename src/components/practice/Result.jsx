@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { answersToTex } from '../../services/answer-checker.js';
-import { isTyped } from '../../services/filters.js';
-import { FormulaList } from '../Formula.jsx';
-import { Markup } from '../Markup.jsx';
+import { CorrectAnswer } from '../CorrectAnswer.jsx';
+import { Explanation } from '../Explanation.jsx';
 
 export function Result({ question, isCorrect, resultRef, textRef, onReset }) {
   const { t } = useTranslation();
@@ -15,11 +13,7 @@ export function Result({ question, isCorrect, resultRef, textRef, onReset }) {
             <span>
               {' '}
               {t('practice.correctAnswerIs')}
-              {isTyped(question) ? (
-                <FormulaList formulas={answersToTex(question.correctAnswer)} separator=", " />
-              ) : (
-                question.correctAnswer
-              )}
+              <CorrectAnswer question={question} separator=", " />
             </span>
           )}
         </p>
@@ -28,11 +22,7 @@ export function Result({ question, isCorrect, resultRef, textRef, onReset }) {
         </button>
       </div>
       <h3>{t('practice.explanation')}</h3>
-      {question.explanation ? (
-        <Markup source={question.explanation} figures={question.figures} />
-      ) : (
-        <p>{t('practice.noExplanation')}</p>
-      )}
+      <Explanation question={question} />
     </section>
   );
 }

@@ -40,6 +40,23 @@
     "download": "Ներբեռնել PDF",
     "downloadShort": "Ներբեռնել",
     "downloadBusy": "Պատրաստվում է…",
+    "downloadStart": "Ներբեռնել",
+    "printOption": {
+      "shuffle": "Խառնել հարցերը",
+      "answers": "Ներառել ճիշտ պատասխանները",
+      "solutions": "Ներառել լուծումները",
+      "borders": "Ցույց տալ եզրագծերը",
+      "pageBreaks": "Հարցերի կիսում"
+    },
+    "printChoice": {
+      "afterQuestion": "Ամեն հարցից հետո",
+      "atEnd": "Վերջում",
+      "line": "Գիծ հարցերի միջև",
+      "box": "Շրջանակ ամեն հարցի շուրջ",
+      "anywhere": "Հարցերը կիսել էջերի միջև",
+      "whole": "Չկիսել հարցերը էջերի միջև",
+      "separate": "Ամեն հարց սկսել նոր էջից"
+    },
     "search": "Որոնում",
     "searchPlaceholder": "Ցանկացած բառ",
     "status": "Կարգավիճակ",
@@ -72,6 +89,11 @@
     "fileName": "{{title}} - {{count}} հարց",
     "answerBlank": "Պատասխան՝",
     "answersTitle": "Պատասխաններ",
+    "solutionsTitle": "Լուծումներ",
+    "correctAnswer_one": "Ճիշտ պատասխան՝",
+    "correctAnswer_other": "Ճիշտ պատասխաններ",
+    "solution_one": "Լուծում",
+    "solution_other": "Լուծումներ",
     "answerSeparator": " կամ ",
     "confirm": "PDF-ում կլինի {{count}} հարց, ուստի պատրաստումը կարող է որոշ ժամանակ տևել։ Շարունակե՞լ։",
     "error": "PDF-ը չհաջողվեց պատրաստել, քանի որ նկարներից կամ տառատեսակներից մեկը չբեռնվեց։ Փորձեք նորից։"

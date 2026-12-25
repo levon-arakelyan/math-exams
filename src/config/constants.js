@@ -100,6 +100,41 @@ export const PRINT = {
   ANSWER_PAGE_RESERVE: 8,
 };
 
+/** The options of the download menu, in its order. */
+export const PRINT_OPTION = {
+  SHUFFLE: 'shuffle',
+  ANSWERS: 'answers',
+  SOLUTIONS: 'solutions',
+  BORDERS: 'borders',
+  PAGE_BREAKS: 'pageBreaks',
+};
+
+export const PRINT_PLACEMENT = { AFTER_QUESTION: 'afterQuestion', AT_END: 'atEnd' };
+export const PRINT_BORDER = { LINE: 'line', BOX: 'box' };
+/** Whole questions move to the next page when they don't fit, separate ones have their own pages. */
+export const PRINT_PAGE_BREAK = { ANYWHERE: 'anywhere', WHOLE: 'whole', SEPARATE: 'separate' };
+
+/** What can be chosen for an option. The others are only checkboxes. */
+export const PRINT_CHOICES = {
+  [PRINT_OPTION.ANSWERS]: Object.values(PRINT_PLACEMENT),
+  [PRINT_OPTION.SOLUTIONS]: Object.values(PRINT_PLACEMENT),
+  [PRINT_OPTION.BORDERS]: Object.values(PRINT_BORDER),
+  [PRINT_OPTION.PAGE_BREAKS]: Object.values(PRINT_PAGE_BREAK),
+};
+
+/** The download menu when the site is opened. Required options have no checkbox. */
+export const DEFAULT_PRINT_OPTIONS = {
+  [PRINT_OPTION.SHUFFLE]: { isChecked: false },
+  [PRINT_OPTION.ANSWERS]: { isChecked: true, choice: PRINT_PLACEMENT.AT_END },
+  [PRINT_OPTION.SOLUTIONS]: { isChecked: false, choice: PRINT_PLACEMENT.AT_END },
+  [PRINT_OPTION.BORDERS]: { isChecked: true, choice: PRINT_BORDER.BOX },
+  [PRINT_OPTION.PAGE_BREAKS]: {
+    isRequired: true,
+    isChecked: true,
+    choice: PRINT_PAGE_BREAK.ANYWHERE,
+  },
+};
+
 export const ANSWER_CHECK = {
   EPSILON: 1e-9,
   /** SAT rule: 2/3 may be typed as 0.666 or 0.667, but not as 0.67. */

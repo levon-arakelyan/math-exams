@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { isTyped } from '../../services/filters.js';
 import { Markup } from '../Markup.jsx';
 
-/** A question and its options, or a line to write the answer on. */
-export function QuestionBody({ question, optionsClass, optionsRef }) {
+/** A question and its options, or a line to write the answer on. `children` go below them. */
+export function QuestionBody({ question, optionsClass, optionsRef, children }) {
   const { t } = useTranslation();
   return (
     <div className="sheet-body">
@@ -24,6 +24,7 @@ export function QuestionBody({ question, optionsClass, optionsRef }) {
           ))}
         </div>
       )}
+      {children}
     </div>
   );
 }

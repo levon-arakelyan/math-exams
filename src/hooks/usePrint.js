@@ -21,24 +21,24 @@ const waitForContent = (sheet) =>
 
 /**
  * `sheet` is null, or what PrintSheet needs while pages are being printed. `print` opens the
- * print window, and fails when a picture or font can't be loaded.
+ * print window with the choices in `options`, and fails when a picture or font can't be loaded.
  */
 export function usePrint() {
   const sheetRef = useRef(null);
   const [sheet, setSheet] = useState(null);
   const [isPreparing, setIsPreparing] = useState(false);
 
-  const print = async (pages) => {
+  const print = async (pages, options) => {
     setIsPreparing(true);
     try {
       await loadPictures(pages);
-      flushSync(() => setSheet({ pages, hasAnswers: false, ref: sheetRef }));
+      flushSync(() => setSheet({ pages, ...options, isReady: false, ref: sheetRef }));
       // It is missing if another page was opened in the meantime.
       if (!sheetRef.current) return;
       await waitForContent(sheetRef.current);
       if (!sheetRef.current) return;
       // The answers need the fonts, because they are measured.
-      flushSync(() => setSheet({ pages, hasAnswers: true, ref: sheetRef }));
+      flushSync(() => setSheet({ pages, ...options, isReady: true, ref: sheetRef }));
       window.addEventListener('afterprint', () => setSheet(null), { once: true });
       window.print();
     } catch (error) {
