@@ -9,7 +9,7 @@ export function CalculatorButton() {
   return (
     <button
       type="button"
-      className="button is-icon"
+      className="button is-icon calculator-button"
       popoverTarget={CALCULATOR_ID}
       aria-label={t('calculator.title')}
       title={t('calculator.title')}

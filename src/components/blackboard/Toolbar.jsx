@@ -8,12 +8,14 @@ import { ToolIcon } from './ToolIcon.jsx';
 
 /**
  * `onUndo`, `onRedo`, `onClear` and `onToggleQuestion` are undefined when there is nothing to undo,
- * redo, clear or show. Without `allowedTools`, all tools are allowed.
+ * redo, clear or show. Without `allowedTools`, all tools are allowed. `children` and the buttons for
+ * the question and the calculator are left out if the board is beside the page, which has them.
  */
 export function Toolbar({
   tool,
   allowedTools,
   hasGrid,
+  isBeside,
   isQuestionOpen,
   onChoose,
   onUndo,
@@ -53,18 +55,22 @@ export function Toolbar({
         ))}
       </div>
       <div className="blackboard-tools is-end">
-        {children}
-        <div className="blackboard-helpers">
-          <ActionButton
-            icon={ICONS.QUESTION}
-            label={t('blackboard.question')}
-            aria-pressed={isQuestionOpen}
-            onClick={onToggleQuestion}
-          >
-            <span className="long-text">{t('blackboard.question')}</span>
-          </ActionButton>
-          <CalculatorButton />
-        </div>
+        {!isBeside && (
+          <>
+            {children}
+            <div className="blackboard-helpers">
+              <ActionButton
+                icon={ICONS.QUESTION}
+                label={t('blackboard.question')}
+                aria-pressed={isQuestionOpen}
+                onClick={onToggleQuestion}
+              >
+                <span className="long-text">{t('blackboard.question')}</span>
+              </ActionButton>
+              <CalculatorButton />
+            </div>
+          </>
+        )}
         <ActionButton icon={ICONS.REMOVE} label={t('blackboard.close')} onClick={onClose} />
       </div>
     </div>

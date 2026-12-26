@@ -4,7 +4,7 @@ import { ICONS } from '../../config/icons.js';
 import { PageText } from '../PageText.jsx';
 
 /** The questions of the test, one task with all its questions at a time. */
-export function Booklet({ pages, index, onOpenPage, renderAfter }) {
+export function Booklet({ pages, index, onOpenPage, renderAnswer, renderAfter }) {
   const { t } = useTranslation();
   const page = pages[index];
 
@@ -31,7 +31,7 @@ export function Booklet({ pages, index, onOpenPage, renderAfter }) {
         {arrow(ICONS.NEXT, t('tests.next'), index + 1)}
       </nav>
       <article key={page.id} className="card is-exercise">
-        <PageText page={page} renderAfter={renderAfter} />
+        <PageText page={page} renderAnswer={renderAnswer} renderAfter={renderAfter} />
       </article>
     </section>
   );

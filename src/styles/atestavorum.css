@@ -1,0 +1,120 @@
+/* Tests for the qualification of teachers. Shares most of its look with tests.css. */
+.paper {
+  scroll-margin-top: var(--height-test-bar);
+}
+
+.question-numbers {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.question-numbers > .jump {
+  width: var(--size-control-narrow);
+  height: var(--size-control-narrow);
+  font-size: var(--text-sm);
+  border-radius: var(--radius-sm);
+}
+
+.jump.is-answered {
+  color: var(--color-accent-dark);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+/* Only an outline, so that the color still shows if the question is answered or correct. */
+.question-numbers > .jump[aria-current] {
+  font-weight: var(--weight-bold);
+  outline: var(--border-strong) solid var(--color-accent);
+}
+
+/* The pointer stays on a number after a click and must not hide the result. */
+.question-numbers > .is-correct:hover:enabled {
+  background: var(--color-correct-soft);
+}
+
+.question-numbers > .is-incorrect:hover:enabled {
+  background: var(--color-incorrect-soft);
+}
+
+.paper .question-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+
+.paper .question-result.is-correct {
+  color: var(--color-correct);
+}
+
+.paper .question-result.is-incorrect {
+  color: var(--color-incorrect);
+}
+
+.paper-steps {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-5);
+  border-top: var(--border) solid var(--color-line);
+}
+
+/* Down to the end of the window: the task scrolls between the numbers and the buttons. */
+@media screen {
+  .paper > .card {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* The drawing of the answer blank has a `paper` too. */
+  #root:has(> .is-running .practice.paper) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: var(--height-min-exam);
+  }
+
+  .layout.is-running:has(.practice.paper) {
+    flex: 1;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  /* With the points above it, the page can be higher than the window. */
+  #root:has(.test-result > .paper) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .layout:has(> .test-result > .paper),
+  .test-result:has(> .paper) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  /* A long task must not make it higher. */
+  .test-result > .paper {
+    flex: 1;
+    min-height: var(--height-min-paper);
+    contain: size;
+  }
+}
+
+@media (max-width: 48rem) {
+  .question-numbers {
+    flex-wrap: nowrap;
+    padding-inline: var(--space-4);
+    overflow-x: auto;
+  }
+
+  .paper-steps {
+    padding-inline: var(--space-4);
+  }
+}

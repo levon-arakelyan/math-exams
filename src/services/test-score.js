@@ -2,11 +2,13 @@ import { STATUS } from '../config/constants.js';
 import { BLANK_SECTIONS, QUESTION_TYPE, SCORE, STATEMENT_ANSWER } from '../config/tests.js';
 import { getNumbers, getSectionKeys, getStatementKeys } from './test-blank.js';
 
-/** "I don't know" counts as no answer. */
+/** "I don't know" counts as no answer. `correct` is a list if the exam accepted several answers. */
 export function getAnswerStatus(given, correct) {
   if (given === undefined || given === STATEMENT_ANSWER.UNKNOWN) return STATUS.UNANSWERED;
   // As numbers, because 7 can also be written as 007.
-  const isSame = given === correct || Number(given) === Number(correct);
+  const isSame = [correct]
+    .flat()
+    .some((answer) => given === answer || Number(given) === Number(answer));
   return isSame ? STATUS.CORRECT : STATUS.INCORRECT;
 }
 

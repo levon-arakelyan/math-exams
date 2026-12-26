@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
 import { ROUTES } from '../config/routes.js';
-import { TEST_LANGUAGE, TEST_TIME, TESTS } from '../config/tests.js';
+import { TEST_LANGUAGE, TEST_TIME, TEST_YEARS, TESTS } from '../config/tests.js';
 import { useLoaded } from '../hooks/useLoaded.js';
 import { useTestSession } from '../hooks/useTestSession.js';
 import { getTestName } from '../i18n/getTestName.js';
@@ -28,11 +28,16 @@ function Tests() {
         <h2>{t('tests.title')}</h2>
         <p className="hint">{t('tests.listHint')}</p>
       </div>
-      <ul className="test-list">
-        {TESTS.map((test) => (
-          <TestLink key={test.id} test={test} />
-        ))}
-      </ul>
+      {TEST_YEARS.map((year) => (
+        <section key={year} className="test-year">
+          <h3>{year}</h3>
+          <ul className="test-list">
+            {TESTS.filter((test) => test.year === year).map((test) => (
+              <TestLink key={test.id} test={test} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </main>
   );
 }

@@ -1,0 +1,77 @@
+/* Two parts of a page with a line between them that changes their widths */
+
+/* The library hides what is outside of these, such as the shadow of a card. */
+.split-panels,
+.split-panel {
+  overflow: visible !important;
+}
+
+.split-panel.is-side {
+  overflow: hidden !important;
+}
+
+/* The line between the two parts */
+.split-divider {
+  position: relative;
+  width: var(--space-5);
+  cursor: ew-resize;
+  outline: none;
+}
+
+/* While it is dragged, the pointer can be over something else. */
+:root:has(.split-divider[data-separator="active"]) * {
+  cursor: ew-resize !important;
+}
+
+/* The blackboard would keep the movements of the pointer to itself. */
+:root:has(.split-divider[data-separator="active"]) .split-panel {
+  pointer-events: none;
+}
+
+.split-divider::before {
+  position: absolute;
+  inset: 0 calc(50% - var(--width-split-line) / 2);
+  background: var(--color-line-strong);
+  border-radius: var(--radius-full);
+  opacity: 0.5;
+  content: "";
+}
+
+/* The grip in the middle of the line, or the button that shows the side again */
+.split-handle {
+  position: sticky;
+  top: calc(50% - var(--height-split-handle) / 2);
+  display: block;
+  width: var(--width-split-handle);
+  height: var(--height-split-handle);
+  margin-inline: auto;
+  background: var(--color-line-strong);
+  border-radius: var(--radius-full);
+  transition: background-color var(--duration);
+}
+
+button.split-handle {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  color: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+/* Not the hover state of the library: it doesn't notice when the pointer goes to the blackboard. */
+.split-divider:is(:hover, [data-separator="active"], :focus-visible)::before {
+  opacity: 1;
+}
+
+.split-divider:is(:hover, [data-separator="active"], :focus-visible) > .split-handle {
+  background: var(--color-ink-soft);
+}
+
+/* These pages are as tall as the window, and their parts scroll inside. */
+@media screen and (width > 64rem) {
+  :is(.is-running, .is-exam) .split-panel > * {
+    height: 100%;
+  }
+}

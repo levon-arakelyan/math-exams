@@ -244,6 +244,16 @@ export const BOARD_COLOR = {
   AXIS: '--color-ink-soft',
 };
 
+/** The blackboard next to the questions. The smallest widths are in pixels. */
+export const BOARD_SIDE = {
+  MAIN_MIN: 350,
+  /** When it is made much narrower than this, it is hidden. */
+  SIDE_MIN: 350,
+  /** In percent */
+  SIDE_DEFAULT: 50,
+  STORAGE_KEY: 'blackboard-width',
+};
+
 /** Sizes on the screen, in pixels. */
 export const BOARD_SIZE = {
   /** The length of 1 at the start */

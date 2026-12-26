@@ -30,7 +30,8 @@ function Test({ test }) {
   const { data, error } = useLoaded(testLoader, test.id);
   const { session, save } = useTestSession(test.id);
   const name = getTestName(t, test);
-  const start = () => save({ startedAt: Date.now(), finishedAt: null, marks: {}, drafts: {} });
+  const start = () =>
+    save({ startedAt: Date.now(), finishedAt: null, marks: {}, drafts: {}, notes: {} });
 
   const isReady = data && session !== undefined;
   if (isReady && session && !session.finishedAt) {
@@ -46,7 +47,7 @@ function Test({ test }) {
       {!isReady && (
         <Notice isError={Boolean(error)}>{t(error ? 'tests.loadError' : 'app.loading')}</Notice>
       )}
-      {isReady && !session && <TestStart name={name} onStart={start} />}
+      {isReady && !session && <TestStart test={test} name={name} onStart={start} />}
       {isReady && session && (
         <TestResult
           name={name}

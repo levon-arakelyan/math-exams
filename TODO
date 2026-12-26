@@ -1,0 +1,47 @@
+MIASNAKAN TESTS
+
+1․ Official answers that look wrong
+Test	Question	Official	Should be	Why
+2025 January, test 1	45.6	False	True	"2π-periodic": 2π is a period, though the smallest is π
+2025 January, test 2	45.6	False	True	same
+2026 January, test 2	64.2	False	True	same
+2013, test 2	65.2 (printed 76)	False	True	same
+2025 January, test 2	60	135	45	135° is the angle with the positive direction of Ox, which the text doesn't say
+The four periodic ones are correct only if the authors meant the main period.
+
+2․ The answer sheets themselves accept more than one answer here:
+2015, tests 1 and 2, question 21: no option is correct, so any answer counts. The question probably has a misprint.
+2025 January, test 1, statement 64.2: any answer counts.
+2026 July, test 2, question 36: both 1 and 2 are correct.
+A question left blank still gets 0 points. The same sheet for January 2025 also says the answer to 45.2 in test 1 was changed; I used the changed one.
+
+3․ Faulty or unclear questions
+2025 June, test 1, question 21: options 2 and 4 are both arithmetic progressions, but only 2 is accepted officially.
+2025 June, tests 1 and 2, question 49: it doesn't say whose start the time is counted from.
+2021, test 1, question 65: point F is never defined; it must be where AC meets BE.
+2021, test 2, statement 65.3: the similar triangles have their vertices in the wrong order.
+2015, test 1, question 58: the expression is undefined at one point of the given interval.
+2014 test 1 (question 24) and 2018 test 1 (question 20): the answer includes a 1-hour stop, but the text doesn't say so.
+2019 test 1 and 2026 January test 2, statement 64.6: the official answer counts the end of the interval as an extremum.
+
+Counting questions that don't say whether repeats or order matter:
+Question 62: 2015 test 2, 2022 tests 1 and 2, 2024 July test 5
+Question 63: 2013 test 1, 2014 test 1, 2021 test 1, 2025 January tests 1 and 2
+
+A wrong option is the correct one rounded: 2017 tests 1 and 2 (questions 30 and 32), 2026 June test 2 (question 32).
+
+ATESTAVORUM TESTS
+
+Question	Problem
+2025, 25	No option is correct as printed: AC = 2·BC gives C = (9; 7). The official answer (1; 3) fits AC = 2·CB, so it is almost certainly a misprint.
+2022, 36	The wording can be read two ways: 745 (official) or 564.
+2024, 43	The official 120° assumes the positive direction of the axis, which the text doesn't say; otherwise it is 60°.
+2023, 40–42	A and B are used without being introduced, but the meaning is clear.
+2022, 50	"To number 112 pages" is slightly unclear; the official answer is 228.
+2025, 22	The answer 5 ժ 50 ր includes the 1-hour stop. This is the only reading that matches an option.
+
+4.FOR FUTURE
+
+Add tests for:
+GRE (Quantitative Reasoning): Available at Esolarm Testing Center and AUA Extension.
+GMAT (Quantitative & Data Insights): Delivered through authorized Pearson VUE test centers in Yerevan (such as Esolarm and AITC at YSU), or online.

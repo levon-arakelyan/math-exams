@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { ROUTES } from './config/routes.js';
+import { AtestavorumPage } from './pages/AtestavorumPage.jsx';
+import { AtestavorumTestPage } from './pages/AtestavorumTestPage.jsx';
 import { ExamPage } from './pages/ExamPage.jsx';
 import { ExamTopicPage } from './pages/ExamTopicPage.jsx';
 import { Layout } from './pages/Layout.jsx';
@@ -17,6 +19,8 @@ export const router = createBrowserRouter(
       children: [
         { path: ROUTES.TESTS, element: <TestsPage /> },
         { path: ROUTES.TEST, element: <TestPage /> },
+        { path: ROUTES.ATESTAVORUM, element: <AtestavorumPage /> },
+        { path: ROUTES.ATESTAVORUM_TEST, element: <AtestavorumTestPage /> },
         { path: ROUTES.TOPICS, element: <TopicsPage /> },
         { path: ROUTES.LESSON, element: <LessonPage /> },
         { path: ROUTES.EXAM, element: <ExamPage /> },

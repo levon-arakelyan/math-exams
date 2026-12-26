@@ -39,9 +39,13 @@ function readValue(tool, text) {
   return step === 1 ? Math.round(limited) : limited;
 }
 
-/** Without a `drawingKey`, the drawing is the same in all exams until the page is reloaded. */
+/**
+ * Without a `drawingKey`, the drawing is the same in all exams until the page is reloaded. If it is
+ * beside the questions, it doesn't need what the page already shows: the question and `children`.
+ */
 export default function Board({
   page,
+  isBeside,
   allowedTools,
   drawingKey = SHARED_DRAWING,
   onClose,
@@ -106,6 +110,9 @@ export default function Board({
       canvas.destroy();
     };
   }, []);
+
+  // When the window gets narrow, the board is replaced by one that covers the page.
+  useEffect(() => save(), [history, hasGrid, isQuestionOpen]);
 
   useEffect(() => canvasRef.current.showGrid(hasGrid), [hasGrid]);
 
@@ -288,6 +295,7 @@ export default function Board({
         tool={tool}
         allowedTools={allowedTools}
         hasGrid={hasGrid}
+        isBeside={isBeside}
         isQuestionOpen={isQuestionOpen && Boolean(page)}
         onChoose={choose}
         onToggleQuestion={page && (() => setIsQuestionOpen(!isQuestionOpen))}
@@ -307,7 +315,7 @@ export default function Board({
           onChange={(value) => setValues({ ...values, [tool]: value })}
           onDraw={drawFunction}
         />
-        {isQuestionOpen && page && <QuestionPanel page={page} />}
+        {isQuestionOpen && page && !isBeside && <QuestionPanel page={page} />}
       </div>
       {isClearing && (
         <Modal

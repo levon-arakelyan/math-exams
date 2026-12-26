@@ -1,8 +1,7 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ICONS } from '../../config/icons.js';
+import { useIsBeside } from '../../hooks/useIsBeside.js';
 import { Notice } from '../Notice.jsx';
 
 /** Drawing needs a large package, so it is downloaded when the blackboard is first opened. */
@@ -14,57 +13,37 @@ const Board = lazy(() =>
 );
 
 /**
- * The button that opens the blackboard, and the blackboard itself, which covers the page of the
- * site. `page` is the current question or exercise, which can be shown next to the drawing.
- * `allowedTools` limits the geometry tools, `drawingKey` separates its drawing from others, and
- * `children` are shown in the toolbar.
+ * The blackboard: next to the questions, or over the whole page of the site. It has to be in a
+ * BoardSplit. `board` is from
+ * useBlackboard. `page` is the current question or exercise, which can be shown over the drawing
+ * where the board covers it. `allowedTools` limits the geometry tools, `drawingKey` separates its
+ * drawing from others, and `children` are shown in the toolbar of a board that covers the page.
  */
-export function Blackboard({ page, allowedTools, drawingKey, children }) {
+export function Blackboard({ board, page, allowedTools, drawingKey, children }) {
   const { t, i18n } = useTranslation();
-  const buttonRef = useRef(null);
-  const [isOpen, setIsOpen] = useState(false);
+  const isBeside = useIsBeside();
 
-  const close = () => {
-    setIsOpen(false);
-    buttonRef.current.focus();
-  };
-
-  return (
-    <>
-      <button
-        ref={buttonRef}
-        type="button"
-        className="button is-icon"
-        aria-label={t('blackboard.title')}
-        title={t('blackboard.title')}
-        onClick={() => setIsOpen(true)}
-      >
-        <FontAwesomeIcon icon={ICONS.BLACKBOARD} />
-        <span className="long-text">{t('blackboard.title')}</span>
-      </button>
-      {isOpen &&
-        createPortal(
-          <section
-            role="dialog"
-            className="blackboard"
-            aria-label={t('blackboard.title')}
-            lang={i18n.language}
-          >
-            <Suspense fallback={<Notice>{t('app.loading')}</Notice>}>
-              <Board
-                page={page}
-                allowedTools={allowedTools}
-                drawingKey={drawingKey}
-                onClose={close}
-              >
-                {children}
-              </Board>
-            </Suspense>
-          </section>,
-          document.body,
-        )}
-    </>
+  const section = (
+    <section
+      role={isBeside ? 'region' : 'dialog'}
+      className={isBeside ? 'blackboard is-beside' : 'blackboard'}
+      aria-label={t('blackboard.title')}
+      lang={i18n.language}
+    >
+      <Suspense fallback={<Notice>{t('app.loading')}</Notice>}>
+        <Board
+          page={page}
+          isBeside={isBeside}
+          allowedTools={allowedTools}
+          drawingKey={drawingKey}
+          onClose={board.close}
+        >
+          {children}
+        </Board>
+      </Suspense>
+    </section>
   );
+  return isBeside ? section : createPortal(section, document.body);
 }
 
 function BoardError({ onClose }) {

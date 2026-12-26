@@ -609,8 +609,8 @@
   background: var(--color-accent-soft);
 }
 
-.jump[aria-current],
-.jump[aria-current]:hover:enabled {
+:not(.question-numbers) > .jump[aria-current],
+:not(.question-numbers) > .jump[aria-current]:hover:enabled {
   color: var(--color-surface);
   font-weight: var(--weight-bold);
   background: var(--color-accent);

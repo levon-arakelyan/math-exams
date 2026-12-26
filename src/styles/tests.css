@@ -9,6 +9,11 @@
   gap: var(--space-1);
 }
 
+.test-year {
+  display: grid;
+  gap: var(--space-2);
+}
+
 .test-list {
   display: grid;
   gap: var(--space-3);
@@ -65,6 +70,21 @@
   text-align: right;
 }
 
+/* What is easy to overlook */
+.test-note {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-accent-soft);
+  border: var(--border) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+}
+
+.test-note > h3 {
+  margin: 0;
+}
+
 .test-start > .button {
   justify-self: center;
   margin-top: var(--space-3);
@@ -113,63 +133,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* The library hides what is outside of these, such as the shadow of the booklet. */
-.test-sheets .resizable-sheets,
-.test-sheets .sheet-panel {
-  overflow: visible !important;
-}
-
-.test-sheets .sheet-panel.is-blank {
-  overflow: hidden !important;
-}
-
-/* The line between the booklet and the blank */
-.sheet-divider {
-  position: relative;
-  width: var(--space-5);
-  outline: none;
-}
-
-.sheet-divider::before {
-  position: absolute;
-  inset: 0 calc(50% - var(--width-sheet-line) / 2);
-  background: var(--color-line-strong);
-  border-radius: var(--radius-full);
-  opacity: 0.5;
-  content: "";
-}
-
-/* The grip in the middle of the line, or the button that shows the blank again */
-.sheet-handle {
-  position: sticky;
-  top: calc(50% - var(--height-sheet-handle) / 2);
-  display: block;
-  width: var(--width-sheet-handle);
-  height: var(--height-sheet-handle);
-  margin-inline: auto;
-  background: var(--color-line-strong);
-  border-radius: var(--radius-full);
-  transition: background-color var(--duration);
-}
-
-button.sheet-handle {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  padding: 0;
-  color: var(--color-surface);
-  border: 0;
-  border-radius: var(--radius-sm);
-}
-
-.sheet-divider:is([data-separator="hover"], [data-separator="active"], :focus-visible)::before {
-  opacity: 1;
-}
-
-.sheet-divider:is([data-separator="hover"], [data-separator="active"], :focus-visible) > .sheet-handle {
-  background: var(--color-ink-soft);
-}
-
 .booklet > .navigator {
   border-bottom: var(--border) solid var(--color-line);
 }
@@ -181,6 +144,39 @@ button.sheet-handle {
   padding: 0 var(--space-4);
   font-variant-numeric: tabular-nums;
   border: var(--border) solid var(--color-line-strong);
+}
+
+/* Answers in the booklet and in the tests for teachers */
+.option.is-chosen {
+  color: var(--color-accent-dark);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+/* It must not look chosen: on phones the look of :hover stays after a tap. */
+.option[aria-pressed="false"]:hover:enabled {
+  background: var(--color-surface);
+  border-color: var(--color-line-strong);
+}
+
+.test-input {
+  max-width: var(--width-typed);
+}
+
+.statement-note {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.statement-note > [role="group"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.statement-note .option {
+  justify-content: center;
+  text-align: center;
 }
 
 /* The answer blank. Its sizes are given in pixels of the original (see blank-layout.js), and
@@ -386,17 +382,6 @@ button.sheet-handle {
   background: var(--color-accent-soft);
 }
 
-/* Not confirmed yet: like a pencil, not a pen */
-.mark.is-draft {
-  color: var(--color-accent);
-  border: var(--border) dashed currentcolor;
-}
-
-/* Changed at the end of the blank */
-.is-faded {
-  opacity: 0.4;
-}
-
 .digits {
   width: calc(var(--width) * var(--unit));
   height: calc(var(--height) * var(--unit));
@@ -435,6 +420,7 @@ button.sheet-handle {
   stroke-width: 8;
 }
 
+/* While it is typed */
 .digits.is-draft {
   color: var(--color-accent);
 }
@@ -551,10 +537,6 @@ button.sheet-handle {
   .is-running > .test-sheets {
     grid-template-rows: minmax(0, 1fr);
     min-height: 0;
-  }
-
-  .is-running :is(.booklet, .blank) {
-    height: 100%;
   }
 
   /* The pages are above the card here, so its scrollbar ends before the rounded corner below. */

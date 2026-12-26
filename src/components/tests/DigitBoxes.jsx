@@ -1,14 +1,15 @@
 import { DIGIT } from '../../config/blank-layout.js';
+import { NOT_DIGITS } from '../../config/tests.js';
 import { DigitBox } from './DigitBox.jsx';
 import { toPlace } from './toPlace.js';
 
-const NOT_DIGITS = /\D/g;
 /** Room for the frames around the boxes */
 const MARGIN = 2 * DIGIT.FRAME + 2;
 
 /**
  * One box per digit. An invisible field above them takes what is typed. `x` and `y` are the center
- * of the first box on the blank. A number stands at the right, as on a calculator.
+ * of the first box on the blank. A number stands at the right, as on a calculator. The second argument
+ * of `onChange` is true when the number is done: with Enter, by leaving it, or when all boxes are full.
  */
 export function DigitBoxes({
   x,
@@ -21,6 +22,13 @@ export function DigitBoxes({
   isDisabled,
   onChange,
 }) {
+  const type = (event) => {
+    const next = event.target.value.replace(NOT_DIGITS, '').slice(0, length);
+    onChange(next, next.length === length);
+  };
+  const finish = () => {
+    if (value && !isDisabled) onChange(value, true);
+  };
   const emptyCount = length - value.length;
   const width = DIGIT.WIDTH + (length - 1) * DIGIT.STEP + 2 * MARGIN;
   const height = DIGIT.HEIGHT + 2 * MARGIN;
@@ -39,7 +47,9 @@ export function DigitBoxes({
         maxLength={length}
         value={value}
         disabled={isDisabled}
-        onChange={(event) => onChange(event.target.value.replace(NOT_DIGITS, '').slice(0, length))}
+        onChange={type}
+        onBlur={finish}
+        onKeyDown={(event) => event.key === 'Enter' && finish()}
       />
     </label>
   );

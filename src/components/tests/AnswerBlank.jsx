@@ -10,7 +10,7 @@ import {
   STATEMENT_COLUMN,
 } from '../../config/blank-layout.js';
 import { BLANK, CHOICES, STATEMENT_ANSWER } from '../../config/tests.js';
-import { getCorrections, getNumbers, getStatementKeys } from '../../services/test-blank.js';
+import { getNumbers, getStatementKeys } from '../../services/test-blank.js';
 import { BlankArtwork } from './BlankArtwork.jsx';
 import { Corrections } from './Corrections.jsx';
 import { DigitBoxes } from './DigitBoxes.jsx';
@@ -21,12 +21,12 @@ const CHOICE_ROWS = CHOICES.map((value) => ({ value, label: value }));
 
 /**
  * The answer blank of the exam, drawn as in its guide. `marks` are final, and `drafts`
- * can still be changed with `onChange(key, mark)`. Without `onChange` nothing can be filled in.
+ * are numbers that are being typed. `onChange(place, value, isDone)` changes them (see changeMark).
+ * Without `onChange` nothing can be filled in.
  * `onOpen` opens a question in the booklet.
  */
 export function AnswerBlank({ marks, drafts, onChange, onOpen }) {
   const { t } = useTranslation();
-  const corrected = getCorrections(marks).map(([, target]) => target);
   const shown = { ...drafts, ...marks };
   const statementRows = Object.values(STATEMENT_ANSWER).map((value) => ({
     value,
@@ -36,8 +36,7 @@ export function AnswerBlank({ marks, drafts, onChange, onOpen }) {
   const getMark = (key) => ({
     value: shown[key] ?? '',
     isInked: key in marks,
-    isFaded: Boolean(onChange) && corrected.includes(key),
-    onMark: onChange && ((value) => onChange(key, value)),
+    onMark: onChange && ((value, isDone) => onChange({ key }, value, isDone)),
   });
 
   const renderNumber = (number, x, y, look = '') => (
@@ -71,9 +70,8 @@ export function AnswerBlank({ marks, drafts, onChange, onOpen }) {
   };
 
   const renderShort = ({ from, numberX, x, y: firstY }, number) => {
-    const { value, isInked, isFaded, onMark } = getMark(String(number));
+    const { value, isInked, onMark } = getMark(String(number));
     const y = firstY + (number - from) * SHORT_ROW;
-    const look = isInked ? 'is-inked' : 'is-draft';
     return (
       <div key={number}>
         {renderNumber(number, numberX, y, 'is-serif')}
@@ -82,7 +80,7 @@ export function AnswerBlank({ marks, drafts, onChange, onOpen }) {
           y={y}
           length={BLANK.ANSWER_DIGITS}
           value={value}
-          look={isFaded ? `${look} is-faded` : look}
+          look={isInked ? 'is-inked' : 'is-draft'}
           label={t('tests.question', { number })}
           isDisabled={!onMark || isInked}
           onChange={onMark}

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { Blackboard } from '../components/blackboard/Blackboard.jsx';
+import { BoardSplit } from '../components/blackboard/BoardSplit.jsx';
 import { FilterBar } from '../components/filters/FilterBar.jsx';
 import { FilterPanel } from '../components/filters/FilterPanel.jsx';
 import { Modal } from '../components/Modal.jsx';
@@ -10,6 +12,7 @@ import { PrintSheet } from '../components/print/PrintSheet.jsx';
 import { NARROW_SCREEN } from '../config/constants.js';
 import { findExam } from '../config/exams.js';
 import { findTopic } from '../config/topics.js';
+import { useBlackboard } from '../hooks/useBlackboard.js';
 import { useExamSession } from '../hooks/useExamSession.js';
 import { useLoaded } from '../hooks/useLoaded.js';
 import { usePageState } from '../hooks/usePageState.jsx';
@@ -45,8 +48,21 @@ function Exam({ exam }) {
     FILTERS_ID,
     !window.matchMedia(NARROW_SCREEN).matches,
   );
+  const board = useBlackboard();
+  // There is little room beside the blackboard, so the filters are closed until they are asked for.
+  const [areOpenBesideBoard, setAreOpenBesideBoard] = useState(false);
+  const areFiltersVisible = board.isBeside ? areOpenBesideBoard : areFiltersOpen;
   const { sheet, isPreparing, print } = usePrint();
   const [hasPrintFailed, setHasPrintFailed] = useState(false);
+
+  const toggleFilters = () => {
+    if (board.isBeside) setAreOpenBesideBoard(!areFiltersVisible);
+    else setAreFiltersOpen(!areFiltersVisible);
+  };
+  const toggleBoard = () => {
+    setAreOpenBesideBoard(false);
+    board.toggle();
+  };
 
   const matches = useMemo(
     () =>
@@ -74,7 +90,7 @@ function Exam({ exam }) {
   };
 
   return (
-    <div className={areFiltersOpen ? 'layout is-exam has-filters' : 'layout is-exam'}>
+    <div className={areFiltersVisible ? 'layout is-exam has-filters' : 'layout is-exam'}>
       {/* While printing, the browser suggests the title as the name of the PDF. */}
       <title>
         {sheet
@@ -83,10 +99,10 @@ function Exam({ exam }) {
       </title>
       <FilterBar
         panelId={FILTERS_ID}
-        isOpen={areFiltersOpen}
-        onToggle={() => setAreFiltersOpen(!areFiltersOpen)}
+        isOpen={areFiltersVisible}
+        onToggle={toggleFilters}
         matchCount={matchCount}
-        page={pages[pageIndex]}
+        board={{ ...board, toggle: toggleBoard }}
         questionCount={printCount}
         isPreparing={isPreparing}
         onDownload={download}
@@ -102,18 +118,22 @@ function Exam({ exam }) {
           />
         </div>
       </div>
-      {data ? (
-        <Practice
-          pages={pages}
-          index={pageIndex}
-          isBankEmpty={questions.length === 0}
-          onOpenPage={openPage}
-        />
-      ) : (
-        <main className="practice" lang={exam.language}>
-          <Notice isError={Boolean(error)}>{t(error ? 'app.loadError' : 'app.loading')}</Notice>
-        </main>
-      )}
+      <BoardSplit
+        blackboard={board.isOpen && <Blackboard board={board} page={pages[pageIndex]} />}
+      >
+        {data ? (
+          <Practice
+            pages={pages}
+            index={pageIndex}
+            isBankEmpty={questions.length === 0}
+            onOpenPage={openPage}
+          />
+        ) : (
+          <main className="practice" lang={exam.language}>
+            <Notice isError={Boolean(error)}>{t(error ? 'app.loadError' : 'app.loading')}</Notice>
+          </main>
+        )}
+      </BoardSplit>
       {hasPrintFailed && (
         <Modal
           title={t('filters.download')}

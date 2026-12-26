@@ -5,8 +5,10 @@
 @import "./content.css";
 @import "./components.css";
 @import "./calculator.css";
+@import "./split.css";
 @import "./blackboard.css";
 @import "./topics.css";
 @import "./tests.css";
+@import "./atestavorum.css";
 @import "./gate.css";
 @import "./print.css";

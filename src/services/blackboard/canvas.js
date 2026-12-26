@@ -21,27 +21,43 @@ const HIDDEN_PRODUCT = /((?<![a-z\d.])\d+(?:\.\d+)?|(?<![a-z])x|\))\s*(?=[a-z(])
 
 const getLength = ([x, y], [u, v]) => Math.hypot(u - x, v - y);
 
-const getStartView = ({ clientWidth, clientHeight }) => {
-  const [x, y] = [clientWidth, clientHeight].map((size) => size / BOARD_SIZE.UNIT / 2);
-  return [-x, y, x, -y];
+const START_VIEW = { center: [0, 0], unit: BOARD_SIZE.UNIT };
+
+/**
+ * What is visible in a container of this size: [left, top, right, bottom]. JSXGraph can't start with
+ * no size at all, which a container can have for a moment.
+ */
+const getBoundingBox = ({ clientWidth, clientHeight }, { center: [x, y], unit }) => {
+  const [toSide, toTop] = [clientWidth, clientHeight].map((size) => (size || 1) / unit / 2);
+  return [x - toSide, y + toTop, x + toSide, y - toTop];
 };
 
 /**
- * Shows items with JSXGraph in `container`. `view` is what is visible, as returned by getView.
+ * Shows items with JSXGraph in `container`. `view` is the place in the middle and the length of 1 in
+ * pixels, as returned by getView, so it also fits a container of another size.
  * All places are [x, y] in units of the blackboard.
  */
-export function createCanvas(container, view) {
+export function createCanvas(container, view = START_VIEW) {
   const board = JXG.JSXGraph.initBoard(container, {
-    boundingBox: view ?? getStartView(container),
+    boundingBox: getBoundingBox(container, view),
     keepAspectRatio: true,
     axis: false,
     showCopyright: false,
     showNavigation: false,
     precision: BOARD_PRECISION,
     keyboard: { enabled: false },
+    // It would change the zoom, see below.
+    resize: { enabled: false },
     pan: { enabled: true, needShift: false, needTwoFingers: false },
     zoom: { wheel: true, needShift: false, min: BOARD_ZOOM.MIN, max: BOARD_ZOOM.MAX },
   });
+  // The middle stays in the middle, and the drawing keeps its size.
+  const resizeObserver = new ResizeObserver(([{ contentRect }]) => {
+    const { width, height } = contentRect;
+    if (width && height) board.resizeContainer(width, height, true, true);
+  });
+  resizeObserver.observe(container);
+
   const styles = getComputedStyle(container);
   const getColor = (name) => styles.getPropertyValue(name).trim();
   const look = {
@@ -247,7 +263,13 @@ export function createCanvas(container, view) {
       }
     },
 
-    getView: () => board.getBoundingBox(),
-    destroy: () => JXG.JSXGraph.freeBoard(board),
+    getView() {
+      const [left, top, right, bottom] = board.getBoundingBox();
+      return { center: [(left + right) / 2, (top + bottom) / 2], unit: board.unitX };
+    },
+    destroy() {
+      resizeObserver.disconnect();
+      JXG.JSXGraph.freeBoard(board);
+    },
   };
 }

@@ -1,22 +1,21 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
 import { ICONS } from '../../config/icons.js';
-import { Blackboard } from '../blackboard/Blackboard.jsx';
+import { BlackboardButton } from '../blackboard/BlackboardButton.jsx';
 import { Calculator } from '../Calculator.jsx';
 import { ScreenText } from '../ScreenText.jsx';
 import { DownloadModal } from './DownloadModal.jsx';
 
 /**
- * The row above the filters and the question. `panelId` is the ID of the filter panel, and `page`
- * is the current question or exercise, if there is one. `questionCount` is how many questions the
- * PDF would have.
+ * The row above the filters and the question. `panelId` is the ID of the filter panel, and `board`
+ * is from useBlackboard. `questionCount` is how many questions the PDF would have.
  */
 export function FilterBar({
   panelId,
   isOpen,
   onToggle,
   matchCount,
-  page,
+  board,
   questionCount,
   isPreparing,
   onDownload,
@@ -42,7 +41,7 @@ export function FilterBar({
         </span>
         <FontAwesomeIcon icon={ICONS.OPEN} />
       </button>
-      <Blackboard page={page} />
+      <BlackboardButton board={board} />
       <Calculator />
       <DownloadModal
         questionCount={questionCount}

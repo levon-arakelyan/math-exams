@@ -1,3 +1,11 @@
+/* While the calculator is open, like the button of the blackboard */
+body:has(.calculator:popover-open) .calculator-button,
+body:has(.calculator:popover-open) .calculator-button:hover:enabled {
+  color: var(--color-surface);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
 /* It stays in the corner while the page scrolls. */
 .calculator {
   position: fixed;

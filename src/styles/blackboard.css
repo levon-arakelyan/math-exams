@@ -6,6 +6,24 @@
   display: grid;
   grid-template-rows: auto var(--size-control) minmax(0, 1fr);
   background: var(--color-surface);
+  container: blackboard / inline-size;
+}
+
+/* Next to the questions, it is a part of the page. */
+.blackboard.is-beside {
+  position: relative;
+  z-index: auto;
+  overflow: clip;
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  isolation: isolate;
+}
+
+.blackboard-button[aria-pressed="true"],
+.blackboard-button[aria-pressed="true"]:hover:enabled {
+  color: var(--color-surface);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .blackboard-bar {
@@ -308,8 +326,9 @@ body:has(> .blackboard) .calculator {
   translate: 0 -50%;
 }
 
-/* On phones the bar has two rows, and the editing buttons are in the lower left corner. */
-@media (max-width: 48rem) {
+/* On phones and narrow boards the bar has two rows, and the editing buttons are in the lower left
+   corner. */
+@container blackboard (max-width: 48rem) {
   .blackboard-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

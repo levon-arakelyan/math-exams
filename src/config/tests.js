@@ -1,13 +1,55 @@
 import { TOOL } from './blackboard.js';
 import { LANGUAGE } from './constants.js';
 
-/**
- * Real tests of past exams. `id` is also the address (/tests/2026-june-1). `month` is null in years
- * with only one exam, and a key of `tests.months` in common.json otherwise.
- */
-export const TESTS = [
-  { id: '2026-june-1', year: 2026, month: 'june', variant: 1, file: 'data/tests/2026-june-1.json' },
+const TESTS_DIR = 'data/tests';
+
+/** Numbers of the questions in the booklets of 2013, and the numbers that they have on the blank */
+const OLD_NUMBERS = [
+  { printed: '1–44', blank: '1–44' },
+  { printed: '45–50', blank: '45.1–45.6' },
+  { printed: '51–68', blank: '46–63' },
+  { printed: '69–74', blank: '64.1–64.6' },
+  { printed: '75–80', blank: '65.1–65.6' },
 ];
+
+/**
+ * Real exams of the past, the newest first. `month` is null in years with only one exam, and a key
+ * of `tests.months` in common.json otherwise. `variants` are the numbers of the tests.
+ * `oldNumbers` is only for booklets that were numbered differently from the blank.
+ */
+const PAST_EXAMS = [
+  { year: 2026, month: 'july', variants: [1, 2] },
+  { year: 2026, month: 'june', variants: [1, 2] },
+  { year: 2026, month: 'january', variants: [1, 2] },
+  { year: 2025, month: 'july', variants: [1, 2] },
+  { year: 2025, month: 'june', variants: [1, 2] },
+  { year: 2025, month: 'january', variants: [1, 2] },
+  { year: 2024, month: 'july', variants: [5, 6] },
+  { year: 2024, month: 'june', variants: [1, 2] },
+  { year: 2024, month: 'january', variants: [1, 2] },
+  { year: 2023, month: null, variants: [1, 2] },
+  { year: 2022, month: null, variants: [1, 2] },
+  { year: 2021, month: null, variants: [1, 2] },
+  { year: 2020, month: null, variants: [1, 2] },
+  { year: 2019, month: null, variants: [1, 2] },
+  { year: 2018, month: null, variants: [1, 2] },
+  { year: 2017, month: null, variants: [1, 2] },
+  { year: 2016, month: null, variants: [1, 2] },
+  { year: 2015, month: null, variants: [1, 2] },
+  { year: 2014, month: null, variants: [1, 2] },
+  { year: 2013, month: null, variants: [1, 2], oldNumbers: OLD_NUMBERS },
+];
+
+/** `id` is also the address (/tests/2026-june-1). */
+export const TESTS = PAST_EXAMS.flatMap(({ year, month, variants, oldNumbers }) =>
+  variants.map((variant) => {
+    const id = [year, month, variant].filter(Boolean).join('-');
+    return { id, year, month, variant, oldNumbers, file: `${TESTS_DIR}/${id}.json` };
+  }),
+);
+
+/** The years that have tests, in the same order */
+export const TEST_YEARS = [...new Set(TESTS.map(({ year }) => year))];
 
 export const findTest = (id) => TESTS.find((test) => test.id === id) ?? null;
 
@@ -35,6 +77,9 @@ export const CORRECTIONS = {
   [QUESTION_TYPE.SHORT]: 2,
 };
 
+/** What can't be in a short answer */
+export const NOT_DIGITS = /\D/g;
+
 export const BLANK = {
   /** Short answers are whole numbers from 0 to 999. */
   ANSWER_DIGITS: 3,
@@ -46,13 +91,13 @@ export const BLANK = {
   },
 };
 
-/** The booklet and the answer blank side by side. The smallest widths are in pixels. */
-export const TEST_SHEETS = {
-  BOOKLET_MIN: 350,
+/** The answer blank next to the booklet. The smallest widths are in pixels. */
+export const BLANK_SIDE = {
+  MAIN_MIN: 350,
   /** When it is made much narrower than this, it is hidden. */
-  BLANK_MIN: 240,
+  SIDE_MIN: 240,
   /** In percent. It needs more space than the booklet. */
-  BLANK_DEFAULT: 57,
+  SIDE_DEFAULT: 57,
   STORAGE_KEY: 'test-blank-width',
 };
 
