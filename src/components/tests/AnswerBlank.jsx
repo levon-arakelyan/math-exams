@@ -9,17 +9,9 @@ import {
   STATEMENT_BLOCKS,
   STATEMENT_COLUMN,
 } from '../../config/blank-layout.js';
-import { STATUS } from '../../config/constants.js';
 import { BLANK, CHOICES, STATEMENT_ANSWER } from '../../config/tests.js';
-import {
-  getCorrectedKeys,
-  getFinalAnswers,
-  getNumbers,
-  getStatementKeys,
-} from '../../services/test-blank.js';
-import { getAnswerStatus } from '../../services/test-score.js';
+import { getCorrections, getNumbers, getStatementKeys } from '../../services/test-blank.js';
 import { BlankArtwork } from './BlankArtwork.jsx';
-import { ConfirmBar } from './ConfirmBar.jsx';
 import { Corrections } from './Corrections.jsx';
 import { DigitBoxes } from './DigitBoxes.jsx';
 import { MarkColumn } from './MarkColumn.jsx';
@@ -28,15 +20,14 @@ import { toPlace } from './toPlace.js';
 const CHOICE_ROWS = CHOICES.map((value) => ({ value, label: value }));
 
 /**
- * The answer blank of the exam, drawn as in its guide. `marks` are final, and `drafting` (from
- * useDrafts) are the ones that aren't confirmed yet. After the test there is no `drafting`, but
- * `answers` with the correct answers. `onOpen` opens a question in the booklet.
+ * The answer blank of the exam, drawn as in its guide. `marks` are final, and `drafts`
+ * can still be changed with `onChange(key, mark)`. Without `onChange` nothing can be filled in.
+ * `onOpen` opens a question in the booklet.
  */
-export function AnswerBlank({ marks, drafting, answers, onConfirm, onOpen }) {
+export function AnswerBlank({ marks, drafts, onChange, onOpen }) {
   const { t } = useTranslation();
-  // After the test the corrections are already applied.
-  const corrected = answers ? [] : getCorrectedKeys(marks);
-  const shown = answers ? getFinalAnswers(marks) : { ...drafting.drafts, ...marks };
+  const corrected = getCorrections(marks).map(([, target]) => target);
+  const shown = { ...drafts, ...marks };
   const statementRows = Object.values(STATEMENT_ANSWER).map((value) => ({
     value,
     label: t(`tests.answers.${value}`),
@@ -45,16 +36,14 @@ export function AnswerBlank({ marks, drafting, answers, onConfirm, onOpen }) {
   const getMark = (key) => ({
     value: shown[key] ?? '',
     isInked: key in marks,
-    isCorrected: corrected.includes(key),
-    answer: answers?.[key],
-    onMark: drafting && ((value) => drafting.change(key, value)),
+    isFaded: Boolean(onChange) && corrected.includes(key),
+    onMark: onChange && ((value) => onChange(key, value)),
   });
 
   const renderNumber = (number, x, y, look = '') => (
     <button
       type="button"
       className={`blank-number ${look}`}
-      data-number={number}
       style={toPlace(x, y)}
       title={t('tests.openQuestion', { number })}
       aria-label={t('tests.openQuestion', { number })}
@@ -82,10 +71,9 @@ export function AnswerBlank({ marks, drafting, answers, onConfirm, onOpen }) {
   };
 
   const renderShort = ({ from, numberX, x, y: firstY }, number) => {
-    const { value, isInked, isCorrected, answer, onMark } = getMark(String(number));
+    const { value, isInked, isFaded, onMark } = getMark(String(number));
     const y = firstY + (number - from) * SHORT_ROW;
-    const status = answers && getAnswerStatus(shown[number], answer);
-    const look = answers ? `is-${status}` : isInked ? 'is-inked' : 'is-draft';
+    const look = isInked ? 'is-inked' : 'is-draft';
     return (
       <div key={number}>
         {renderNumber(number, numberX, y, 'is-serif')}
@@ -94,16 +82,11 @@ export function AnswerBlank({ marks, drafting, answers, onConfirm, onOpen }) {
           y={y}
           length={BLANK.ANSWER_DIGITS}
           value={value}
-          look={isCorrected ? `${look} is-corrected` : look}
+          look={isFaded ? `${look} is-faded` : look}
           label={t('tests.question', { number })}
           isDisabled={!onMark || isInked}
           onChange={onMark}
         />
-        {answers && status !== STATUS.CORRECT && (
-          <span className="blank-answer" style={toPlace(numberX, y)}>
-            {answer}
-          </span>
-        )}
       </div>
     );
   };
@@ -125,13 +108,8 @@ export function AnswerBlank({ marks, drafting, answers, onConfirm, onOpen }) {
     </div>
   );
 
-  const submit = (event) => {
-    event.preventDefault();
-    onConfirm();
-  };
-
   return (
-    <form className="blank" aria-label={t('tests.blank')} onSubmit={submit}>
+    <section className="blank" aria-label={t('tests.blank')}>
       <div className="blank-scroll">
         <div className="blank-sheet">
           <div
@@ -144,14 +122,14 @@ export function AnswerBlank({ marks, drafting, answers, onConfirm, onOpen }) {
             {STATEMENT_BLOCKS.map(renderStatements)}
             <Corrections
               marks={marks}
-              drafting={drafting}
+              drafts={drafts}
               choiceRows={CHOICE_ROWS}
               statementRows={statementRows}
+              onChange={onChange}
             />
           </div>
         </div>
       </div>
-      {drafting?.activeKey && <ConfirmBar marks={marks} drafting={drafting} />}
-    </form>
+    </section>
   );
 }

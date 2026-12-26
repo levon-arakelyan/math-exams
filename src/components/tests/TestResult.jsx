@@ -8,7 +8,7 @@ import { Notice } from '../Notice.jsx';
 import { formatAnswer } from './formatAnswer.js';
 import { TestSheets } from './TestSheets.jsx';
 
-/** The points, and the filled in blank compared with the correct answers. */
+/** The points, the questions with the given and the correct answers, and the blank as it was handed in. */
 export function TestResult({ name, pages, answers, session, onRestart }) {
   const { t } = useTranslation();
   const [pageIndex, setPageIndex] = useState(0);
@@ -61,13 +61,13 @@ export function TestResult({ name, pages, answers, session, onRestart }) {
             ))}
           </tbody>
         </table>
+        <p className="hint">{t('tests.openHint')}</p>
       </section>
       <TestSheets
         pages={pages}
         pageIndex={pageIndex}
         onOpenPage={setPageIndex}
         marks={marks}
-        answers={answers}
         renderAfter={({ number }) => (
           <QuestionResult number={number} given={given} answers={answers} />
         )}

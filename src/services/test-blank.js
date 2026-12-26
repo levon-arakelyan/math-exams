@@ -1,5 +1,4 @@
 import {
-  BLANK,
   BLANK_SECTIONS,
   CORRECTIONS,
   QUESTION_TYPE,
@@ -40,8 +39,7 @@ const getCorrectionType = (key) => key.split('-')[0];
 /** The question that a correction is about, or null if there is no such question of its type. */
 function findTarget(key, { target }) {
   const type = getCorrectionType(key);
-  if (target.length !== BLANK.TARGET_DIGITS[type]) return null;
-  // '07' is question 7.
+  // '07' and '7' are question 7.
   const targetKey =
     type === QUESTION_TYPE.STATEMENTS
       ? `${target.slice(0, -1)}.${target.at(-1)}`
@@ -49,21 +47,41 @@ function findTarget(key, { target }) {
   return SECTION_BY_KEY.get(targetKey)?.type === type ? targetKey : null;
 }
 
-export const getAnsweredKey = (key, mark) => (isCorrection(key) ? findTarget(key, mark) : key);
-
 /** Only a question that is already marked can be corrected: others can simply be marked. */
-export const isMarkValid = (key, mark, marks) => {
+const isMarkValid = (key, mark, marks) => {
   if (!isCorrection(key)) return Boolean(mark);
   const target = findTarget(key, mark);
   return target !== null && target in marks && mark.value !== '';
 };
 
-export const isMarkEmpty = (mark) =>
+const isMarkEmpty = (mark) =>
   typeof mark === 'string' ? mark === '' : !mark.target && !mark.value;
 
-/** The keys of the questions that have a correction. */
-export const getCorrectedKeys = (marks) =>
-  CORRECTION_KEYS.filter((key) => marks[key]).map((key) => findTarget(key, marks[key]));
+/**
+ * Makes the drafts final, except the one with `openKey`. Unfinished corrections stay drafts.
+ * Returns the changed { marks, drafts }.
+ */
+export function confirmDrafts({ marks, drafts }, openKey) {
+  const next = { marks: { ...marks }, drafts: {} };
+  // The answers go first, because a correction can be about one of them.
+  const keys = Object.keys(drafts).sort((a, b) => isCorrection(a) - isCorrection(b));
+  keys.forEach((key) => {
+    const isFinal = key !== openKey && isMarkValid(key, drafts[key], next.marks);
+    next[isFinal ? 'marks' : 'drafts'][key] = drafts[key];
+  });
+  return next;
+}
+
+/** Marks one place on the blank, which confirms what was marked in the others. */
+export function changeDraft(blank, key, mark) {
+  const { marks, drafts } = confirmDrafts(blank, key);
+  const { [key]: _previous, ...others } = drafts;
+  return { marks, drafts: isMarkEmpty(mark) ? others : { ...others, [key]: mark } };
+}
+
+/** The corrections as pairs: [key of the correction, key of the question]. */
+export const getCorrections = (marks) =>
+  CORRECTION_KEYS.filter((key) => marks[key]).map((key) => [key, findTarget(key, marks[key])]);
 
 /** What counts at the end: { '12': '3', '45.1': 'true' }. */
 export function getFinalAnswers(marks) {
@@ -71,8 +89,8 @@ export function getFinalAnswers(marks) {
     ANSWER_KEYS.filter((key) => key in marks).map((key) => [key, marks[key]]),
   );
   // Of two corrections of one question the last one counts.
-  CORRECTION_KEYS.filter((key) => marks[key]).forEach((key) => {
-    answers[findTarget(key, marks[key])] = marks[key].value;
+  getCorrections(marks).forEach(([key, target]) => {
+    answers[target] = marks[key].value;
   });
   return answers;
 }

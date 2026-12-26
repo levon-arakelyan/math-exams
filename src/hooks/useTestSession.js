@@ -3,9 +3,9 @@ import { BROWSER_DB } from '../config/constants.js';
 import { getValue, setValue } from '../storage/browser-db.js';
 
 /**
- * The attempt at a test that is saved in this browser: { startedAt, finishedAt, marks }. It is
- * undefined while it loads, and null if the test was never started. `finishedAt` is null until the
- * test is handed in.
+ * The attempt at a test that is saved in this browser: { startedAt, finishedAt, marks, drafts }. It
+ * is undefined while it loads, and null if the test was never started. `finishedAt` is null until
+ * the test is handed in. `marks` are final, and `drafts` can still be changed.
  */
 export function useTestSession(testId) {
   const [session, setSession] = useState();

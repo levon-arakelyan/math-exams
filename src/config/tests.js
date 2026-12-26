@@ -46,6 +46,16 @@ export const BLANK = {
   },
 };
 
+/** The booklet and the answer blank side by side. The smallest widths are in pixels. */
+export const TEST_SHEETS = {
+  BOOKLET_MIN: 350,
+  /** When it is made much narrower than this, it is hidden. */
+  BLANK_MIN: 240,
+  /** In percent. It needs more space than the booklet. */
+  BLANK_DEFAULT: 57,
+  STORAGE_KEY: 'test-blank-width',
+};
+
 const MINUTE = 60 * 1000;
 const MINUTES = 180;
 export const TEST_TIME = {

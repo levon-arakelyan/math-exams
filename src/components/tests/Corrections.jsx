@@ -8,14 +8,14 @@ import { MarkColumn } from './MarkColumn.jsx';
 const EMPTY = { target: '', value: '' };
 
 /** The last part of the answer blank, the only place where marked answers can be changed. */
-export function Corrections({ marks, drafting, choiceRows, statementRows }) {
+export function Corrections({ marks, drafts, choiceRows, statementRows, onChange }) {
   const { t } = useTranslation();
 
   const renderCorrection = (type, key, index) => {
     const { targetX, targetY, x, y } = CORRECTION_BLOCKS[key];
     const isInked = key in marks;
-    const correction = marks[key] ?? drafting?.drafts[key] ?? EMPTY;
-    const change = drafting && ((part) => drafting.change(key, { ...correction, ...part }));
+    const correction = marks[key] ?? drafts?.[key] ?? EMPTY;
+    const change = onChange && ((part) => onChange(key, { ...correction, ...part }));
     const look = isInked ? 'is-inked' : 'is-draft';
     const name = `${t(`tests.correctionTypes.${type}`)}, ${t('tests.correction', { index })}`;
     const isStatement = type === QUESTION_TYPE.STATEMENTS;

@@ -108,9 +108,10 @@
   --width-blank-min: 42rem;
   /* The bar at the top, with the space below it */
   --height-test-bar: calc(var(--size-control) + 2 * var(--space-3) + var(--space-4));
-  --width-test: 90rem;
+  --width-sheet-line: 0.25rem;
+  --width-sheet-handle: 0.5rem;
+  --height-sheet-handle: 2.5rem;
   --width-test-sections: 20rem;
-  --width-confirm-text: 12rem;
   --width-gate: 26rem;
   --width-lesson: 52rem;
   --width-topic-filter: 14rem;

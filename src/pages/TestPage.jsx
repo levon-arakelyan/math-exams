@@ -30,7 +30,7 @@ function Test({ test }) {
   const { data, error } = useLoaded(testLoader, test.id);
   const { session, save } = useTestSession(test.id);
   const name = getTestName(t, test);
-  const start = () => save({ startedAt: Date.now(), finishedAt: null, marks: {} });
+  const start = () => save({ startedAt: Date.now(), finishedAt: null, marks: {}, drafts: {} });
 
   const isReady = data && session !== undefined;
   if (isReady && session && !session.finishedAt) {

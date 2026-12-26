@@ -2,8 +2,6 @@
 .layout.is-test {
   gap: var(--space-4);
   align-content: start;
-  max-width: var(--width-test);
-  margin-inline: auto;
 }
 
 .test-list-head {
@@ -112,14 +110,68 @@
 
 .test-sheets {
   display: grid;
-  /* The answer blank needs more space than the booklet. */
-  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
-  gap: var(--space-5);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.booklet .card-head > .card-id {
-  white-space: normal;
+/* The library hides what is outside of these, such as the shadow of the booklet. */
+.test-sheets .resizable-sheets,
+.test-sheets .sheet-panel {
+  overflow: visible !important;
+}
+
+.test-sheets .sheet-panel.is-blank {
+  overflow: hidden !important;
+}
+
+/* The line between the booklet and the blank */
+.sheet-divider {
+  position: relative;
+  width: var(--space-5);
+  outline: none;
+}
+
+.sheet-divider::before {
+  position: absolute;
+  inset: 0 calc(50% - var(--width-sheet-line) / 2);
+  background: var(--color-line-strong);
+  border-radius: var(--radius-full);
+  opacity: 0.5;
+  content: "";
+}
+
+/* The grip in the middle of the line, or the button that shows the blank again */
+.sheet-handle {
+  position: sticky;
+  top: calc(50% - var(--height-sheet-handle) / 2);
+  display: block;
+  width: var(--width-sheet-handle);
+  height: var(--height-sheet-handle);
+  margin-inline: auto;
+  background: var(--color-line-strong);
+  border-radius: var(--radius-full);
+  transition: background-color var(--duration);
+}
+
+button.sheet-handle {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  color: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.sheet-divider:is([data-separator="hover"], [data-separator="active"], :focus-visible)::before {
+  opacity: 1;
+}
+
+.sheet-divider:is([data-separator="hover"], [data-separator="active"], :focus-visible) > .sheet-handle {
+  background: var(--color-ink-soft);
+}
+
+.booklet > .navigator {
+  border-bottom: var(--border) solid var(--color-line);
 }
 
 .booklet-page {
@@ -275,15 +327,14 @@
 
 .mark,
 .digits,
-.blank-number,
-.blank-answer {
+.blank-number {
   position: absolute;
   top: calc(var(--y) * var(--unit));
   left: calc(var(--x) * var(--unit));
   translate: -50% -50%;
 }
 
-/* The question numbers open their questions in the booklet. */
+/* The question numbers open their questions. */
 .blank-number {
   padding: calc(6 * var(--unit)) calc(8 * var(--unit));
   font: bold calc(36 * var(--unit)) / 1 var(--font-blank-number);
@@ -342,25 +393,8 @@
 }
 
 /* Changed at the end of the blank */
-.is-corrected {
+.is-faded {
   opacity: 0.4;
-}
-
-.mark.is-correct {
-  color: var(--color-correct);
-  background: var(--color-correct-soft);
-  border-color: currentcolor;
-}
-
-.mark.is-incorrect {
-  color: var(--color-incorrect);
-  background: var(--color-incorrect-soft);
-  border-color: currentcolor;
-}
-
-/* The right one, which wasn't marked */
-.mark.is-answer {
-  border: var(--border-strong) solid var(--color-correct);
 }
 
 .digits {
@@ -405,14 +439,6 @@
   color: var(--color-accent);
 }
 
-.digits.is-correct {
-  color: var(--color-correct);
-}
-
-.digits.is-incorrect {
-  color: var(--color-incorrect);
-}
-
 .digits:focus-within {
   outline: var(--border-strong) solid var(--color-accent);
 }
@@ -427,30 +453,6 @@
 
 .digits > input:disabled {
   cursor: default;
-}
-
-/* Under the number of the question */
-.blank-answer {
-  margin-top: calc(36 * var(--unit));
-  color: var(--color-correct);
-  font: bold calc(34 * var(--unit)) / 1 var(--font-blank-number);
-}
-
-.blank-confirm {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-  padding: var(--space-3) var(--space-5);
-  background: var(--color-surface);
-  border-top: var(--border) solid var(--color-blank-line);
-}
-
-.blank-confirm > p {
-  display: grid;
-  flex: 1 1 var(--width-confirm-text);
 }
 
 /* After the test */
@@ -501,6 +503,10 @@
   white-space: nowrap;
 }
 
+.test-summary > .hint {
+  flex-basis: 100%;
+}
+
 .question-result {
   display: grid;
   gap: var(--space-1);
@@ -539,14 +545,22 @@
     flex: 1;
     grid-template-rows: auto minmax(0, 1fr);
     width: 100%;
-    max-width: none;
     min-height: 0;
   }
 
   .is-running > .test-sheets {
     grid-template-rows: minmax(0, 1fr);
-    align-items: stretch;
     min-height: 0;
+  }
+
+  .is-running :is(.booklet, .blank) {
+    height: 100%;
+  }
+
+  /* The pages are above the card here, so its scrollbar ends before the rounded corner below. */
+  .practice.booklet > .card {
+    margin-block: 0 var(--radius-lg);
+    padding-block: var(--space-5) calc(var(--space-6) - var(--radius-lg));
   }
 
   .is-running .blank {
@@ -579,12 +593,7 @@
   }
 
   .test-sheets {
-    grid-template-columns: minmax(0, 1fr);
     scroll-margin-top: var(--height-test-bar);
-  }
-
-  .booklet .navigator {
-    border-top: var(--border) solid var(--color-line);
   }
 
   .test-sheets[data-view="booklet"] > .blank,
@@ -609,14 +618,5 @@
 
   .test-start {
     padding: var(--space-4);
-  }
-
-  .blank-confirm {
-    justify-content: end;
-    padding: var(--space-3);
-  }
-
-  .blank-confirm > p {
-    flex-basis: 100%;
   }
 }
