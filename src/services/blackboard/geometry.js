@@ -94,3 +94,62 @@ export function eraseStroke(points, center, radius) {
   });
   return pieces.filter((piece) => piece.length > 1);
 }
+
+/** How exactly the ends of a function are found, as halvings of a step */
+const EDGE_HALVINGS = 20;
+
+/**
+ * The closed line around what is between two functions, as places. Without `lower`, `upper`, `from`
+ * or `to`, it goes up to the edge of what is visible: [left, top, right, bottom].
+ */
+export function getRegion({ lower, upper, from, to }, [left, top, right, bottom], steps) {
+  const start = Math.max(left, from ?? left);
+  const end = Math.min(right, to ?? right);
+  if (start >= end) return [];
+  // Far places are only a little outside, because very large numbers can't be drawn.
+  const margin = top - bottom;
+  const limit = (y) => Math.min(top + margin, Math.max(bottom - margin, y));
+  const getEnds = (x) => [lower ? lower(x) : -Infinity, upper ? upper(x) : Infinity];
+  const isThere = (x) => !getEnds(x).some(Number.isNaN);
+
+  /** The last place where both functions exist, between one where they do and one where not. */
+  const findEdge = (inside, outside) => {
+    let [good, bad] = [inside, outside];
+    for (let i = 0; i < EDGE_HALVINGS; i++) {
+      const half = (good + bad) / 2;
+      if (isThere(half)) good = half;
+      else bad = half;
+    }
+    return good;
+  };
+
+  /** Functions like sqrt(x^2 - 1) have several pieces. */
+  const pieces = [];
+  let piece = null;
+  let before = null;
+  for (let i = 0; i <= steps; i++) {
+    const x = start + ((end - start) * i) / steps;
+    if (isThere(x)) {
+      if (!piece) {
+        piece = before === null ? [] : [findEdge(x, before)];
+        pieces.push(piece);
+      }
+      piece.push(x);
+    } else if (piece) {
+      piece.push(findEdge(before, x));
+      piece = null;
+    }
+    before = x;
+  }
+
+  const loops = pieces.map((places) => {
+    const ends = places.map((x) => [x, ...getEnds(x).map(limit)]);
+    const loop = [
+      ...ends.map(([x, low]) => [x, low]),
+      ...ends.map(([x, , high]) => [x, high]).reverse(),
+    ];
+    return [...loop, loop[0]];
+  });
+  // One line around all pieces, which goes back in the same way so that nothing is added.
+  return [...loops.flat(), ...loops.map(([first]) => first).reverse()];
+}

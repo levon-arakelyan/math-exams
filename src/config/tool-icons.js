@@ -56,5 +56,8 @@ export const TOOL_PICTURES = {
   [TOOL.ELLIPSE]: { lines: 'M2 12a10 6 0 1 0 20 0a10 6 0 1 0 -20 0', dots: [[7, 12], [17, 12]] },
   [TOOL.PARABOLA]: { given: 'M2 21H22', lines: 'M4 3C7 23 17 23 20 3', dots: [[12, 10]] },
   [TOOL.HYPERBOLA]: { lines: 'M4 3C10 9 10 15 4 21M20 3C14 9 14 15 20 21' },
+  [TOOL.REGION]: { given: 'M3 20H21', lines: 'M4 6C9 2 14 12 20 5V20H4ZM8 20V6M12 20V9M16 20V9' },
+  [TOOL.INSIDE]: { lines: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M4 16L16 4M7 19.5L19.5 7M12.5 21L21 12.5' },
+  [TOOL.DASH]: { lines: 'M3 20L7 16M10 13L14 9M17 6L21 2' },
   [TOOL.GRID]: { lines: 'M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21' },
 };

@@ -1,5 +1,5 @@
 import katex from 'katex';
-import { PROBLEM } from '../../config/admin.js';
+import { LESSON_PARTS, PROBLEM } from '../../config/admin.js';
 import { BLOCK, PART, parseMarkup } from '../markup.js';
 import { getExamLanguages } from './documents.js';
 import { getExamsOfTopic, getQuestionTopics } from './edits.js';
@@ -65,6 +65,21 @@ export function checkLesson(lesson) {
       .filter(Boolean)
       .map((text) => findMistake(text, figures)),
   ].filter(Boolean);
+}
+
+/**
+ * Parts of which the lesson has more in one language than in another: { part, counts }. It is only
+ * a hint, because the versions may differ on purpose. Missing lessons are found by checkLesson().
+ */
+export function findDifferences(lessons, id, languages) {
+  if (languages.some((language) => !lessons[language][id])) return [];
+  return LESSON_PARTS.map((part) => ({
+    part,
+    counts: languages.map((language) => ({
+      language,
+      count: lessons[language][id][part]?.length ?? 0,
+    })),
+  })).filter(({ counts }) => counts.some(({ count }) => count !== counts[0].count));
 }
 
 const checkTopic = ({ structure, lessons }, id, language) => {

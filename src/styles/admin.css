@@ -80,7 +80,7 @@
   gap: var(--space-1);
 }
 
-.admin-group-head > h3,
+.admin-group-head > :first-child,
 .admin-part-head > :first-child {
   margin-right: auto;
 }
@@ -173,6 +173,13 @@
 .admin-file {
   display: inline-flex;
   align-items: center;
+  cursor: pointer;
+}
+
+/* Only real buttons can be :enabled, so it doesn't get their style. */
+.admin-file:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
 }
 
 .admin-file input {
@@ -184,6 +191,35 @@
 
 .admin-file:has(:focus-visible) {
   outline: var(--border-strong) solid var(--color-accent);
+}
+
+.admin-error {
+  color: var(--color-incorrect);
+  font-size: var(--text-sm);
+}
+
+.admin-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-strong) solid var(--color-accent);
+  border-radius: var(--radius-lg);
+}
+
+.admin-language .language-switch {
+  margin-left: 0;
+}
+
+.admin-other-name {
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.notice.is-warning {
+  border: var(--border-strong) solid var(--color-marker);
 }
 
 .admin-shared {
@@ -207,7 +243,7 @@
   gap: var(--space-3);
 }
 
-.admin-preview .notice {
+.admin-preview ul.notice {
   padding-left: var(--space-6);
 }
 
@@ -225,6 +261,58 @@
   font-size: var(--text-sm);
   background: var(--color-accent-soft);
   border-radius: var(--radius-full);
+}
+
+/* Over the right side of the board on which a picture is drawn */
+.picture-panel {
+  display: grid;
+  gap: var(--space-3);
+  align-self: start;
+  justify-self: end;
+  width: min(100%, var(--width-picture-panel));
+  max-height: 100%;
+  padding: var(--space-4);
+  overflow-y: auto;
+  font-size: var(--text-sm);
+  background: var(--color-surface);
+  border: solid var(--color-line);
+  border-width: 0 0 var(--border) var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.picture-panel [role="alert"] {
+  color: var(--color-incorrect);
+}
+
+.picture-frame {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.picture-frame .blackboard-input {
+  width: 100%;
+}
+
+.picture-lines {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* Where the file of a picture is made: it has a size, but nobody sees it. */
+.picture-export {
+  position: fixed;
+  top: 0;
+  right: 100%;
+  overflow: hidden;
+}
+
+/* Phones have no room for buttons that can't be used now. */
+@media (max-width: 48rem) {
+  .admin-bar-row .button:disabled:not(.is-primary) {
+    display: none;
+  }
 }
 
 /* The preview stays in view next to the fields. */

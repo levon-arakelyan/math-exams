@@ -1,10 +1,13 @@
 import JXG from 'jsxgraph';
 import {
+  AREA_LAYER,
   BOARD_SIZE,
+  DASHED,
   FILL_OPACITY,
   ITEM,
   MARK_SIZE,
   MEASURE_DECIMALS,
+  SHADE_STEPS,
 } from '../../config/blackboard.js';
 import {
   add,
@@ -12,6 +15,7 @@ import {
   average,
   getCorner,
   getDirection,
+  getRegion,
   getShares,
   lineThrough,
   middle,
@@ -86,17 +90,31 @@ function createLabel({ board, look }, getCenter, getText) {
   });
 }
 
-/** A line through points that are calculated again when something moves. */
-function createMark({ board, look }, getPoints) {
-  const mark = board.create('curve', [[], []], getMarkLook(look));
-  mark.updateDataArray = () => {
+/** A curve through points that are calculated again when something moves. */
+function createPath({ board }, getPoints, attributes) {
+  const path = board.create('curve', [[], []], attributes);
+  path.updateDataArray = () => {
     const points = getPoints();
-    mark.dataX = points.map(([x]) => x);
-    mark.dataY = points.map(([, y]) => y);
+    path.dataX = points.map(([x]) => x);
+    path.dataY = points.map(([, y]) => y);
   };
   board.update();
-  return mark;
+  return path;
 }
+
+const createMark = (context, getPoints) =>
+  createPath(context, getPoints, getMarkLook(context.look));
+
+const createShade = (context, getPoints) =>
+  createPath(context, getPoints, {
+    ...UNNAMED,
+    strokeWidth: 0,
+    fillColor: context.look.mark,
+    fillOpacity: FILL_OPACITY,
+    layer: AREA_LAYER,
+    hasInnerPoints: true,
+    fixed: true,
+  });
 
 /** JSXGraph draws a square instead of an arc if the angle is right. */
 const createAngleArc = ({ board, parents, look }, attributes) =>
@@ -384,11 +402,39 @@ const CREATORS = {
   },
 
   [ITEM.FUNCTION]: ({ board, item, look }) =>
-    board.create('functiongraph', [item.value], { ...getFigureLook(look), fixed: true }),
+    board.create('functiongraph', [item.value, item.from, item.to], {
+      ...getFigureLook(look),
+      fixed: true,
+    }),
   [ITEM.ELLIPSE]: simple('ellipse'),
   [ITEM.PARABOLA]: simple('parabola'),
   [ITEM.HYPERBOLA]: simple('hyperbola'),
+
+  [ITEM.REGION]: (context) => {
+    const { board, item } = context;
+    const [lower, upper] = [item.lower, item.upper].map(
+      (expression) => expression && board.jc.snippet(expression, true, 'x'),
+    );
+    return createShade(context, () =>
+      getRegion({ ...item, lower, upper }, board.getBoundingBox(), SHADE_STEPS),
+    );
+  },
+  [ITEM.INSIDE]: (context) => {
+    const [figure] = context.parents;
+    return createShade(context, () => {
+      const start = figure.minX();
+      const step = (figure.maxX() - start) / SHADE_STEPS;
+      return Array.from({ length: SHADE_STEPS }, (_, i) => start + i * step).map((angle) => [
+        figure.X(angle),
+        figure.Y(angle),
+      ]);
+    });
+  },
 };
 
 /** The JSXGraph elements of an item. The first one is the figure itself, the others only help. */
-export const createFigure = (context) => [CREATORS[context.item.type](context)].flat();
+export function createFigure(context) {
+  const elements = [CREATORS[context.item.type](context)].flat();
+  if (context.item.isDashed) elements[0].setAttribute({ dash: DASHED });
+  return elements;
+}

@@ -9,8 +9,20 @@ import { LineField, TextField } from './TextFields.jsx';
 const createExample = () => ({ difficulty: DIFFICULTIES[0].id, question: '', solution: '' });
 const createType = () => ({ title: '', steps: [''], examples: [createExample()] });
 
-/** All fields of a lesson in one language. `examIds` are the exams that use it. */
-export function LessonForm({ topicId, lesson, language, examIds, onChange }) {
+/**
+ * All fields of a lesson in one language. `examIds` are the exams that use it. For `copies`,
+ * `onCopyPicture` and `onRenamePicture`, see PictureList.
+ */
+export function LessonForm({
+  topicId,
+  lesson,
+  language,
+  examIds,
+  copies,
+  onChange,
+  onCopyPicture,
+  onRenamePicture,
+}) {
   const { t } = useTranslation(ADMIN_NAMESPACE);
   const change = (changes) => onChange({ ...lesson, ...changes });
   return (
@@ -95,7 +107,10 @@ export function LessonForm({ topicId, lesson, language, examIds, onChange }) {
           topicId={topicId}
           language={language}
           figures={lesson.figures ?? {}}
+          copies={copies}
           onChange={(figures) => change({ figures })}
+          onCopy={onCopyPicture}
+          onRename={onRenamePicture}
         />
       </Section>
     </>

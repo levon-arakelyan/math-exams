@@ -1,18 +1,22 @@
 import JXG from 'jsxgraph';
 import {
   AXES,
+  AXES_SHOWN,
   BOARD_COLOR,
   BOARD_PRECISION,
   BOARD_SIZE,
   BOARD_ZOOM,
+  DASHED,
   GRID,
   GRID_PULL,
   ITEM,
   KIND,
+  NUMBER_LINE,
   SHIFT_ANGLE,
 } from '../../config/blackboard.js';
 import { createFigure } from './figures.js';
 import { add, getNearestDirection, getShares, subtract } from './geometry.js';
+import { getFrameView } from './frame.js';
 
 /** `y = ` and `f(x) = ` before a function */
 const FUNCTION_NAME = /^\s*(y|f\s*\(\s*x\s*\))\s*=/i;
@@ -65,18 +69,21 @@ export function createCanvas(container, view = START_VIEW) {
     mark: getColor(BOARD_COLOR.MARK),
     grid: getColor(BOARD_COLOR.GRID),
     axis: getColor(BOARD_COLOR.AXIS),
+    frame: getColor(BOARD_COLOR.FRAME),
   };
 
   /** What is on the board, by the ID of the item: { item, elements } */
   const shown = new Map();
   let chosen = [];
   let hasGrid = false;
+  let isNumberLine = false;
+  let frameLine = null;
 
   const remove = (elements) => [...elements].reverse().forEach((el) => board.removeObject(el));
 
   /** The distance of the grid lines, which is the same in both directions. */
   function getGridStep() {
-    const least = GRID.MIN_DISTANCE / board.unitX;
+    const least = (isNumberLine ? NUMBER_LINE : GRID).MIN_DISTANCE / board.unitX;
     const power = 10 ** Math.floor(Math.log10(least));
     return GRID.STEPS.map((step) => step * power).find((step) => step >= least);
   }
@@ -146,6 +153,14 @@ export function createCanvas(container, view = START_VIEW) {
 
   AXES.forEach((item) => shown.set(item.id, { item, elements: create(item) }));
 
+  /** Where the numbers on each axis are if it isn't a number line */
+  const axisLabels = new Map(
+    AXES.map(({ id }) => {
+      const { offset } = shown.get(id).elements[0].defaultTicks.visProp.label;
+      return [id, { anchorX: 'left', offset }];
+    }),
+  );
+
   const getPixels = ({ clientX, clientY }) => {
     const { left, top } = container.getBoundingClientRect();
     return [clientX - left, clientY - top];
@@ -197,7 +212,7 @@ export function createCanvas(container, view = START_VIEW) {
       const points = found.filter(({ type }) => KIND.POINTS.includes(type));
       if (points.length) return points.sort((a, b) => getDistance(a) - getDistance(b))[0];
       // The inside of a figure is only meant if there is no line.
-      return found.find(({ type }) => type !== ITEM.FILL) ?? found[0];
+      return found.find(({ type }) => !KIND.AREAS.includes(type)) ?? found[0];
     },
 
     /** The point that is exactly here. */
@@ -241,11 +256,40 @@ export function createCanvas(container, view = START_VIEW) {
       });
     },
 
-    showGrid(isVisible) {
-      hasGrid = isVisible;
-      AXES.forEach(({ id }) => shown.get(id).elements[0].setAttribute({ visible: isVisible }));
+    /** `axes` is one of AXES_SHOWN. Without `hasLines`, the axes only have marks. */
+    showGrid(axes, hasLines = true) {
+      hasGrid = axes === AXES_SHOWN.BOTH;
+      isNumberLine = axes === AXES_SHOWN.X;
+      AXES.forEach(({ id, direction: [isHorizontal] }) => {
+        const [axis] = shown.get(id).elements;
+        axis.setAttribute({ visible: hasGrid || (isNumberLine && isHorizontal === 1) });
+        axis.defaultTicks.setAttribute({
+          majorHeight: hasGrid && hasLines ? -1 : BOARD_SIZE.TICK,
+          strokeColor: hasGrid && hasLines ? look.grid : look.axis,
+          drawZero: isNumberLine,
+          label: isNumberLine ? NUMBER_LINE.LABEL : axisLabels.get(id),
+        });
+      });
       board.fullUpdate();
     },
+
+    /** Marks the part of the board that a picture will have, and shows it in its real size. */
+    showFrame(frame) {
+      if (frameLine) board.removeObject(frameLine);
+      board.setBoundingBox(getBoundingBox(container, getFrameView(frame)), true);
+      const { left, right, bottom, top } = frame;
+      const corners = [[left, right, right, left, left], [bottom, bottom, top, top, bottom]];
+      frameLine = board.create('curve', corners, {
+        strokeColor: look.frame,
+        strokeWidth: BOARD_SIZE.MARK,
+        dash: DASHED,
+        fixed: true,
+        highlight: false,
+      });
+    },
+
+    /** A copy of the drawing as it is now. */
+    copySvg: () => board.renderer.svgRoot.cloneNode(true),
 
     /** If a point is somewhere, which an intersection isn't when the figures don't cross. */
     isSomewhere: (id) => shown.get(id).elements[0]?.isReal ?? false,
@@ -258,6 +302,16 @@ export function createCanvas(container, view = START_VIEW) {
         .trim();
       try {
         return typeof board.jc.snippet(expression, true, 'x')(1) === 'number' ? expression : null;
+      } catch {
+        return null;
+      }
+    },
+
+    /** A number that may be typed as an expression, such as PI/2, or null. */
+    readNumber(text) {
+      try {
+        const number = board.jc.snippet(text.replace(',', '.'), true, 'x')(0);
+        return Number.isFinite(number) ? number : null;
       } catch {
         return null;
       }

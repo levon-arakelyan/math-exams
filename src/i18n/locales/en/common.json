@@ -149,6 +149,7 @@
     "show": "Show the blackboard",
     "draw": "Draw",
     "wrongFunction": "This function could not be read.",
+    "wrongValues": "These values could not be read. Check the formula and the limits.",
     "noIntersection": "These figures don't cross.",
     "loadError": "The blackboard could not be loaded. Reload the page to try again.",
     "groups": {
@@ -158,7 +159,8 @@
       "circles": "Circles",
       "marks": "Marks and measures",
       "transformations": "Transformations",
-      "curves": "Curves and grid"
+      "curves": "Curves and grid",
+      "shading": "Shading and dashed lines"
     },
     "tools": {
       "move": "Move",
@@ -204,7 +206,10 @@
       "ellipse": "Ellipse",
       "parabola": "Parabola",
       "hyperbola": "Hyperbola",
-      "grid": "Coordinate grid"
+      "grid": "Coordinate grid",
+      "region": "Shade between graphs",
+      "inside": "Shade the inside of a circle",
+      "dash": "Dashed line"
     },
     "hints": {
       "move": "Drag points and figures to move them, or drag the empty board. Zoom with the wheel or two fingers.",
@@ -249,7 +254,19 @@
       "function": "Type a function, for example x^2 - 3, sqrt(x) or sin(x).",
       "ellipse": "Choose the two foci, then a point on the ellipse.",
       "parabola": "Choose the focus, then the directrix, which is a line.",
-      "hyperbola": "Choose the two foci, then a point on the hyperbola."
+      "hyperbola": "Choose the two foci, then a point on the hyperbola.",
+      "inside": "Choose a circle or an ellipse.",
+      "dash": "Click a line to make it dashed, and again to make it solid."
+    },
+    "exactHints": {
+      "point": "Click where you want a point, or type its coordinates.",
+      "function": "For example x^2 - 3, sqrt(x) or sin(x). The limits of x are optional.",
+      "region": "Shades what is between two graphs. An empty field means up to the edge of the picture."
+    },
+    "fields": {
+      "point": { "x": "x =", "y": "y =" },
+      "function": { "value": "y =", "from": "x ≥", "to": "x ≤" },
+      "region": { "lower": "From y =", "upper": "to y =", "from": "x ≥", "to": "x ≤" }
     },
     "inputs": {
       "regularPolygon": "Sides",

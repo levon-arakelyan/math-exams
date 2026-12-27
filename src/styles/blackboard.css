@@ -256,7 +256,7 @@ body:has(> .blackboard) .calculator {
   border-radius: var(--radius-sm);
 }
 
-.blackboard-input[type="text"] {
+.blackboard-input[type="text"]:not(.is-number) {
   width: calc(2 * var(--width-tool-input));
 }
 

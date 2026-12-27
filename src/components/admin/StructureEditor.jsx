@@ -7,6 +7,7 @@ import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
 import { useAdmin } from '../../hooks/useAdmin.js';
 import { ADMIN_NAMESPACE } from '../../i18n/admin.js';
+import { getExamLanguages } from '../../services/admin/documents.js';
 import {
   getExamsOfTopic,
   getQuestionTopics,
@@ -54,9 +55,12 @@ export function StructureEditor({ exam }) {
       {groups.map(({ category, topics }, i) => (
         <section key={category} className="admin-group">
           <header className="admin-group-head">
-            <h3 lang={exam.language}>
-              {pickText(draft.structure.categories[category], exam.language) ?? category}
-            </h3>
+            <div>
+              <h3 lang={exam.language}>
+                {pickText(draft.structure.categories[category], exam.language) ?? category}
+              </h3>
+              <OtherNames exam={exam} getName={(language) => draft.structure.categories[category]?.[language]} />
+            </div>
             <MoveButtons
               index={i}
               length={groups.length}
@@ -123,6 +127,7 @@ function TopicRow({ exam, id, category, position, length, count, onRemove }) {
         >
           {pickText(structure.topics[id]?.texts, exam.language)?.name || id}
         </Link>
+        <OtherNames exam={exam} getName={(language) => structure.topics[id]?.texts?.[language]?.name} />
         {others.length > 0 && (
           <span className="hint">{t('structure.sharedWith', { exams: getExamNames(others) })}</span>
         )}
@@ -156,6 +161,16 @@ function TopicRow({ exam, id, category, position, length, count, onRemove }) {
     </li>
   );
 }
+
+/** The same name in the other languages of the exam. */
+const OtherNames = ({ exam, getName }) =>
+  getExamLanguages(exam.id)
+    .filter((language) => language !== exam.language)
+    .map((language) => (
+      <p key={language} className="admin-other-name" lang={language}>
+        {getName(language) || '—'}
+      </p>
+    ));
 
 /** Moves an item of a list one place up or down. */
 export function MoveButtons({ index, length, onMove }) {

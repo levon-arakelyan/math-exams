@@ -7,20 +7,19 @@ import { AdminGate } from '../../components/admin/AdminGate.jsx';
 import { LessonEditor } from '../../components/admin/LessonEditor.jsx';
 import { QuestionsEditor } from '../../components/admin/QuestionsEditor.jsx';
 import { StructureEditor } from '../../components/admin/StructureEditor.jsx';
+import { ADMIN } from '../../config/admin.js';
 import { ALL_EXAMS, findAnyExam } from '../../config/all-exams.js';
-import { SITE_LANGUAGE } from '../../config/constants.js';
 import { ROUTES } from '../../config/routes.js';
 import { useAdmin } from '../../hooks/useAdmin.js';
 import { ADMIN_NAMESPACE } from '../../i18n/admin.js';
-import { LanguageScope } from '../../i18n/LanguageScope.jsx';
 
 /** Admins edit the topics, lessons and tags of questions here, and publish them to GitHub. */
 export default function AdminPage() {
   const isOpen = useAdmin() !== null;
   return (
-    <LanguageScope language={SITE_LANGUAGE}>
-      <div className="layout is-topics" lang={SITE_LANGUAGE}>{isOpen ? <Editor /> : <AdminGate />}</div>
-    </LanguageScope>
+    <div className="layout is-topics" lang={ADMIN.LANGUAGE}>
+      {isOpen ? <Editor /> : <AdminGate />}
+    </div>
   );
 }
 

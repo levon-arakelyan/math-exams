@@ -82,8 +82,13 @@ The questions in `data/atestavorum/` have these lists too.
 
 ## The admin page
 
-Admins open `/admin` on the site. There they add, change, move, and delete topics, subtopics, and lessons, and choose the
+Admins open `/admin` on the site. The page is in Armenian (`src/i18n/locales/hy/admin.json`), and topics of SAT and ACT
+are edited in English and Armenian. There they add, change, move, and delete topics, subtopics, and lessons, and choose the
 subtopics of questions. **Publish** saves everything as one commit on GitHub, and the site updates a few minutes later.
+
+Pictures of lessons can be drawn there, on the same board as the blackboard, with exact points, graphs, shaded areas and
+dashed lines. What is inside the red frame becomes an SVG file. The drawing itself is in its `<metadata>`, and `isDrawn`
+in the lesson marks it, so it can be changed later. Uploaded pictures can only be replaced.
 
 Each admin needs the password of the site and a GitHub key. The owner of the repository makes the keys on GitHub:
 **Settings > Developer settings > Personal access tokens > Fine-grained tokens**. Choose only this repository, and under

@@ -114,6 +114,7 @@
   --width-tool-input: 5rem;
   --width-tool-text: 12rem;
   --width-blackboard-question: 28rem;
+  --width-picture-panel: 17rem;
   /* The buttons in the lower corners, with the space around them */
   --height-blackboard-corner: calc(var(--size-control) + 2 * var(--space-2));
   /* On narrower screens the answer blank scrolls: otherwise its boxes would be too small. */

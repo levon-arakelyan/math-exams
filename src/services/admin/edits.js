@@ -103,6 +103,42 @@ export const setLesson = (documents, language, id, lesson) => ({
   },
 });
 
+/** Shows a picture in the lesson in another language too. Its description there stays. */
+export function copyPicture(documents, id, name, from, to) {
+  const picture = documents.lessons[from][id].figures[name];
+  const lesson = documents.lessons[to][id] ?? createLesson();
+  const alt = lesson.figures?.[name]?.alt ?? '';
+  return setLesson(documents, to, id, {
+    ...lesson,
+    figures: { ...lesson.figures, [name]: { ...picture, alt } },
+  });
+}
+
+/** The same value with `change` applied to all texts in it. */
+const mapTexts = (value, change) => {
+  if (typeof value === 'string') return change(value);
+  if (Array.isArray(value)) return value.map((item) => mapTexts(item, change));
+  if (value === null || typeof value !== 'object') return value;
+  return mapValues(value, (item) => mapTexts(item, change));
+};
+
+/** Renames a picture of a lesson, also where the texts show it, in all languages that have it. */
+export const renamePicture = (documents, id, from, to) => ({
+  ...documents,
+  lessons: mapValues(documents.lessons, (lessons) => {
+    if (!lessons[id]?.figures?.[from]) return lessons;
+    const { figures, ...texts } = lessons[id];
+    const renamed = Object.entries(figures).map(([name, figure]) => [name === from ? to : name, figure]);
+    return {
+      ...lessons,
+      [id]: {
+        ...mapTexts(texts, (text) => text.replaceAll(`![${from}]`, `![${to}]`)),
+        figures: Object.fromEntries(renamed),
+      },
+    };
+  }),
+});
+
 /** Shows a topic that is already in another exam. */
 export const showTopic = (documents, examId, category, id) =>
   changeGroup(documents, examId, category, (topics) => [...topics, id]);

@@ -1,4 +1,4 @@
-import { BANK, VAULT } from './constants.js';
+import { BANK, LANGUAGE, VAULT } from './constants.js';
 
 /** Where the admin page saves. The key of an admin must be allowed to change this repository. */
 export const REPOSITORY = {
@@ -25,6 +25,8 @@ export const GITHUB_ERROR = {
 };
 
 export const ADMIN = {
+  /** Of the page itself. Topics and lessons are in the languages of their exam. */
+  LANGUAGE: LANGUAGE.ARMENIAN,
   /** The GitHub key is forgotten when the browser tab is closed. */
   KEY_STORAGE: 'admin-github-key',
   /** If others publish at the same moment, it is tried again this many times. */

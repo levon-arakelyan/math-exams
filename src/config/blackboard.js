@@ -51,6 +51,13 @@ export const TOOL = {
   PARABOLA: 'parabola',
   HYPERBOLA: 'hyperbola',
   GRID: 'grid',
+
+  /** Shades what is between two graphs. */
+  REGION: 'region',
+  /** Shades the inside of a circle or an ellipse. */
+  INSIDE: 'inside',
+  /** Makes a line dashed, or solid again. */
+  DASH: 'dash',
 };
 
 /** Always visible in the toolbar. */
@@ -91,7 +98,11 @@ export const TOOL_GROUPS = {
   ],
   transformations: [TOOL.REFLECT_LINE, TOOL.REFLECT_POINT, TOOL.ROTATE, TOOL.TRANSLATE],
   curves: [TOOL.FUNCTION, TOOL.ELLIPSE, TOOL.PARABOLA, TOOL.HYPERBOLA, TOOL.GRID],
+  shading: [TOOL.REGION, TOOL.INSIDE, TOOL.DASH],
 };
+
+/** Only for drawing the pictures of lessons, not on the blackboard of students. */
+export const PICTURE_TOOLS = TOOL_GROUPS.shading;
 
 /**
  * What the drawing consists of. Most tools make an item with the name of the tool, and these are
@@ -145,6 +156,9 @@ export const KIND = {
   DERIVED_LINES,
   /** Drawn counterclockwise, so a reflection changes the order of their points */
   TURNING: ARCS,
+  /** Areas. A line on them is chosen first. */
+  AREAS: [ITEM.FILL, ITEM.REGION, ITEM.INSIDE],
+  SHADES: [ITEM.REGION, ITEM.INSIDE],
   /** They have a place of their own, which changes when they are dragged. */
   MOVABLE: [ITEM.POINT, ITEM.GLIDER, ITEM.TEXT],
 };
@@ -167,6 +181,7 @@ export const PICK = {
   PATH: [...LINES, ...CIRCLES, ...CONICS, ...ARCS, ITEM.FUNCTION],
   CURVE: [...CIRCLES, ...CONICS, ITEM.FUNCTION],
   AREA: [ITEM.FILL, ...CIRCLES, ITEM.SECTOR],
+  ROUND: [...CIRCLES, ITEM.ELLIPSE],
   FIGURE: [...POINTS, ...LINES, ...CIRCLES, ...CONICS, ...ARCS, ITEM.ANGLE_ARC, ITEM.FILL],
 };
 
@@ -179,7 +194,7 @@ export const INPUT = {
   EXPRESSION: { type: 'text', initial: 'x^2' },
 };
 
-const { POINT, SEGMENT, LINE, PATH, CURVE, AREA, FIGURE } = PICK;
+const { POINT, SEGMENT, LINE, PATH, CURVE, AREA, ROUND, FIGURE } = PICK;
 
 /** What each tool needs, in this order. The basic tools and the grid work differently. */
 export const TOOL_STEPS = {
@@ -230,6 +245,31 @@ export const TOOL_STEPS = {
   [TOOL.ELLIPSE]: { picks: [POINT, POINT, POINT] },
   [TOOL.PARABOLA]: { picks: [POINT, LINE] },
   [TOOL.HYPERBOLA]: { picks: [POINT, POINT, POINT] },
+
+  [TOOL.REGION]: { picks: [] },
+  [TOOL.INSIDE]: { picks: [ROUND] },
+};
+
+/**
+ * Tools whose items can be typed exactly while drawing a picture. The names of the fields are also
+ * the names of the values of the item. Without a value that isn't required, there is no limit.
+ */
+export const EXACT_FIELDS = {
+  [TOOL.POINT]: [
+    { name: 'x', isRequired: true },
+    { name: 'y', isRequired: true },
+  ],
+  [TOOL.FUNCTION]: [
+    { name: 'value', isFunction: true, isRequired: true, initial: INPUT.EXPRESSION.initial },
+    { name: 'from' },
+    { name: 'to' },
+  ],
+  [TOOL.REGION]: [
+    { name: 'lower', isFunction: true, initial: '0' },
+    { name: 'upper', isFunction: true, initial: INPUT.EXPRESSION.initial },
+    { name: 'from' },
+    { name: 'to' },
+  ],
 };
 
 export const POINT_NAMES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -242,6 +282,7 @@ export const BOARD_COLOR = {
   MARK: '--color-accent',
   GRID: '--color-line',
   AXIS: '--color-ink-soft',
+  FRAME: '--color-incorrect',
 };
 
 /** The blackboard next to the questions. The smallest widths are in pixels. */
@@ -269,6 +310,8 @@ export const BOARD_SIZE = {
   DRAG: 8,
   /** The shortest piece of a free drawing */
   STROKE_STEP: 2,
+  /** Of the marks on an axis without grid lines */
+  TICK: 10,
 };
 
 /** How near a click has to be to an item, in pixels. Fingers are less exact. */
@@ -276,6 +319,12 @@ export const BOARD_PRECISION = { mouse: 6, pen: 8, touch: 18 };
 
 /** The grid has a line every 1, 2, 5, 10, … (or 0.5, 0.2, …), at least so many pixels apart. */
 export const GRID = { STEPS: [1, 2, 5, 10], MIN_DISTANCE: 40 };
+
+/** On a number line, the marks can be nearer, and the numbers are exactly under them. */
+export const NUMBER_LINE = {
+  MIN_DISTANCE: 24,
+  LABEL: { anchorX: 'middle', offset: [0, -16] },
+};
 
 /** How near a point has to be to an axis or a crossing of the grid to stick to it, in pixels. */
 export const GRID_PULL = { mouse: 10, pen: 10, touch: 18 };
@@ -294,6 +343,16 @@ export const MARK_SIZE = {
   EQUAL_GAP: 0.12,
   LABEL: 0.35,
 };
+
+/** Which axes are shown. The x-axis alone is a number line. */
+export const AXES_SHOWN = { NONE: 'none', X: 'x', BOTH: 'both' };
+
+/** A style of JSXGraph: short dashes */
+export const DASHED = 2;
+/** The layer of JSXGraph for areas, below all lines */
+export const AREA_LAYER = 3;
+/** In how many parts the edge of a shaded area is divided */
+export const SHADE_STEPS = 240;
 
 export const FILL_OPACITY = 0.1;
 /** Digits after the point in lengths, areas, angles and slopes */

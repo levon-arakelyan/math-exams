@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
-import { GITHUB_ERROR, REPOSITORY } from '../../config/admin.js';
-import { SITE_LANGUAGE } from '../../config/constants.js';
+import { ADMIN, GITHUB_ERROR, REPOSITORY } from '../../config/admin.js';
+import { findAnyExam } from '../../config/all-exams.js';
 import { ROUTES } from '../../config/routes.js';
 import { useAdmin } from '../../hooks/useAdmin.js';
 import { ADMIN_NAMESPACE } from '../../i18n/admin.js';
@@ -17,6 +17,7 @@ const MAX_PROBLEMS = 10;
 /** What is not published yet, and the buttons for it. `onBusy` tells when nothing may be edited. */
 export function AdminBar({ isBusy, onBusy }) {
   const { t } = useTranslation(ADMIN_NAMESPACE);
+  const { t: common } = useTranslation();
   const { base, draft } = useAdmin();
   const isChanged = base !== draft;
   const [isDiscarding, setIsDiscarding] = useState(false);
@@ -26,6 +27,16 @@ export function AdminBar({ isBusy, onBusy }) {
     const lists = Object.entries(listChanges(base, draft)).filter(([, list]) => list.length > 0);
     return lists.map(([kind, { length }]) => t(`bar.${kind}`, { count: length })).join(', ');
   }, [base, draft, t]);
+
+  /** A step of the path to a changed text: a kind of data, a language, an exam, or a topic. */
+  const getPartName = (part) =>
+    t(`parts.${part}`, {
+      defaultValue:
+        findAnyExam(part)?.name ??
+        pickText(draft.structure.topics[part]?.texts, ADMIN.LANGUAGE)?.name ??
+        pickText(draft.structure.categories[part], ADMIN.LANGUAGE) ??
+        common(`languageNames.${part}`, { defaultValue: part }),
+    });
 
   const send = async (prefer) => {
     onBusy(true);
@@ -79,7 +90,7 @@ export function AdminBar({ isBusy, onBusy }) {
           <p>{t('bar.conflicts')}</p>
           <ul>
             {result.conflicts.map((path) => (
-              <li key={path.join('/')}>{path.join(' / ')}</li>
+              <li key={path.join('/')}>{path.map(getPartName).join(' / ')}</li>
             ))}
           </ul>
           <div className="admin-actions">
@@ -131,7 +142,7 @@ function Problems({ problems }) {
             {t(`problems.${kind}`, {
               detail,
               question,
-              category: pickText(structure.categories[category], SITE_LANGUAGE) || category,
+              category: pickText(structure.categories[category], findAnyExam(examId).language) || category,
             })}
           </li>
         ))}

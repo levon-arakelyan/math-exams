@@ -1,10 +1,19 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BOARD_SIZE, ITEM, PICK, TOOL, TOOL_STEPS } from '../../config/blackboard.js';
+import {
+  AXES_SHOWN,
+  BOARD_SIZE,
+  EXACT_FIELDS,
+  ITEM,
+  KIND,
+  PICK,
+  TOOL,
+  TOOL_STEPS,
+} from '../../config/blackboard.js';
 import { useConstruction } from '../../hooks/useConstruction.js';
 import { useHistory } from '../../hooks/useHistory.js';
-import { usePageState } from '../../hooks/usePageState.jsx';
 import { createCanvas } from '../../services/blackboard/canvas.js';
+import { readExactValues } from '../../services/blackboard/exact.js';
 import {
   build,
   erase,
@@ -15,17 +24,18 @@ import {
   replaceItem,
 } from '../../services/blackboard/items.js';
 import { Modal } from '../Modal.jsx';
+import { ExactForm } from './ExactForm.jsx';
 import { HintBar } from './HintBar.jsx';
 import { QuestionPanel } from './QuestionPanel.jsx';
 import { TextEditor } from './TextEditor.jsx';
 import { Toolbar } from './Toolbar.jsx';
 
-const SHARED_DRAWING = 'blackboard';
 const NO_ITEMS = [];
 const START_VALUES = Object.fromEntries(
   Object.entries(TOOL_STEPS).map(([tool, { input }]) => [tool, String(input?.initial ?? '')]),
 );
 const ERASABLE = Object.values(ITEM).filter((type) => type !== ITEM.STROKE && type !== ITEM.FILL);
+const ERASABLE_LINES = ERASABLE.filter((type) => !KIND.SHADES.includes(type));
 const EDITABLE = [ITEM.TEXT, ...PICK.POINT];
 
 const getDistance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
@@ -40,19 +50,22 @@ function readValue(tool, text) {
 }
 
 /**
- * Without a `drawingKey`, the drawing is the same in all exams until the page is reloaded. If it is
+ * `onSave` gets everything that is needed to show the same board later, as `saved`. If the board is
  * beside the questions, it doesn't need what the page already shows: the question and `children`.
+ * With `picture`, it is for drawing the picture of a lesson: { frame, axes, hasLines, panel }, see
+ * NEW_DRAWING. `panel` is shown over the board.
  */
 export default function Board({
   page,
   isBeside,
   allowedTools,
-  drawingKey = SHARED_DRAWING,
+  picture,
+  saved,
+  onSave,
   onClose,
   children,
 }) {
   const { t } = useTranslation();
-  const [saved, setSaved] = usePageState(drawingKey, null);
   const { history, commit, undo, redo } = useHistory(saved?.history ?? NO_ITEMS);
   const { past, present: items, future } = history;
   const [hasGrid, setHasGrid] = useState(saved?.hasGrid ?? false);
@@ -91,7 +104,7 @@ export default function Board({
 
   const save = useEffectEvent(() => {
     const view = canvasRef.current.getView();
-    setSaved({ history, hasGrid, isQuestionOpen, view });
+    onSave({ history, hasGrid, isQuestionOpen, view });
   });
   const onMove = useEffectEvent((places) => {
     if (tool !== TOOL.MOVE) return;
@@ -114,7 +127,11 @@ export default function Board({
   // When the window gets narrow, the board is replaced by one that covers the page.
   useEffect(() => save(), [history, hasGrid, isQuestionOpen]);
 
-  useEffect(() => canvasRef.current.showGrid(hasGrid), [hasGrid]);
+  const { frame, axes = hasGrid ? AXES_SHOWN.BOTH : AXES_SHOWN.NONE, hasLines } = picture ?? {};
+  useEffect(() => canvasRef.current.showGrid(axes, hasLines), [axes, hasLines]);
+  useEffect(() => {
+    if (frame) canvasRef.current.showFrame(frame);
+  }, [frame]);
 
   useEffect(() => {
     canvasRef.current.show(erasing ?? [...items, ...construction.extra]);
@@ -182,16 +199,27 @@ export default function Board({
     strokeRef.current.setAttribute('points', pixels.join(' '));
   };
 
-  const eraseAt = (event) => {
+  /** Shaded areas are only erased by a click, not on the way to something else. */
+  const eraseAt = (event, isClick) => {
     const canvas = canvasRef.current;
     const before = gestureRef.current.items;
     const radius = canvas.toUnits(BOARD_SIZE.ERASER);
     const left = eraseStrokes(before, canvas.getPlace(event), radius);
-    const found = canvas.find(event, left, ERASABLE, BOARD_SIZE.ERASER);
+    const found = canvas.find(
+      event,
+      left,
+      isClick ? ERASABLE : ERASABLE_LINES,
+      BOARD_SIZE.ERASER,
+    );
     const next = found ? erase(left, found.id) : left;
     if (next === before) return;
     gestureRef.current.items = next;
     setErasing(next);
+  };
+
+  const toggleDash = (event) => {
+    const line = canvasRef.current.find(event, items, PICK.PATH);
+    if (line) commit(replaceItem(items, line.id, { isDashed: !line.isDashed }));
   };
 
   const onPointerDown = (event) => {
@@ -204,7 +232,8 @@ export default function Board({
     setIsMissed(false);
     if (tool !== TOOL.TEXT) event.currentTarget.setPointerCapture(event.pointerId);
     if (tool === TOOL.PENCIL) drawStroke(event);
-    else if (tool === TOOL.ERASER) eraseAt(event);
+    else if (tool === TOOL.ERASER) eraseAt(event, true);
+    else if (tool === TOOL.DASH) toggleDash(event);
     else if (TOOL_STEPS[tool]?.picks.length) construction.click(event);
   };
 
@@ -289,6 +318,13 @@ export default function Board({
     return Boolean(value);
   };
 
+  /** Makes a point, a graph or a shaded area from typed values. Returns if they could be read. */
+  const drawExact = (texts) => {
+    const exact = readExactValues(tool, texts, canvasRef.current);
+    if (exact) commit([...items, makeItem(items, getNextId(items), tool, [], exact)]);
+    return Boolean(exact);
+  };
+
   return (
     <>
       <Toolbar
@@ -296,6 +332,7 @@ export default function Board({
         allowedTools={allowedTools}
         hasGrid={hasGrid}
         isBeside={isBeside}
+        isPicture={Boolean(picture)}
         isQuestionOpen={isQuestionOpen && Boolean(page)}
         onChoose={choose}
         onToggleQuestion={page && (() => setIsQuestionOpen(!isQuestionOpen))}
@@ -307,14 +344,19 @@ export default function Board({
         {children}
       </Toolbar>
       <div className="blackboard-top">
-        <HintBar
-          key={tool}
-          tool={tool}
-          value={values[tool]}
-          isMissed={isMissed}
-          onChange={(value) => setValues({ ...values, [tool]: value })}
-          onDraw={drawFunction}
-        />
+        {picture && tool in EXACT_FIELDS ? (
+          <ExactForm key={tool} tool={tool} onDraw={drawExact} />
+        ) : (
+          <HintBar
+            key={tool}
+            tool={tool}
+            value={values[tool]}
+            isMissed={isMissed}
+            onChange={(value) => setValues({ ...values, [tool]: value })}
+            onDraw={drawFunction}
+          />
+        )}
+        {picture?.panel}
         {isQuestionOpen && page && !isBeside && <QuestionPanel page={page} />}
       </div>
       {isClearing && (
