@@ -326,6 +326,8 @@
     "back": "All topics",
     "idea": "The main idea",
     "rules": "Key formulas and rules",
+    "types": "Types of questions",
+    "steps": "How to solve",
     "examples": "Worked examples",
     "example": "Example {{number}}",
     "solution": "Solution",

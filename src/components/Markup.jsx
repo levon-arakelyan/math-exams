@@ -22,6 +22,10 @@ export const Markup = memo(function Markup({ source, figures }) {
   );
 });
 
+/** A short text without paragraphs, such as a title. */
+export const InlineMarkup = ({ source }) =>
+  parseMarkup(source).map(({ parts }, i) => <Parts key={i} parts={parts} />);
+
 function Table({ rows: [head, ...body], figures }) {
   const renderCells = (Cell, cells) =>
     cells.map(({ parts, span }, i) => (

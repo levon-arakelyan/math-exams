@@ -1,4 +1,4 @@
-import { DEFAULT_TOPIC_SORT, LANGUAGE, SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
+import { LANGUAGE, SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
 import { findTopic } from '../config/topics.js';
 import { getCategoryName, getTopicName, getTopicSummary } from '../i18n/index.js';
 import { isAboutTopic, splitWords } from './filters.js';
@@ -21,8 +21,12 @@ export function getChosenTopics(exam, { category, topicId }) {
   );
 }
 
-/** The parts of a lesson for an exam. Those without an `exams` list are for all exams. */
+/**
+ * The parts of a lesson for an exam. Those without an `exams` list are for all exams. Lessons with
+ * `types` are written for one exam, so they are not divided.
+ */
 export function getLessonForExam(lesson, examId) {
+  if (lesson.types) return lesson;
   const select = (parts) => parts.filter(({ exams }) => !exams || exams.includes(examId));
   return {
     ...lesson,
@@ -84,7 +88,7 @@ export function sortTopics(topics, sort, counts, language) {
 
 /** The categories of an exam in reading order, each with its topics as in the list of topics. */
 export function getSortedGroups(exam, language) {
-  const topics = sortTopics(getExamTopics(exam), DEFAULT_TOPIC_SORT, null, language);
+  const topics = sortTopics(getExamTopics(exam), exam.topicSort, null, language);
   return exam.groups.map(({ category }) => ({
     category,
     topics: topics.filter((topic) => topic.category === category),

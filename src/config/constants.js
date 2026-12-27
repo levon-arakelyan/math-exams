@@ -72,8 +72,11 @@ export const TOPIC_LIST = {
   COUNT_KEY: 'count',
 };
 
-/** The order of the topics when the page is opened. */
-export const DEFAULT_TOPIC_SORT = { key: TOPIC_LIST.NAME_KEY, direction: SORT_DIRECTION.ASCENDING };
+/** The order of the topics when the page is opened: by name, or as they should be learned. */
+export const TOPIC_SORT = {
+  BY_NAME: { key: TOPIC_LIST.NAME_KEY, direction: SORT_DIRECTION.ASCENDING },
+  LEARNING_ORDER: null,
+};
 
 export const EXERCISE = {
   /** Answers are shown in the first of these numbers of columns that fits. */

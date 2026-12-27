@@ -154,8 +154,251 @@ const ACT_GROUPS = [
   },
 ];
 
-/** What Միասնական and Ատեստավորում share. */
-const ARMENIAN_GROUPS = [
+/** Միասնական has its own lessons for its whole book. */
+const MIASNAKAN_GROUPS = [
+  {
+    category: 'mia-numbers',
+    topics: [
+      'mia-numbers-line',
+      'mia-arithmetic-operations',
+      'mia-mean',
+    ],
+  },
+  {
+    category: 'mia-divisibility',
+    topics: [
+      'mia-divisibility-rules',
+      'mia-primes-divisors',
+      'mia-gcd-lcm',
+      'mia-division-remainder',
+    ],
+  },
+  {
+    category: 'mia-integer-properties',
+    topics: [
+      'mia-last-digit',
+      'mia-parity-consecutive',
+      'mia-perfect-squares',
+    ],
+  },
+  {
+    category: 'mia-fractions-percents',
+    topics: [
+      'mia-fractions',
+      'mia-fractions-with-n',
+      'mia-percentages',
+      'mia-ratios',
+    ],
+  },
+  {
+    category: 'mia-expressions',
+    topics: [
+      'mia-integer-powers',
+      'mia-polynomials',
+      'mia-rational-expressions',
+      'mia-roots',
+      'mia-rational-exponents',
+      'mia-modulus-expressions',
+      'mia-logarithm-basics',
+      'mia-logarithm-base-change',
+    ],
+  },
+  {
+    category: 'mia-trig-expressions',
+    topics: [
+      'mia-trig-values',
+      'mia-trig-identities',
+      'mia-trig-formulas',
+      'mia-inverse-trig',
+    ],
+  },
+  {
+    category: 'mia-equations',
+    topics: [
+      'mia-linear-equations',
+      'mia-quadratic-vieta',
+      'mia-higher-rational-equations',
+      'mia-modulus-equations',
+      'mia-irrational-equations',
+      'mia-exponential-equations',
+      'mia-logarithmic-equations',
+      'mia-estimation-method',
+      'mia-systems-unions',
+    ],
+  },
+  {
+    category: 'mia-trig-equations',
+    topics: [
+      'mia-trig-equation-solving',
+      'mia-trig-root-selection',
+    ],
+  },
+  {
+    category: 'mia-inequalities',
+    topics: [
+      'mia-linear-inequalities',
+      'mia-quadratic-inequalities',
+      'mia-rational-inequalities',
+      'mia-modulus-inequalities',
+      'mia-irrational-inequalities',
+      'mia-exponential-inequalities',
+      'mia-logarithmic-inequalities',
+    ],
+  },
+  {
+    category: 'mia-progressions',
+    topics: [
+      'mia-arithmetic-progression-terms',
+      'mia-arithmetic-progression-sum',
+      'mia-geometric-progression-terms',
+      'mia-geometric-progression-sum',
+      'mia-mixed-progressions',
+    ],
+  },
+  {
+    category: 'mia-word-problems',
+    topics: [
+      'mia-word-equations',
+      'mia-stock-consumption',
+      'mia-motion-road',
+      'mia-motion-river',
+      'mia-motion-special',
+      'mia-work-joint',
+      'mia-work-productivity',
+      'mia-mixtures',
+    ],
+  },
+  {
+    category: 'mia-functions-graphs',
+    topics: [
+      'mia-function-domain',
+      'mia-function-range',
+      'mia-function-values-graph',
+      'mia-function-zeros-sign',
+      'mia-graph-intersections',
+      'mia-graph-transformations',
+    ],
+  },
+  {
+    category: 'mia-function-properties',
+    topics: [
+      'mia-even-odd',
+      'mia-periodic-functions',
+      'mia-composite-functions',
+      'mia-monotonic-functions',
+      'mia-function-extremum-without-derivative',
+    ],
+  },
+  {
+    category: 'mia-parameters',
+    topics: [
+      'mia-parameter-quadratic',
+      'mia-parameter-modulus',
+      'mia-parameter-irrational',
+      'mia-parameter-exp-log',
+      'mia-parameter-trig',
+      'mia-parameter-systems',
+      'mia-parameter-inequalities-quadratic',
+      'mia-parameter-inequalities-irrational-exp',
+      'mia-parameter-inequalities-intervals',
+    ],
+  },
+  {
+    category: 'mia-derivative',
+    topics: [
+      'mia-derivative-rules',
+      'mia-tangent-line',
+      'mia-monotonicity-derivative',
+      'mia-extrema',
+      'mia-max-min-derivative',
+    ],
+  },
+  {
+    category: 'mia-triangles',
+    topics: [
+      'mia-segments-angles',
+      'mia-right-triangle',
+      'mia-isosceles-triangle',
+      'mia-triangle-lines',
+      'mia-plane-area',
+      'mia-sine-cosine-laws',
+      'mia-similarity',
+    ],
+  },
+  {
+    category: 'mia-quadrilaterals',
+    topics: [
+      'mia-parallelogram',
+      'mia-rhombus-rectangle-square',
+      'mia-trapezoid',
+    ],
+  },
+  {
+    category: 'mia-circles',
+    topics: [
+      'mia-circle-angles',
+      'mia-chords-tangents',
+      'mia-two-circles',
+      'mia-triangle-circles',
+      'mia-right-triangle-circles',
+      'mia-quadrilateral-circles',
+      'mia-trapezoid-circles',
+      'mia-polygons-disk',
+    ],
+  },
+  {
+    category: 'mia-space-lines-planes',
+    topics: [
+      'mia-space-relations',
+      'mia-space-angles',
+      'mia-dihedral-angle',
+      'mia-space-distances',
+    ],
+  },
+  {
+    category: 'mia-polyhedra',
+    topics: [
+      'mia-prism',
+      'mia-oblique-prism',
+      'mia-cuboid',
+      'mia-regular-pyramid',
+      'mia-irregular-pyramid',
+      'mia-polyhedra-sections',
+    ],
+  },
+  {
+    category: 'mia-round-solids',
+    topics: [
+      'mia-cylinder',
+      'mia-cone',
+      'mia-sphere',
+      'mia-sphere-with-solids',
+      'mia-rotation-solids',
+    ],
+  },
+  {
+    category: 'mia-coordinates-vectors',
+    topics: [
+      'mia-coordinate-points',
+      'mia-coordinate-lines-circles',
+      'mia-vectors-operations',
+      'mia-dot-product',
+      'mia-space-coordinates',
+    ],
+  },
+  {
+    category: 'mia-combinatorics',
+    topics: [
+      'mia-sets',
+      'mia-multiplication-rule',
+      'mia-permutations',
+      'mia-combinations',
+      'mia-combinatorics-formulas',
+    ],
+  },
+];
+
+const ATESTAVORUM_GROUPS = [
   {
     category: 'arithmetic',
     topics: [
@@ -214,6 +457,7 @@ const ARMENIAN_GROUPS = [
     topics: [
       'arithmetic-progressions',
       'geometric-progressions',
+      'recurrence-sequences',
     ],
   },
   {
@@ -264,19 +508,6 @@ const ARMENIAN_GROUPS = [
       'sets',
     ],
   },
-];
-
-/** The shared categories with more topics. `added` lists these by category. */
-const extendArmenianGroups = (added) =>
-  ARMENIAN_GROUPS.map(({ category, topics }) => ({
-    category,
-    topics: [...topics, ...(added[category] ?? [])],
-  }));
-
-const MIASNAKAN_GROUPS = extendArmenianGroups({ arithmetic: ['mean-median'] });
-
-const ATESTAVORUM_GROUPS = [
-  ...extendArmenianGroups({ progressions: ['recurrence-sequences'] }),
   { category: 'integrals', topics: ['integrals'] },
   { category: 'limits', topics: ['limits'] },
   { category: 'complex-numbers', topics: ['complex-numbers'] },

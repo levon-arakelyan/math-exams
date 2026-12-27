@@ -25,7 +25,8 @@ i18n.use(initReactI18next).init({
     [LANGUAGE.ARMENIAN]: { common: commonHy, topics: topicsHy },
   },
   lng: readSavedLanguage(),
-  fallbackLng: SITE_LANGUAGE,
+  // The topics of Միասնական have only Armenian names.
+  fallbackLng: [SITE_LANGUAGE, LANGUAGE.ARMENIAN],
   defaultNS: 'common',
   // React already protects against HTML in texts.
   interpolation: { escapeValue: false },

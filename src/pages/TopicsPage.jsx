@@ -6,7 +6,7 @@ import { LanguageSwitch } from '../components/topics/LanguageSwitch.jsx';
 import { TopicFilters } from '../components/topics/TopicFilters.jsx';
 import { TopicTable } from '../components/topics/TopicTable.jsx';
 import { findAnyExam } from '../config/all-exams.js';
-import { DEFAULT_TOPIC_SORT, TOPIC_LIST } from '../config/constants.js';
+import { TOPIC_LIST } from '../config/constants.js';
 import { useLoaded } from '../hooks/useLoaded.js';
 import { usePageState } from '../hooks/usePageState.jsx';
 import { TopicLanguage } from '../i18n/TopicLanguage.jsx';
@@ -34,7 +34,7 @@ export function TopicsPage() {
 function Topics({ exam }) {
   const { t, i18n } = useTranslation();
   const [filters, setFilters] = usePageState(`topicFilters-${exam.id}`, NO_TOPIC_FILTERS);
-  const [sort, setSort] = usePageState('topicSort', DEFAULT_TOPIC_SORT);
+  const [sort, setSort] = usePageState(`topicSort-${exam.id}`, exam.topicSort);
   const { data: questions } = useLoaded(questionLoader, exam.dataDir);
   const counts = useMemo(() => questions && countByTopic(exam, questions), [exam, questions]);
 
