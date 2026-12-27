@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ATESTAVORUM, getSessionId } from '../../config/atestavorum.js';
+import { ATESTAVORUM, getSessionId, PAPER_FILTERS, PAPER_STATUS } from '../../config/atestavorum.js';
 import { TEST_TIME, TEST_TOOLS } from '../../config/tests.js';
 import { useBlackboard } from '../../hooks/useBlackboard.js';
 import { changeAnswer } from '../../services/atestavorum.js';
@@ -26,15 +26,9 @@ export function AtestavorumRun({ test, name, pages, session, save }) {
   const change = (number, answer) =>
     save({ ...session, answers: changeAnswer(answers, number, answer) });
 
-  const getState = (number) => {
-    const isAnswered = number in answers;
-    return {
-      className: isAnswered ? 'is-answered' : '',
-      label: t(isAnswered ? 'atestavorum.answered' : 'status.unanswered'),
-    };
-  };
-  const total = pages.reduce((sum, { questions }) => sum + questions.length, 0);
-  const unansweredCount = total - Object.keys(answers).length;
+  const getStatus = (number) =>
+    number in answers ? PAPER_STATUS.ANSWERED : PAPER_STATUS.UNANSWERED;
+  const unansweredCount = pages.length - Object.keys(answers).length;
 
   return (
     <main className="layout is-test is-running" lang={ATESTAVORUM.LANGUAGE}>
@@ -65,7 +59,8 @@ export function AtestavorumRun({ test, name, pages, session, save }) {
         <Paper
           pages={pages}
           index={pageIndex}
-          getState={getState}
+          getStatus={getStatus}
+          filters={PAPER_FILTERS.RUN}
           onOpenPage={setPageIndex}
           renderAnswer={(question) => (
             <AnswerField

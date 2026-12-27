@@ -1,40 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
+import { ICONS } from '../../config/icons.js';
 
-/**
- * The numbers of all questions. The ones on the current page are marked. `getState` returns
- * { className, label } for a number.
- */
-export function QuestionNumbers({ pages, index, getState, onOpenPage }) {
+/** Squares with the numbers of the questions. `items` are { index, number, status }. */
+export function QuestionNumbers({ items, index: current, isFinished, onOpen }) {
   const { t } = useTranslation();
-  const rowRef = useRef(null);
-
-  // On phones the row scrolls sideways.
-  useEffect(() => {
-    const row = rowRef.current;
-    const [first] = row.querySelectorAll('[aria-current]');
-    row.scrollTo({ left: first.offsetLeft - (row.clientWidth - first.offsetWidth) / 2 });
-  }, [index]);
-
   return (
-    <nav ref={rowRef} className="question-numbers" aria-label={t('atestavorum.numbers')}>
-      {pages.flatMap((page, pageIndex) =>
-        page.questions.map(({ number }) => {
-          const { className, label } = getState(number);
-          return (
-            <button
-              key={number}
-              type="button"
-              className={`jump ${className}`}
-              aria-label={t('atestavorum.openQuestion', { number, status: label })}
-              aria-current={pageIndex === index ? 'true' : undefined}
-              onClick={() => onOpenPage(pageIndex)}
-            >
-              {number}
-            </button>
-          );
-        }),
-      )}
+    <nav className="question-numbers" aria-label={t('atestavorum.numbers')}>
+      {items.map(({ index, number, status }) => (
+        <button
+          key={number}
+          type="button"
+          className={`question-square is-${status}`}
+          aria-label={t('atestavorum.openQuestion', {
+            number,
+            status: t(`atestavorum.statuses.${status}`),
+          })}
+          aria-current={index === current ? 'true' : undefined}
+          onClick={() => onOpen(index)}
+        >
+          {number}
+          {isFinished && <FontAwesomeIcon icon={ICONS.STATUS[status]} />}
+        </button>
+      ))}
     </nav>
   );
 }

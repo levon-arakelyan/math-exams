@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
+import { MIASNAKAN_ID } from '../config/exams.js';
 import { ROUTES } from '../config/routes.js';
 import { TEST_LANGUAGE, TEST_TIME, TEST_YEARS, TESTS } from '../config/tests.js';
 import { useLoaded } from '../hooks/useLoaded.js';
@@ -47,7 +48,10 @@ function TestLink({ test }) {
   const { session } = useTestSession(test.id);
   return (
     <li>
-      <Link className="test-link" to={generatePath(ROUTES.TEST, { testId: test.id })}>
+      <Link
+        className="test-link"
+        to={generatePath(ROUTES.TEST, { examId: MIASNAKAN_ID, testId: test.id })}
+      >
         <strong>{getTestName(t, test)}</strong>
         <span className="hint">
           {session === null && t('tests.state.new')}

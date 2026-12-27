@@ -5,15 +5,32 @@
   },
   "app": {
     "name": "Math Exams",
-    "menu": "Pages",
-    "tests": "Tests",
-    "atestavorum": "Ատեստավորում",
-    "topics": "Թեմաներ/Topics",
+    "menu": "Exams",
     "pageTitle": "{{exam}} question bank",
     "loading": "Loading…",
     "progress": "{{answered}} of {{total}} answered",
     "progressShort": "{{answered}} / {{total}}",
     "loadError": "The questions could not be loaded. Reload the page to try again."
+  },
+  "sections": {
+    "unknownCount": "…",
+    "questions": {
+      "name": "Question bank",
+      "hint": "Practice with filters, answers, and explanations",
+      "count": "{{count}} questions"
+    },
+    "tests": {
+      "name": "Tests",
+      "hint": "Whole tests with a timer",
+      "count_one": "{{count}} test",
+      "count_other": "{{count}} tests"
+    },
+    "topics": {
+      "name": "Topics",
+      "hint": "Short lessons with formulas and worked examples",
+      "count_one": "{{count}} topic",
+      "count_other": "{{count}} topics"
+    }
   },
   "modal": {
     "close": "Close",
@@ -64,7 +81,6 @@
     "foundShort": "({{count}})",
     "clear": "Clear all",
     "topic": "Topic",
-    "removeTopic": "Show all topics, not only {{topic}}",
     "download": "Download PDF",
     "downloadBusy": "Preparing…",
     "downloadStart": "Download",
@@ -279,12 +295,10 @@
     "error": "The PDF could not be prepared because a picture or font did not load. Please try again."
   },
   "topicList": {
-    "pageTitle": "Math topics",
+    "pageTitle": "{{exam}} math topics",
     "title": "Topics",
     "language": "Language",
     "searchPlaceholder": "Topic name or words",
-    "exam": "Exam",
-    "allExams": "All exams",
     "category": "Category",
     "allCategories": "All categories",
     "sort": "Sort by",
@@ -298,9 +312,9 @@
       "descending": "{{title}}: most first"
     },
     "topic": "Topic",
-    "questions": "{{exam}} questions",
+    "questions": "Questions",
+    "questionsShort": "questions",
     "practiceLabel": "Practice {{topic}}: {{count}} {{exam}} questions",
-    "notInExam": "–",
     "unknownCount": "…",
     "noMatches": "No topics match these filters."
   },
@@ -312,10 +326,6 @@
     "example": "Example {{number}}",
     "solution": "Solution",
     "mistakes": "Common mistakes",
-    "practice": "Practice this topic",
-    "practiceExam": "{{exam}} questions",
-    "practiceCount_one": "{{count}} {{exam}} question",
-    "practiceCount_other": "{{count}} {{exam}} questions",
     "neighbors": "Other topics",
     "loadError": "The lesson could not be loaded. Reload the page to try again."
   }

@@ -1,6 +1,6 @@
-import { ATESTAVORUM } from '../config/atestavorum.js';
+import { ATESTAVORUM, getSessionId } from '../config/atestavorum.js';
 import { STATUS } from '../config/constants.js';
-import { SCORE } from '../config/tests.js';
+import { SCORE, TEST_TIME } from '../config/tests.js';
 import { getAnswerStatus } from './test-score.js';
 
 /**
@@ -9,13 +9,14 @@ import { getAnswerStatus } from './test-score.js';
  */
 export function readAtestavorum({ pages }, testId) {
   const answers = {};
-  const readQuestion = ({ number, question, options = [], answer }, figures) => {
+  const readQuestion = ({ number, question, options = [], answer, topics }, figures) => {
     answers[number] = answer;
     return {
       id: `${testId}-${number}`,
       number,
       question,
       figures,
+      topics,
       options: options.map((content, i) => ({ letter: String(i + 1), content })),
     };
   };
@@ -28,6 +29,38 @@ export function readAtestavorum({ pages }, testId) {
     })),
   };
 }
+
+/** Gives every question a page of its own. The shared condition is repeated on each of them. */
+export const splitPages = (pages) =>
+  pages.flatMap(({ exercise, questions }) =>
+    questions.map((question) => ({ id: question.id, exercise, questions: [question] })),
+  );
+
+/**
+ * Makes questions like those of an exam from a loaded test, so they can be practiced by topic. The
+ * year of the test is in their exercise, which every question has here, even without a condition.
+ */
+export const toExamQuestions = ({ pages, answers }, { id, year }) =>
+  pages.flatMap((page) => {
+    const exercise = { ...page.exercise, id: getSessionId(page.id), year };
+    return page.questions.map((question) => ({
+      ...question,
+      id: getSessionId(`${id}-${question.number}`),
+      correctAnswer: answers[question.number],
+      exercise,
+    }));
+  });
+
+/** An attempt that starts now, as useTestSession() saves it. */
+export const createSession = () => ({ startedAt: Date.now(), finishedAt: null, answers: {} });
+
+/** A test whose time ran out while its page was closed is over too, without `finishedAt`. */
+export const isOver = ({ startedAt, finishedAt }) =>
+  Boolean(finishedAt) || Date.now() >= startedAt + TEST_TIME.DURATION;
+
+/** In milliseconds, for a test that is over. */
+export const getTimeSpent = ({ startedAt, finishedAt }) =>
+  finishedAt ? finishedAt - startedAt : TEST_TIME.DURATION;
 
 /** Returns the changed answers. An empty one is removed. */
 export function changeAnswer(answers, number, answer) {
@@ -44,5 +77,8 @@ export function scoreAtestavorum(given, correct) {
     (number) => getStatus(given[number], correct[number]) === STATUS.CORRECT,
   ).length;
   const max = numbers.length;
-  return { points, max, percent: Math.round((points / max) * ATESTAVORUM.PERCENT) };
+  const percent = Number(
+    ((points / max) * ATESTAVORUM.PERCENT).toFixed(ATESTAVORUM.PERCENT_DECIMALS),
+  );
+  return { points, max, percent };
 }

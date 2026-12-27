@@ -3,15 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
-import { TOPICS } from '../../config/topics.js';
 import { getTopicName } from '../../i18n/index.js';
+import { getExamTopics } from '../../services/topic-list.js';
 
-export function NeighborLinks({ topic }) {
+/** The topics before and after this one in the list of the exam. */
+export function NeighborLinks({ topic, exam }) {
   const { t, i18n } = useTranslation();
-  const index = TOPICS.indexOf(topic);
-  const previous = TOPICS[index - 1];
-  const next = TOPICS[index + 1];
-  const addressOf = ({ id }) => generatePath(ROUTES.LESSON, { topicId: id });
+  const topics = getExamTopics(exam);
+  const index = topics.findIndex(({ id }) => id === topic.id);
+  const previous = topics[index - 1];
+  const next = topics[index + 1];
+  const addressOf = ({ id }) =>
+    generatePath(ROUTES.LESSON, { examId: exam.id, topicId: id });
   return (
     <nav className="topic-neighbors" aria-label={t('lesson.neighbors')}>
       {previous && (

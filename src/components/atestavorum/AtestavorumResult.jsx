@@ -1,48 +1,52 @@
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { ATESTAVORUM, PAPER_FILTERS } from '../../config/atestavorum.js';
+import { ICONS } from '../../config/icons.js';
 import { TEST_TIME } from '../../config/tests.js';
-import { getStatus, scoreAtestavorum } from '../../services/atestavorum.js';
-import { Modal } from '../Modal.jsx';
-import { Notice } from '../Notice.jsx';
+import { getStatus, getTimeSpent, scoreAtestavorum } from '../../services/atestavorum.js';
 import { formatAnswer } from '../tests/formatAnswer.js';
+import { RestartModal } from '../tests/RestartModal.jsx';
 import { AnswerField } from './AnswerField.jsx';
 import { Paper } from './Paper.jsx';
 
 /** The points, and the questions with the given and the correct answers. */
-export function AtestavorumResult({ name, pages, answers, session, onRestart }) {
+export function AtestavorumResult({ name, pages, answers, session, listAddress, onRestart }) {
   const { t } = useTranslation();
   const [pageIndex, setPageIndex] = useState(0);
   const [isRestarting, setIsRestarting] = useState(false);
-  const { startedAt, finishedAt, answers: given } = session;
-  const spent = finishedAt - startedAt;
-  const score = scoreAtestavorum(given, answers);
-
-  const getState = (number) => {
-    const status = getStatus(given[number], answers[number]);
-    return { className: `is-${status}`, label: t(`status.${status}`) };
-  };
+  const { answers: given } = session;
+  const spent = getTimeSpent(session);
 
   return (
-    <div className="test-result">
-      <h2>{name}</h2>
-      {spent >= TEST_TIME.DURATION && <Notice>{t('atestavorum.timeOver')}</Notice>}
-      <section className="test-summary" aria-label={t('tests.resultTitle')}>
-        <div className="test-points">
-          <p>
-            <strong>{t('atestavorum.points', score)}</strong> {t('atestavorum.percent', score)}
-          </p>
-          <p className="hint">
-            {t('tests.timeSpent', { minutes: Math.ceil(spent / TEST_TIME.MINUTE) })}
-          </p>
-          <button type="button" className="button" onClick={() => setIsRestarting(true)}>
-            {t('tests.restart')}
-          </button>
-        </div>
-      </section>
+    <main className="layout is-test is-running" lang={ATESTAVORUM.LANGUAGE}>
+      <title>{name}</title>
+      <div className="test-bar">
+        <Link
+          className="button is-icon paper-back"
+          to={listAddress}
+          aria-label={t('tests.back')}
+          title={t('tests.back')}
+        >
+          <FontAwesomeIcon icon={ICONS.STEP_BACK} />
+        </Link>
+        <h2>{name}</h2>
+        <p className="hint paper-time">
+          {spent >= TEST_TIME.DURATION
+            ? t('atestavorum.timeOver')
+            : t('tests.timeSpent', { minutes: Math.ceil(spent / TEST_TIME.MINUTE) })}
+        </p>
+        <button type="button" className="button" onClick={() => setIsRestarting(true)}>
+          {t('tests.restart')}
+        </button>
+      </div>
       <Paper
         pages={pages}
         index={pageIndex}
-        getState={getState}
+        getStatus={(number) => getStatus(given[number], answers[number])}
+        filters={PAPER_FILTERS.RESULT}
+        score={scoreAtestavorum(given, answers)}
         onOpenPage={setPageIndex}
         renderAnswer={(question) => {
           const answer = given[question.number];
@@ -50,25 +54,23 @@ export function AtestavorumResult({ name, pages, answers, session, onRestart }) 
           return (
             <>
               <AnswerField question={question} answer={answer} correct={correct} />
-              <p className={`question-result is-${getStatus(answer, correct)}`}>
-                <span>{t('tests.yourAnswer', { answer: formatAnswer(t, answer) })}</span>
-                <strong>{t('tests.correctAnswer', { answer: formatAnswer(t, correct) })}</strong>
-              </p>
+              <dl className="paper-comparison">
+                <div>
+                  <dt>{t('atestavorum.yourAnswer')}</dt>
+                  <dd>{formatAnswer(t, answer)}</dd>
+                </div>
+                <div>
+                  <dt>{t('atestavorum.correctAnswer')}</dt>
+                  <dd>{formatAnswer(t, correct)}</dd>
+                </div>
+              </dl>
             </>
           );
         }}
       />
       {isRestarting && (
-        <Modal
-          title={t('tests.restart')}
-          submitText={t('tests.start')}
-          hasCancel
-          onSubmit={onRestart}
-          onClose={() => setIsRestarting(false)}
-        >
-          <p>{t('tests.restartNote')}</p>
-        </Modal>
+        <RestartModal onRestart={onRestart} onClose={() => setIsRestarting(false)} />
       )}
-    </div>
+    </main>
   );
 }

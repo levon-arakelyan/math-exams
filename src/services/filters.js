@@ -2,10 +2,10 @@ import { ANSWER_TYPE, EXERCISE } from '../config/constants.js';
 import { toPlainText } from './markup.js';
 import { getStatus } from './progress.js';
 
-/** Empty lists and texts mean "all". `topicId` is null for all topics. `id` is for exercises. */
+/** Empty lists and texts mean "all". `id` is for exercises. */
 export const NO_FILTERS = {
   search: '',
-  topicId: null,
+  topicId: '',
   id: Object.fromEntries(EXERCISE.ID_PARTS.map((part) => [part, ''])),
   skills: [],
   difficulties: [],
@@ -57,7 +57,7 @@ function matchesId({ exercise }, wanted) {
 
 /** The topics of a question decide. Questions without them belong to the topics of their skill. */
 export const isAboutTopic = ({ topics, skill }, topic, examId) =>
-  topics ? topics.includes(topic.id) : (topic.skills[examId]?.includes(skill) ?? false);
+  topics ? topics.includes(topic.id) : (topic.skills?.[examId]?.includes(skill) ?? false);
 
 const allows = (chosen, value) => chosen.length === 0 || chosen.includes(value);
 

@@ -91,7 +91,7 @@
 }
 
 /* During the test the header of the site is hidden, and this bar replaces it. */
-#root:has(> .is-running) > .topbar {
+#root:has(> .is-running) > :is(.topbar, .section-links) {
   display: none;
 }
 
@@ -157,6 +157,22 @@
 .option[aria-pressed="false"]:hover:enabled {
   background: var(--color-surface);
   border-color: var(--color-line-strong);
+}
+
+/* One below another, at half of the width if the booklet isn't narrow */
+.booklet {
+  container: booklet / inline-size;
+}
+
+.booklet .options.is-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Container queries can't read custom properties. A long formula can still make them wider. */
+@container booklet (width >= 40rem) {
+  .booklet .options.is-list {
+    grid-template-columns: minmax(min-content, 50%);
+  }
 }
 
 .test-input {
@@ -323,6 +339,7 @@
 
 .mark,
 .digits,
+.digit,
 .blank-number {
   position: absolute;
   top: calc(var(--y) * var(--unit));
@@ -386,7 +403,6 @@
   width: calc(var(--width) * var(--unit));
   height: calc(var(--height) * var(--unit));
   color: var(--color-blank-ink);
-  border-radius: calc(12 * var(--unit));
 }
 
 .digits > svg {
@@ -420,25 +436,38 @@
   stroke-width: 8;
 }
 
-/* While it is typed */
-.digits.is-draft {
-  color: var(--color-accent);
-}
-
-.digits:focus-within {
-  outline: var(--border-strong) solid var(--color-accent);
-}
-
-.digits > input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
+.digit {
+  display: grid;
+  place-items: center;
+  width: calc(var(--width) * var(--unit));
+  height: calc(var(--height) * var(--unit));
   cursor: text;
 }
 
-.digits > input:disabled {
+.digit:has(> :disabled) {
   cursor: default;
+}
+
+/* Only its outline is visible: the digit is drawn below it. */
+.digit > input {
+  width: calc(var(--width) * var(--unit));
+  height: calc(var(--height) * var(--unit));
+  padding: 0;
+  color: transparent;
+  background: none;
+  border: 0;
+  cursor: inherit;
+  caret-color: transparent;
+}
+
+.digit > input::selection {
+  color: transparent;
+  background: none;
+}
+
+.digit > input:focus {
+  outline: var(--border-strong) solid var(--color-accent);
+  outline-offset: var(--border);
 }
 
 /* After the test */
@@ -519,39 +548,49 @@
 }
 
 /* The exam is as tall as the window: the booklet and the blank scroll inside. */
+#root:has(> .is-running) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: var(--height-min-exam);
+}
+
+.layout.is-running {
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+}
+
+.is-running > .test-sheets {
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.is-running .booklet {
+  min-height: 0;
+}
+
+.is-running .booklet > .card {
+  flex: 1;
+  min-height: 0;
+}
+
+.is-running .blank {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.is-running .blank-scroll {
+  overflow: auto;
+}
+
+/* The pages are above the card here, so its scrollbar ends before the rounded corner below. */
 @media (width > 64rem) {
-  #root:has(> .is-running) {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    min-height: var(--height-min-exam);
-  }
-
-  .layout.is-running {
-    flex: 1;
-    grid-template-rows: auto minmax(0, 1fr);
-    width: 100%;
-    min-height: 0;
-  }
-
-  .is-running > .test-sheets {
-    grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
-  }
-
-  /* The pages are above the card here, so its scrollbar ends before the rounded corner below. */
   .practice.booklet > .card {
     margin-block: 0 var(--radius-lg);
     padding-block: var(--space-5) calc(var(--space-6) - var(--radius-lg));
-  }
-
-  .is-running .blank {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-
-  .is-running .blank-scroll {
-    overflow: auto;
   }
 }
 
@@ -565,6 +604,11 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
+  }
+
+  /* The bar, the buttons for the two views, and what they show */
+  .layout.is-running {
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
 
   .test-views > [aria-pressed="true"],

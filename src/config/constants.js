@@ -4,8 +4,8 @@ export const LANGUAGE = { ENGLISH: 'en', ARMENIAN: 'hy' };
 /** The language of the header and the password form. Texts missing in a language are taken from it. */
 export const SITE_LANGUAGE = LANGUAGE.ENGLISH;
 
-/** The language of the Topics page. This browser remembers the one that was chosen last. */
-export const TOPIC_LANGUAGE = { DEFAULT: LANGUAGE.ARMENIAN, STORAGE_KEY: 'topics-language' };
+/** The language of the topics of SAT and ACT. This browser remembers the one that was chosen last. */
+export const TOPIC_LANGUAGE = { DEFAULT: LANGUAGE.ENGLISH, STORAGE_KEY: 'topics-language' };
 
 export const STATUS = { UNANSWERED: 'unanswered', CORRECT: 'correct', INCORRECT: 'incorrect' };
 export const ANSWER_TYPE = { CHOICE: 'choice', TYPED: 'typed' };
@@ -65,8 +65,14 @@ export const NARROW_SCREEN = '(max-width: 64rem)';
 /** Also the values of aria-sort. */
 export const SORT_DIRECTION = { ASCENDING: 'ascending', DESCENDING: 'descending' };
 
-/** The list of all topics. It is sorted by name, by category, or by the ID of an exam. */
-export const TOPIC_LIST = { NAME_KEY: 'name', CATEGORY_KEY: 'category' };
+/** The list of topics. It is sorted by one of these. */
+export const TOPIC_LIST = {
+  NAME_KEY: 'name',
+  CATEGORY_KEY: 'category',
+  COUNT_KEY: 'count',
+  /** Between the categories of one topic. */
+  CATEGORY_SEPARATOR: ', ',
+};
 
 /** The order of the topics when the page is opened. */
 export const DEFAULT_TOPIC_SORT = { key: TOPIC_LIST.NAME_KEY, direction: SORT_DIRECTION.ASCENDING };

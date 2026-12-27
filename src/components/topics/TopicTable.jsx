@@ -1,14 +1,13 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
-import { EXAMS } from '../../config/exams.js';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
-import { getCategoryName, getTopicName, getTopicSummary } from '../../i18n/index.js';
-import { getNextSort, isInExam } from '../../services/topic-list.js';
+import { getTopicName, getTopicSummary } from '../../i18n/index.js';
+import { getCategoryNames, getNextSort } from '../../services/topic-list.js';
 
-/** `counts` holds the numbers of questions by exam and topic ID. */
-export function TopicTable({ topics, columns, sort, onSort, counts }) {
+/** `counts` holds the numbers of questions by topic ID, once they are known. */
+export function TopicTable({ exam, topics, columns, sort, onSort, counts }) {
   return (
     <table className="topic-table">
       <thead>
@@ -25,7 +24,7 @@ export function TopicTable({ topics, columns, sort, onSort, counts }) {
       </thead>
       <tbody>
         {topics.map((topic) => (
-          <TopicRow key={topic.id} topic={topic} counts={counts} />
+          <TopicRow key={topic.id} exam={exam} topic={topic} count={counts?.[topic.id]} />
         ))}
       </tbody>
     </table>
@@ -43,27 +42,29 @@ function ColumnTitle({ title, className, canSort, direction, onSort }) {
   );
 }
 
-function TopicRow({ topic, counts }) {
+function TopicRow({ exam, topic, count }) {
   const { i18n } = useTranslation();
   return (
     <tr>
       <td className="topic-cell">
-        <Link className="topic-name" to={generatePath(ROUTES.LESSON, { topicId: topic.id })}>
+        <Link
+          className="topic-name"
+          to={generatePath(ROUTES.LESSON, { examId: exam.id, topicId: topic.id })}
+        >
           {getTopicName(topic.id, i18n.language)}
         </Link>
         <p>{getTopicSummary(topic.id, i18n.language)}</p>
       </td>
-      <td className="category-cell">{getCategoryName(topic.category, i18n.language)}</td>
-      {EXAMS.map((exam) => (
-        <CountCell key={exam.id} topic={topic} exam={exam} count={counts[exam.id]?.[topic.id]} />
-      ))}
+      <td className="category-cell">{getCategoryNames(topic, i18n.language)}</td>
+      <CountCell exam={exam} topic={topic} count={count} />
     </tr>
   );
 }
 
-function CountCell({ topic, exam, count }) {
+/** Opens the questions about the topic, if there are any. */
+function CountCell({ exam, topic, count }) {
   const { t, i18n } = useTranslation();
-  if (!isInExam(topic, exam.id)) return <td className="is-count is-empty">{t('topicList.notInExam')}</td>;
+  if (count === 0) return <td className="is-count is-empty">{count}</td>;
   const shownCount = count ?? t('topicList.unknownCount');
   const label = t('topicList.practiceLabel', {
     topic: getTopicName(topic.id, i18n.language),
@@ -72,9 +73,12 @@ function CountCell({ topic, exam, count }) {
   });
   return (
     <td className="is-count">
-      <Link to={generatePath(ROUTES.EXAM_TOPIC, { examId: exam.id, topicId: topic.id })} aria-label={label}>
+      <Link
+        to={generatePath(ROUTES.TOPIC_QUESTIONS, { examId: exam.id, topicId: topic.id })}
+        aria-label={label}
+      >
         <span className="count-number">{shownCount}</span>
-        <span className="count-exam"> {t('topicList.questions', { exam: exam.name })}</span>
+        <span className="count-title"> {t('topicList.questionsShort')}</span>
       </Link>
     </td>
   );

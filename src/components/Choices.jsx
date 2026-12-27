@@ -1,6 +1,3 @@
-import { useRef } from 'react';
-import { EXERCISE } from '../config/constants.js';
-import { useFittedColumns } from '../hooks/useFittedColumns.js';
 import { Markup } from './Markup.jsx';
 
 function getState(letter, answer, correct) {
@@ -10,14 +7,12 @@ function getState(letter, answer, correct) {
 }
 
 /**
- * The options of a question in a test. The answer can be changed any time; without `onChange` it is
- * only shown, and with `correct` the right option is marked.
+ * The options of a question in a test, one below another. The answer can be changed any time; without
+ * `onChange` it is only shown, and with `correct` the right option is marked.
  */
 export function Choices({ question, answer, correct, onChange }) {
-  const gridRef = useRef(null);
-  useFittedColumns(gridRef, EXERCISE.OPTION_COLUMNS);
   return (
-    <div ref={gridRef} className="options">
+    <div className="options is-list">
       {question.options.map(({ letter, content }) => (
         <button
           key={letter}

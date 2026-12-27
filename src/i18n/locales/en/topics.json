@@ -11,10 +11,18 @@
     "solid-geometry": "Solid geometry",
     "coordinates-vectors": "Coordinates and vectors",
     "combinatorics": "Combinatorics",
-    "trigonometry": "Trigonometry",
     "statistics-probability": "Statistics and probability",
     "complex-numbers": "Complex numbers",
-    "matrices": "Matrices"
+    "algebra": "Algebra",
+    "advanced-math": "Advanced math",
+    "data-analysis": "Problem solving and data analysis",
+    "geometry-trigonometry": "Geometry and trigonometry",
+    "number-quantity": "Number and quantity",
+    "geometry": "Geometry",
+    "essential-skills": "Essential skills",
+    "integrals": "Integrals",
+    "limits": "Limits",
+    "statistics": "Statistics"
   },
   "topics": {
     "divisibility": {
@@ -121,6 +129,14 @@
       "name": "Geometric progressions",
       "summary": "Sequences that grow by the same factor, and infinite sums"
     },
+    "recurrence-sequences": {
+      "name": "Sequences with a recurrence rule",
+      "summary": "Finding terms from the ones before, going back, and repeating terms"
+    },
+    "limits": {
+      "name": "Limit of a sequence",
+      "summary": "Fractions, roots, powers, and long sums when n grows"
+    },
     "function-basics": {
       "name": "Function notation, domain and range",
       "summary": "Reading f(x), finding the domain and range, zeros, and reading graphs"
@@ -151,7 +167,11 @@
     },
     "derivatives": {
       "name": "Derivatives and their uses",
-      "summary": "Slope of a curve, rules, tangents, maximum and minimum, and simple integrals"
+      "summary": "Slope of a curve, rules, tangents, and maximum and minimum"
+    },
+    "integrals": {
+      "name": "Integrals and area",
+      "summary": "Antiderivatives, definite integrals, and the area between graphs"
     },
     "lines-angles": {
       "name": "Lines and angles",

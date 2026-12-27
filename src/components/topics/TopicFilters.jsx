@@ -1,18 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { EXAMS } from '../../config/exams.js';
-import { TOPIC_CATEGORIES, TOPICS } from '../../config/topics.js';
 import { getCategoryName } from '../../i18n/index.js';
-import { getDirections, isTextKey, NO_TOPIC_FILTERS } from '../../services/topic-list.js';
+import { getDirections, isTextKey } from '../../services/topic-list.js';
 import { Field } from '../Field.jsx';
 import { Select } from '../Select.jsx';
 
-const USED_CATEGORIES = TOPIC_CATEGORIES.filter((id) => TOPICS.some(({ category }) => category === id));
-
 /** `columns` is the list of columns of the table: { key, title, canSort }. */
-export function TopicFilters({ filters, onChange, sort, onSort, columns }) {
+export function TopicFilters({ exam, filters, onChange, sort, onSort, columns }) {
   const { t, i18n } = useTranslation();
   const change = (changes) => onChange({ ...filters, ...changes });
-  const categories = USED_CATEGORIES.map((id) => ({ id, name: getCategoryName(id, i18n.language) }));
+  const categories = exam.groups.map(({ category }) => ({
+    id: category,
+    name: getCategoryName(category, i18n.language),
+  }));
 
   return (
     <div className="topic-filters">
@@ -23,14 +22,6 @@ export function TopicFilters({ filters, onChange, sort, onSort, columns }) {
           placeholder={t('topicList.searchPlaceholder')}
           value={filters.search}
           onChange={(event) => change({ search: event.target.value })}
-        />
-      </Field>
-      <Field label={t('topicList.exam')}>
-        <Select
-          value={filters.exam}
-          allLabel={t('topicList.allExams')}
-          items={EXAMS}
-          onChange={(exam) => change({ exam })}
         />
       </Field>
       <Field label={t('topicList.category')}>
@@ -44,11 +35,6 @@ export function TopicFilters({ filters, onChange, sort, onSort, columns }) {
       <Field label={t('topicList.sort')} className="is-sort">
         <SortSelect sort={sort} onSort={onSort} columns={columns} />
       </Field>
-      {Object.values(filters).some(Boolean) && (
-        <button type="button" className="link-button" onClick={() => onChange(NO_TOPIC_FILTERS)}>
-          {t('filters.clear')}
-        </button>
-      )}
     </div>
   );
 }

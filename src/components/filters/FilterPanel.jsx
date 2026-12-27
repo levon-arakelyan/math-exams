@@ -1,25 +1,22 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ICONS } from '../../config/icons.js';
+import { findAnyExam } from '../../config/all-exams.js';
+import { DEFAULT_TOPIC_SORT } from '../../config/constants.js';
 import { getTopicName } from '../../i18n/index.js';
 import { NO_FILTERS } from '../../services/filters.js';
+import { getExamTopics, sortTopics } from '../../services/topic-list.js';
 import { Field } from '../Field.jsx';
+import { Select } from '../Select.jsx';
 import { ExerciseFilters } from './ExerciseFilters.jsx';
 import { QuestionFilters } from './QuestionFilters.jsx';
 
 export function FilterPanel({ id, exam, questions, filters, onChange }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const change = (changes) => onChange({ ...filters, ...changes });
 
   return (
     <aside id={id} className="filters" lang={exam.language} aria-label={t('filters.title')}>
       <div className="filter-list">
-        {filters.topicId && (
-          <TopicFilter
-            name={getTopicName(filters.topicId, i18n.language)}
-            onRemove={() => change({ topicId: null })}
-          />
-        )}
         <Field label={t('filters.search')}>
           <input
             type="search"
@@ -29,6 +26,11 @@ export function FilterPanel({ id, exam, questions, filters, onChange }) {
             onChange={(event) => change({ search: event.target.value })}
           />
         </Field>
+        <TopicFilter
+          examId={exam.id}
+          topicId={filters.topicId}
+          onChange={(topicId) => change({ topicId })}
+        />
         {exam.hasExercises ? (
           <ExerciseFilters exam={exam} filters={filters} change={change} />
         ) : (
@@ -44,21 +46,23 @@ export function FilterPanel({ id, exam, questions, filters, onChange }) {
   );
 }
 
-/** Shown only while the questions are limited to a topic, after following a practice link. */
-function TopicFilter({ name, onRemove }) {
-  const { t } = useTranslation();
+/** The topics of the exam from the first letter to the last, as in the list of topics. */
+function TopicFilter({ examId, topicId, onChange }) {
+  const { t, i18n } = useTranslation();
+  const { language } = i18n;
+  const topics = useMemo(
+    () => sortTopics(getExamTopics(findAnyExam(examId)), DEFAULT_TOPIC_SORT, null, language),
+    [examId, language],
+  );
   return (
-    <div className="field">
-      <span className="field-label">{t('filters.topic')}</span>
-      <button
-        type="button"
-        className="topic-filter"
-        aria-label={t('filters.removeTopic', { topic: name })}
-        onClick={onRemove}
-      >
-        <span>{name}</span>
-        <FontAwesomeIcon icon={ICONS.REMOVE} />
-      </button>
-    </div>
+    <Field label={t('filters.topic')}>
+      <Select
+        isWrapping
+        value={topicId}
+        allLabel={t('filters.all')}
+        items={topics.map(({ id }) => ({ id, name: getTopicName(id, language) }))}
+        onChange={onChange}
+      />
+    </Field>
   );
 }

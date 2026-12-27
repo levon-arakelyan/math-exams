@@ -1,15 +1,25 @@
 import { createBrowserRouter } from 'react-router';
-import { ROUTES } from './config/routes.js';
+import { ATESTAVORUM_ID } from './config/atestavorum.js';
+import { MIASNAKAN_ID } from './config/exams.js';
+import { OLD_ROUTES, ROUTES } from './config/routes.js';
 import { AtestavorumPage } from './pages/AtestavorumPage.jsx';
 import { AtestavorumTestPage } from './pages/AtestavorumTestPage.jsx';
+import { AtestavorumTopicPage } from './pages/AtestavorumTopicPage.jsx';
+import { DefaultPage } from './pages/DefaultPage.jsx';
+import { ExamHomePage } from './pages/ExamHomePage.jsx';
 import { ExamPage } from './pages/ExamPage.jsx';
+import { ExamSwitch } from './pages/ExamSwitch.jsx';
 import { ExamTopicPage } from './pages/ExamTopicPage.jsx';
 import { Layout } from './pages/Layout.jsx';
-import { DefaultPage } from './pages/DefaultPage.jsx';
 import { LessonPage } from './pages/LessonPage.jsx';
+import { OldAddressPage } from './pages/OldAddressPage.jsx';
 import { TestPage } from './pages/TestPage.jsx';
 import { TestsPage } from './pages/TestsPage.jsx';
 import { TopicsPage } from './pages/TopicsPage.jsx';
+
+const testsPages = { [MIASNAKAN_ID]: <TestsPage />, [ATESTAVORUM_ID]: <AtestavorumPage /> };
+const testPages = { [MIASNAKAN_ID]: <TestPage />, [ATESTAVORUM_ID]: <AtestavorumTestPage /> };
+const topicQuestionsPages = { [ATESTAVORUM_ID]: <AtestavorumTopicPage /> };
 
 /** GitHub Pages opens every address through 404.html, a copy of index.html made in deploy.yml. */
 export const router = createBrowserRouter(
@@ -17,14 +27,17 @@ export const router = createBrowserRouter(
     {
       element: <Layout />,
       children: [
-        { path: ROUTES.TESTS, element: <TestsPage /> },
-        { path: ROUTES.TEST, element: <TestPage /> },
-        { path: ROUTES.ATESTAVORUM, element: <AtestavorumPage /> },
-        { path: ROUTES.ATESTAVORUM_TEST, element: <AtestavorumTestPage /> },
+        { path: ROUTES.EXAM, element: <ExamHomePage /> },
+        { path: ROUTES.QUESTIONS, element: <ExamPage /> },
+        {
+          path: ROUTES.TOPIC_QUESTIONS,
+          element: <ExamSwitch pages={topicQuestionsPages} fallback={<ExamTopicPage />} />,
+        },
+        { path: ROUTES.TESTS, element: <ExamSwitch pages={testsPages} /> },
+        { path: ROUTES.TEST, element: <ExamSwitch pages={testPages} /> },
         { path: ROUTES.TOPICS, element: <TopicsPage /> },
         { path: ROUTES.LESSON, element: <LessonPage /> },
-        { path: ROUTES.EXAM, element: <ExamPage /> },
-        { path: ROUTES.EXAM_TOPIC, element: <ExamTopicPage /> },
+        ...Object.values(OLD_ROUTES).map((path) => ({ path, element: <OldAddressPage /> })),
         { path: '*', element: <DefaultPage /> },
       ],
     },

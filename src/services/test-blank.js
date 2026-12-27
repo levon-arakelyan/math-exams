@@ -1,4 +1,5 @@
 import {
+  BLANK,
   BLANK_SECTIONS,
   CORRECTIONS,
   QUESTION_TYPE,
@@ -10,7 +11,7 @@ import {
  * The marks on an answer blank are an object. Its keys are '12' for a question, '45.1' for a
  * statement and 'choice-0' for a correction. A correction is { target, value }, where `target` are
  * the digits of the corrected question, and a part that isn't written is ''. All other marks are
- * strings.
+ * strings. A number has a space for every empty box: '25 ' or ' 25'.
  */
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -37,9 +38,16 @@ const isCorrection = (key) => CORRECTION_KEYS.includes(key);
 
 const getCorrectionType = (key) => key.split('-')[0];
 
+/** The number without the empty boxes around it, or '' if it has an empty box between its digits. */
+function readNumber(text) {
+  const number = text.trim();
+  return number.includes(BLANK.EMPTY_DIGIT) ? '' : number;
+}
+
 /** The question that a correction is about, or null if there is no such question of its type. */
-function findTarget(key, { target }) {
+function findTarget(key, correction) {
   const type = getCorrectionType(key);
+  const target = readNumber(correction.target);
   // '07' and '7' are question 7.
   const targetKey =
     type === QUESTION_TYPE.STATEMENTS
@@ -53,31 +61,32 @@ const EMPTY_CORRECTION = { target: '', value: '' };
 /** A correction with only the parts that are written. */
 export const getCorrection = (marks, key) => ({ ...EMPTY_CORRECTION, ...marks[key] });
 
+/** If everything that is already written stays the same */
+const keepsWritten = (written, value) =>
+  [...written.padStart(value.length, BLANK.EMPTY_DIGIT)].every(
+    (sign, i) => sign === BLANK.EMPTY_DIGIT || sign === value[i],
+  );
+
 /**
- * Marks one place on the blank: a question, or with `part` one part of a correction. The mark is
- * final if it `isDone`, which a number isn't while it is typed. Returns the changed
- * { marks, drafts }.
+ * Marks one place on the blank: a question, or with `part` one part of a correction. What is written
+ * is final, so a number can only get more digits. Returns the changed marks.
  */
-export function changeMark({ marks, drafts }, { key, part }, value, isDone) {
-  const isWritten = part ? getCorrection(marks, key)[part] !== '' : key in marks;
-  if (isWritten) return { marks, drafts };
-  const put = (all, text) => ({
-    ...all,
-    [key]: part ? { ...getCorrection(all, key), [part]: text } : text,
-  });
-  if (!isDone || value === '') return { marks, drafts: put(drafts, value) };
-  return { marks: put(marks, value), drafts: put(drafts, '') };
+export function changeMark(marks, { key, part }, value) {
+  const written = (part ? getCorrection(marks, key)[part] : marks[key]) ?? '';
+  if (!keepsWritten(written, value)) return marks;
+  return { ...marks, [key]: part ? { ...getCorrection(marks, key), [part]: value } : value };
 }
 
-/** Makes everything final that was still being typed. Returns the changed { marks, drafts }. */
-export function confirmDrafts(blank) {
-  const places = Object.entries(blank.drafts).flatMap(([key, draft]) =>
+/** The marks of a session. In older ones, numbers that were being typed are saved as `drafts`. */
+export function getMarks({ marks, drafts = {} }) {
+  const places = Object.entries(drafts).flatMap(([key, draft]) =>
     isCorrection(key)
       ? Object.entries(draft).map(([part, value]) => [{ key, part }, value])
       : [[{ key }, draft]],
   );
-  const { marks } = places.reduce((all, [place, value]) => changeMark(all, place, value, true), blank);
-  return { marks, drafts: {} };
+  return places
+    .filter(([, value]) => value !== '')
+    .reduce((all, [place, value]) => changeMark(all, place, value), marks);
 }
 
 /** Changes a note in the booklet. An empty one is removed. */
@@ -88,22 +97,22 @@ export function changeNote(notes, key, value) {
 
 /** The corrections that count, as pairs: [key of the correction, key of the question]. */
 const getCorrections = (marks) =>
-  CORRECTION_KEYS.filter((key) => getCorrection(marks, key).value !== '')
-    .map((key) => [key, findTarget(key, marks[key])])
+  CORRECTION_KEYS.filter((key) => readNumber(getCorrection(marks, key).value) !== '')
+    .map((key) => [key, findTarget(key, getCorrection(marks, key))])
     .filter(([, target]) => target !== null);
 
-/** How many corrections were started but don't count: without an answer or with a wrong number. */
+/** How many corrections were started but don't count, because a part of them is missing or wrong. */
 export const countUselessCorrections = (marks) =>
   CORRECTION_KEYS.filter((key) => key in marks).length - getCorrections(marks).length;
 
-/** What counts at the end: { '12': '3', '45.1': 'true' }. */
+/** What counts at the end: { '12': '3', '45.1': 'true' }. Numbers that aren't valid are left out. */
 export function getFinalAnswers(marks) {
   const answers = Object.fromEntries(
-    ANSWER_KEYS.filter((key) => key in marks).map((key) => [key, marks[key]]),
+    ANSWER_KEYS.map((key) => [key, readNumber(marks[key] ?? '')]).filter(([, answer]) => answer),
   );
   // Of two corrections of one question the last one counts. It can also be the only answer.
   getCorrections(marks).forEach(([key, target]) => {
-    answers[target] = marks[key].value;
+    answers[target] = readNumber(marks[key].value);
   });
   return answers;
 }

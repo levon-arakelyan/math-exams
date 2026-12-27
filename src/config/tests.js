@@ -40,7 +40,7 @@ const PAST_EXAMS = [
   { year: 2013, month: null, variants: [1, 2], oldNumbers: OLD_NUMBERS },
 ];
 
-/** `id` is also the address (/tests/2026-june-1). */
+/** `id` is also the address (/miasnakan/tests/2026-june-1). */
 export const TESTS = PAST_EXAMS.flatMap(({ year, month, variants, oldNumbers }) =>
   variants.map((variant) => {
     const id = [year, month, variant].filter(Boolean).join('-');
@@ -83,6 +83,8 @@ export const NOT_DIGITS = /\D/g;
 export const BLANK = {
   /** Short answers are whole numbers from 0 to 999. */
   ANSWER_DIGITS: 3,
+  /** An empty box of a number */
+  EMPTY_DIGIT: ' ',
   /** Boxes for the number of a corrected question. A statement also has its own number: 451 is 45.1. */
   TARGET_DIGITS: {
     [QUESTION_TYPE.CHOICE]: 2,

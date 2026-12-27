@@ -1,8 +1,10 @@
 import { LANGUAGE } from './constants.js';
 import { ACT_DOMAINS, MIASNAKAN_DOMAINS, SAT_DOMAINS } from './taxonomy.js';
 
+export const MIASNAKAN_ID = 'miasnakan';
+
 /**
- * The sections of the app, in menu order. `id` is also the address (/act), `dataDir` holds the
+ * The exams with a question bank, in menu order. `id` is also the address (/act), `dataDir` holds the
  * exam's questions.json, `printTitle` is the heading and file name of its PDF, and `language` is
  * the language of its page. Questions are never translated. With `hasExercises`,
  * questions are grouped into exercises: these are counted instead of questions and found by the
@@ -28,7 +30,7 @@ export const EXAMS = [
     hasExercises: false,
   },
   {
-    id: 'miasnakan',
+    id: MIASNAKAN_ID,
     name: 'Միասնական',
     dataDir: 'data/miasnakan',
     domains: MIASNAKAN_DOMAINS,

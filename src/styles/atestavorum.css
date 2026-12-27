@@ -1,120 +1,624 @@
-/* Tests for the qualification of teachers. Shares most of its look with tests.css. */
-.paper {
-  scroll-margin-top: var(--height-test-bar);
+/* Tests for the qualification of teachers. The bar above them is in tests.css. */
+
+/* As tall as the window, or as its half next to the blackboard. Its own width decides how many
+   squares are in a row and where the answers are, so the open blackboard counts too. */
+section.paper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--width-paper);
+  min-height: 0;
+  margin-inline: auto;
+  container: paper / inline-size;
 }
 
-.question-numbers {
-  position: relative;
+.paper-scroll {
   display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.paper-panel,
+.paper-card {
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+/* The numbers */
+.paper-panel {
+  display: grid;
   flex: none;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.paper-panel-head {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.paper-filters {
+  display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-5);
-  border-bottom: var(--border) solid var(--color-line);
 }
 
-.question-numbers > .jump {
-  width: var(--size-control-narrow);
-  height: var(--size-control-narrow);
-  font-size: var(--text-sm);
+.paper-filter {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--size-control-narrow);
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  background: none;
+  border: var(--border) solid transparent;
   border-radius: var(--radius-sm);
 }
 
-.jump.is-answered {
+.paper-filter:hover:enabled {
+  background: var(--color-paper);
+}
+
+.paper-filter:disabled {
+  color: inherit;
+}
+
+.paper-filter[aria-pressed="true"],
+.paper-filter[aria-pressed="true"]:hover {
   color: var(--color-accent-dark);
   background: var(--color-accent-soft);
   border-color: var(--color-accent);
 }
 
-/* Only an outline, so that the color still shows if the question is answered or correct. */
-.question-numbers > .jump[aria-current] {
+.paper-filter-count {
+  padding: 0 var(--space-2);
   font-weight: var(--weight-bold);
-  outline: var(--border-strong) solid var(--color-accent);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-grid);
+  border-radius: var(--radius-sm);
 }
 
-/* The pointer stays on a number after a click and must not hide the result. */
-.question-numbers > .is-correct:hover:enabled {
+.paper-score {
+  display: flex;
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-score > div {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.paper-score > div + div {
+  margin-left: var(--space-4);
+  padding-left: var(--space-4);
+  border-left: var(--border) solid var(--color-line);
+}
+
+.paper-score dd {
+  margin: 0;
+}
+
+.paper-score strong {
+  color: var(--color-ink);
+  font-size: var(--text-md);
+}
+
+.question-numbers {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.question-square {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: var(--size-question-square);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.question-square > svg {
+  font-size: var(--text-question-mark);
+}
+
+.question-square:hover {
+  border-color: var(--color-line-strong);
+}
+
+/* Only during the test. Green and red are for the result. */
+.question-square.is-answered {
+  color: var(--color-accent-dark);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-line);
+}
+
+.question-square.is-correct {
+  color: var(--color-correct);
+  background: var(--color-correct-soft);
+  border-color: var(--color-correct-line);
+}
+
+.question-square.is-incorrect {
+  color: var(--color-incorrect);
+  background: var(--color-incorrect-soft);
+  border-color: var(--color-incorrect-line);
+}
+
+/* Inside the square, so that its neighbors and the edge of the panel don't cover it */
+.question-square[aria-current] {
+  font-weight: var(--weight-bold);
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 var(--border) var(--color-accent);
+}
+
+/* The question. It fills the free height, and a longer one makes the page scroll. */
+.paper-card {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.paper-card-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+}
+
+.paper-card-head > h2 {
+  margin-right: auto;
+  font-size: var(--text-md);
+}
+
+.paper-badge {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-ink-soft);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  background: var(--color-paper);
+  border-radius: var(--radius-full);
+}
+
+.paper-badge.is-correct {
+  color: var(--color-correct);
   background: var(--color-correct-soft);
 }
 
-.question-numbers > .is-incorrect:hover:enabled {
+.paper-badge.is-incorrect {
+  color: var(--color-incorrect);
   background: var(--color-incorrect-soft);
 }
 
-.paper .question-result {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
+.paper-card-body {
+  display: grid;
+  gap: var(--space-5);
 }
 
-.paper .question-result.is-correct {
+.paper-text,
+.paper-answer {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+.paper-condition {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  font-weight: var(--weight-medium);
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.paper-condition > .hint {
+  font-weight: normal;
+}
+
+/* The answers */
+.paper-options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The circle, the number and the text, with the note below the text */
+.paper-option {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  padding: var(--space-3);
+  color: inherit;
+  text-align: left;
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration), border-color var(--duration);
+}
+
+.paper-option:hover:enabled {
+  border-color: var(--color-line-strong);
+}
+
+.paper-option.is-chosen {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.paper-option.is-correct {
+  background: var(--color-correct-soft);
+  border-color: var(--color-correct-line);
+}
+
+.paper-option.is-incorrect {
+  background: var(--color-incorrect-soft);
+  border-color: var(--color-incorrect-line);
+}
+
+.paper-option-mark {
+  display: grid;
+  place-items: center;
+  width: var(--size-option-mark);
+  height: var(--size-option-mark);
+  color: var(--color-surface);
+  font-size: var(--text-question-mark);
+  border: var(--border) solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+}
+
+.paper-option[aria-pressed="true"] > .paper-option-mark {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.paper-option[aria-pressed="true"].is-correct > .paper-option-mark {
+  background: var(--color-correct);
+  border-color: var(--color-correct);
+}
+
+.paper-option[aria-pressed="true"].is-incorrect > .paper-option-mark {
+  background: var(--color-incorrect);
+  border-color: var(--color-incorrect);
+}
+
+.paper-option-number {
+  font-size: var(--text-reading);
+  font-weight: var(--weight-medium);
+}
+
+.paper-option-note {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 3;
+  gap: 0 var(--space-3);
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.is-correct > .paper-option-note {
   color: var(--color-correct);
 }
 
-.paper .question-result.is-incorrect {
+.is-incorrect > .paper-option-note {
   color: var(--color-incorrect);
 }
 
+.paper-input.is-correct {
+  color: var(--color-correct);
+  background: var(--color-correct-soft);
+  border-color: var(--color-correct-line);
+}
+
+.paper-input.is-incorrect {
+  color: var(--color-incorrect);
+  background: var(--color-incorrect-soft);
+  border-color: var(--color-incorrect-line);
+}
+
+.paper-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--color-paper);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.paper-comparison dt {
+  color: var(--color-ink-soft);
+  font-size: var(--text-xs);
+}
+
+.paper-comparison dd {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+/* Always at the bottom */
 .paper-steps {
   display: flex;
   flex: none;
   gap: var(--space-3);
+  align-items: center;
   justify-content: space-between;
-  padding: var(--space-3) var(--space-5);
-  border-top: var(--border) solid var(--color-line);
+  margin-block: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
 }
 
-/* Down to the end of the window: the task scrolls between the numbers and the buttons. */
-@media screen {
-  .paper > .card {
+.paper-steps > .hint {
+  white-space: nowrap;
+}
+
+.paper-steps > .button,
+.paper-back {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+}
+
+.paper-back {
+  color: inherit;
+}
+
+.paper-time {
+  margin: 0;
+}
+
+/* Container queries can't read custom properties. */
+@container paper (width >= 36rem) {
+  .question-numbers {
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+  }
+}
+
+/* Wide enough for the answers next to the question. Each of the two scrolls on its own. */
+@container paper (width >= 52rem) {
+  .question-numbers {
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+  }
+
+  .paper-card {
+    flex: 1 0 var(--height-min-paper);
+    min-height: 0;
+    padding: var(--space-5);
+    contain: size;
+  }
+
+  .paper-card-head > h2 {
+    font-size: var(--text-lg);
+  }
+
+  .paper-card-body {
     flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     min-height: 0;
   }
 
-  /* The drawing of the answer blank has a `paper` too. */
-  #root:has(> .is-running .practice.paper) {
+  .paper-text,
+  .paper-answer {
+    overflow-y: auto;
+  }
+
+  .paper-answer {
+    padding-inline: var(--space-5) var(--space-2);
+    border-left: var(--border) solid var(--color-line);
+  }
+}
+
+@container paper (width >= 78rem) {
+  .question-numbers {
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+  }
+}
+
+/* Only the parts of the page scroll, on phones too. */
+@media screen {
+  #root:has(> .is-running section.paper) {
     display: flex;
     flex-direction: column;
     height: 100dvh;
     min-height: var(--height-min-exam);
   }
 
-  .layout.is-running:has(.practice.paper) {
+  .layout.is-running:has(section.paper) {
     flex: 1;
     grid-template-rows: auto minmax(0, 1fr);
+    width: 100%;
     min-height: 0;
-  }
-
-  /* With the points above it, the page can be higher than the window. */
-  #root:has(.test-result > .paper) {
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-  }
-
-  .layout:has(> .test-result > .paper),
-  .test-result:has(> .paper) {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-  }
-
-  /* A long task must not make it higher. */
-  .test-result > .paper {
-    flex: 1;
-    min-height: var(--height-min-paper);
-    contain: size;
+    padding-bottom: 0;
   }
 }
 
 @media (max-width: 48rem) {
-  .question-numbers {
-    flex-wrap: nowrap;
-    padding-inline: var(--space-4);
-    overflow-x: auto;
+  .paper-time {
+    flex: 1;
+    font-size: var(--text-xs);
   }
 
+  .paper-filter,
+  .paper-badge {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .paper-filter-count {
+    padding-inline: var(--space-1);
+  }
+
+  .paper-card-head {
+    column-gap: var(--space-2);
+  }
+
+  .paper-card-head > .hint {
+    font-size: var(--text-xs);
+  }
+
+  /* So both buttons and the number fit in one line */
   .paper-steps {
-    padding-inline: var(--space-4);
+    gap: var(--space-1);
+  }
+
+  .paper-steps > .button {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* A finished test in the list */
+.result-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.result-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.result-card-head > h3 {
+  font: var(--weight-bold) var(--text-md) / var(--leading) var(--font-body);
+}
+
+.result-card-badge {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-correct);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  background: var(--color-correct-soft);
+  border-radius: var(--radius-full);
+}
+
+.result-card-badge::before {
+  width: var(--size-badge-dot);
+  height: var(--size-badge-dot);
+  background: currentcolor;
+  border-radius: var(--radius-full);
+  content: "";
+}
+
+.result-card-score {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.result-card-score > div + div {
+  padding-left: var(--space-5);
+  border-left: var(--border) solid var(--color-line);
+}
+
+.result-card-score dt {
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.result-card-score dd {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.result-card-score strong {
+  color: var(--color-accent);
+  font-size: var(--text-score);
+  line-height: var(--leading-tight);
+}
+
+.result-card-score small {
+  font-size: var(--text-xl);
+}
+
+.result-card-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* The look of a main button is only for buttons, not for links. */
+.result-card-buttons > a {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: center;
+  color: var(--color-surface);
+  text-decoration: none;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.result-card-buttons > a:hover {
+  background: var(--color-accent-dark);
+}
+
+@media (max-width: 48rem) {
+  .result-card {
+    padding: var(--space-4);
+  }
+
+  .result-card-score > div + div {
+    padding-left: var(--space-4);
+  }
+
+  .result-card-score strong {
+    font-size: var(--text-xl);
+  }
+
+  .result-card-score small {
+    font-size: var(--text-md);
+  }
+
+  .result-card-score dd {
+    font-size: var(--text-md);
+  }
+
+  .result-card-buttons {
+    display: grid;
+  }
+
+  .result-card-buttons > a {
+    gap: var(--space-2);
   }
 }

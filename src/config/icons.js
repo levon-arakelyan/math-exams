@@ -4,10 +4,14 @@ import {
   faAngleRight,
   faAnglesLeft,
   faAnglesRight,
+  faBookOpen,
   faBars,
   faCalculator,
+  faArrowLeftLong,
   faArrowPointer,
+  faArrowRightLong,
   faChalkboard,
+  faCheck,
   faDivide,
   faDownload,
   faEllipsis,
@@ -16,6 +20,7 @@ import {
   faFileLines,
   faFont,
   faGrip,
+  faListCheck,
   faMinus,
   faPencil,
   faPercent,
@@ -23,14 +28,16 @@ import {
   faSort,
   faSortDown,
   faSortUp,
+  faStopwatch,
   faRotateLeft,
   faRotateRight,
   faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
+import { SECTION } from './all-exams.js';
 import { TOOL } from './blackboard.js';
 import { KEY } from './calculator.js';
-import { SORT_DIRECTION } from './constants.js';
+import { SORT_DIRECTION, STATUS } from './constants.js';
 
 export const ICONS = {
   MENU: faBars,
@@ -38,12 +45,24 @@ export const ICONS = {
   PREVIOUS: faAngleLeft,
   NEXT: faAngleRight,
   LAST: faAnglesRight,
+  STEP_BACK: faArrowLeftLong,
+  STEP_FORWARD: faArrowRightLong,
+  STATUS: {
+    [STATUS.CORRECT]: faCheck,
+    [STATUS.INCORRECT]: faXmark,
+    [STATUS.UNANSWERED]: faMinus,
+  },
   MORE: faEllipsis,
   REMOVE: faXmark,
   OPEN: faAngleDown,
   DOWNLOAD: faDownload,
   CALCULATOR: faCalculator,
   DRAG: faGrip,
+  SECTIONS: {
+    [SECTION.QUESTIONS]: faListCheck,
+    [SECTION.TESTS]: faStopwatch,
+    [SECTION.TOPICS]: faBookOpen,
+  },
   /** On the keys of the calculator. Its screen shows the last one until another key is pressed. */
   SIGNS: {
     [KEY.DIVIDE]: faDivide,

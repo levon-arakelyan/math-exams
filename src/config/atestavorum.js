@@ -1,4 +1,7 @@
-import { LANGUAGE } from './constants.js';
+import { LANGUAGE, STATUS } from './constants.js';
+
+/** A part of addresses, and of the names under which answers are saved. */
+export const ATESTAVORUM_ID = 'atestavorum';
 
 const TESTS_DIR = 'data/atestavorum';
 const YEARS = [2026, 2025, 2024, 2023, 2022];
@@ -13,12 +16,26 @@ export const ATESTAVORUM_TESTS = YEARS.map((year) => ({
 export const findAtestavorumTest = (id) => ATESTAVORUM_TESTS.find((test) => test.id === id) ?? null;
 
 /** An attempt is saved under this name, so it is never mixed up with an exam of the same year. */
-export const getSessionId = (testId) => `atestavorum-${testId}`;
+export const getSessionId = (testId) => `${ATESTAVORUM_ID}-${testId}`;
 
 /** Their time and tools are the same as in the real exams (TEST_TIME and TEST_TOOLS in tests.js). */
 export const ATESTAVORUM = {
+  NAME: 'Կամավոր ատեստավորում',
+  DATA_DIR: TESTS_DIR,
   LANGUAGE: LANGUAGE.ARMENIAN,
   QUESTIONS: 60,
   MAX_TYPED_LENGTH: 10,
   PERCENT: 100,
+  PERCENT_DECIMALS: 2,
+};
+
+/** What a question can be during the test, when it is not known yet if the answer is right. */
+export const PAPER_STATUS = { ANSWERED: 'answered', UNANSWERED: STATUS.UNANSWERED };
+
+/** The filter that shows everything. The others are the statuses below. */
+export const ALL_QUESTIONS = 'all';
+
+export const PAPER_FILTERS = {
+  RUN: [PAPER_STATUS.ANSWERED, PAPER_STATUS.UNANSWERED],
+  RESULT: [STATUS.CORRECT, STATUS.INCORRECT, STATUS.UNANSWERED],
 };

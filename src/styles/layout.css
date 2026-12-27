@@ -56,6 +56,89 @@
   background: var(--color-accent-soft);
 }
 
+/* The parts of the open exam, right below the header */
+.section-links {
+  display: flex;
+  gap: var(--space-5);
+  padding: 0 var(--space-5);
+  background: var(--color-surface);
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.section-links a {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control-narrow);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  border-block: var(--border-strong) solid transparent;
+}
+
+.section-links a:hover {
+  color: var(--color-ink);
+}
+
+.section-links a[aria-current] {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+/* The page of an exam: a card for each of its parts */
+.layout.is-exam-home {
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.section-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--width-section-card)), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-card {
+  display: flex;
+  gap: var(--space-4);
+  align-items: start;
+  height: 100%;
+  padding: var(--space-5);
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.section-card:hover {
+  border-color: var(--color-accent);
+}
+
+.section-card > svg {
+  flex: none;
+  width: var(--size-section-icon);
+  height: var(--size-section-icon);
+  color: var(--color-accent);
+}
+
+.section-text {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.section-text > strong {
+  font-size: var(--text-lg);
+}
+
+.section-count {
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+
 .progress {
   color: var(--color-ink-soft);
   font-variant-numeric: tabular-nums;
@@ -298,7 +381,8 @@
     padding: var(--space-4);
   }
 
-  .topbar {
+  .topbar,
+  .section-links {
     padding-inline: var(--space-4);
   }
 }

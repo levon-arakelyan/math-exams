@@ -17,7 +17,7 @@ export const MarkColumn = ({ name, mark, rows, x, y, step }) =>
       aria-label={`${name}, ${label}`}
       aria-pressed={mark.value === value}
       disabled={!mark.onMark || mark.value !== ''}
-      onClick={() => mark.onMark(value, true)}
+      onClick={() => mark.onMark(value)}
     >
       {mark.value === value && <FontAwesomeIcon icon={ICONS.REMOVE} />}
     </button>

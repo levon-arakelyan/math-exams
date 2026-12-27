@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TEST_LANGUAGE, TEST_TIME, TEST_TOOLS } from '../../config/tests.js';
 import { useBlackboard } from '../../hooks/useBlackboard.js';
@@ -6,9 +6,9 @@ import {
   ANSWER_KEYS,
   changeMark,
   changeNote,
-  confirmDrafts,
   countUselessCorrections,
   getFinalAnswers,
+  getMarks,
 } from '../../services/test-blank.js';
 import { Blackboard } from '../blackboard/Blackboard.jsx';
 import { BlackboardButton } from '../blackboard/BlackboardButton.jsx';
@@ -24,27 +24,21 @@ export function TestRun({ test, name, pages, session, save }) {
   const [pageIndex, setPageIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const board = useBlackboard();
-  // A test that was started before these were saved has none.
-  const { startedAt, marks, drafts = {}, notes = {} } = session;
+  // A test that was started before there were notes has none.
+  const { startedAt, notes = {} } = session;
+  const marks = getMarks(session);
   const endsAt = startedAt + TEST_TIME.DURATION;
 
-  /** What the blank will be if it is handed in now */
-  const final = confirmDrafts({ marks, drafts });
-  const finish = () => save({ ...session, ...final, finishedAt: Math.min(Date.now(), endsAt) });
-  const change = (place, value, isDone) =>
-    save({ ...session, ...changeMark({ marks, drafts }, place, value, isDone) });
-  const note = (key, value) => save({ ...session, notes: changeNote(notes, key, value) });
+  /** The drafts of an older test are among the marks now. */
+  const update = (changes) => save({ ...session, marks, drafts: undefined, ...changes });
+  const finish = () => update({ finishedAt: Math.min(Date.now(), endsAt) });
+  const change = (place, value) => update({ marks: changeMark(marks, place, value) });
+  const note = (key, value) => update({ notes: changeNote(notes, key, value) });
 
-  // A number that was being typed when the page was closed is done too.
-  const confirm = useEffectEvent(() => {
-    if (Object.keys(drafts).length > 0) save({ ...session, ...final });
-  });
-  useEffect(() => confirm(), []);
-
-  const answers = getFinalAnswers(final.marks);
+  const answers = getFinalAnswers(marks);
   const unansweredCount = ANSWER_KEYS.filter((key) => !(key in answers)).length;
   const uncopiedCount = Object.keys(notes).filter((key) => !(key in answers)).length;
-  const uselessCount = countUselessCorrections(final.marks);
+  const uselessCount = countUselessCorrections(marks);
 
   return (
     <main className="layout is-test is-running" lang={TEST_LANGUAGE}>
@@ -63,7 +57,6 @@ export function TestRun({ test, name, pages, session, save }) {
         pageIndex={pageIndex}
         onOpenPage={setPageIndex}
         marks={marks}
-        drafts={drafts}
         onChange={change}
         renderAnswer={(question) => (
           <NoteField question={question} notes={notes} onChange={note} />

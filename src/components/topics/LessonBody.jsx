@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { findExam } from '../../config/exams.js';
 import { DifficultyMeter } from '../DifficultyMeter.jsx';
 import { Markup } from '../Markup.jsx';
-import { ExamBadges } from './ExamBadges.jsx';
 import { LessonSection } from './LessonSection.jsx';
 
 export function LessonBody({ lesson: { idea, rules, examples, mistakes, figures } }) {
@@ -26,7 +24,7 @@ export function LessonBody({ lesson: { idea, rules, examples, mistakes, figures 
         <ul className="mistakes">
           {mistakes.map((mistake, i) => (
             <li key={i}>
-              <Markup source={mistake} figures={figures} />
+              <Markup source={mistake.text} figures={figures} />
             </li>
           ))}
         </ul>
@@ -35,14 +33,10 @@ export function LessonBody({ lesson: { idea, rules, examples, mistakes, figures 
   );
 }
 
-/** `exams` holds the IDs of the exams that need this rule. Without it, the rule is for all of them. */
-function Rule({ title, text, exams, figures }) {
+function Rule({ title, text, figures }) {
   return (
     <div className="lesson-rule">
-      <div className="lesson-rule-head">
-        <h4>{title}</h4>
-        {exams && <ExamBadges exams={exams.map(findExam)} />}
-      </div>
+      <h4>{title}</h4>
       <Markup source={text} figures={figures} />
     </div>
   );

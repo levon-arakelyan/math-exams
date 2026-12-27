@@ -20,23 +20,21 @@ import { toPlace } from './toPlace.js';
 const CHOICE_ROWS = CHOICES.map((value) => ({ value, label: value }));
 
 /**
- * The answer blank of the exam, drawn as in its guide. `marks` are final, and `drafts`
- * are numbers that are being typed. `onChange(place, value, isDone)` changes them (see changeMark).
+ * The answer blank of the exam, drawn as in its guide. `onChange(place, value)` changes its `marks`
+ * (see changeMark).
  * Without `onChange` nothing can be filled in.
  * `onOpen` opens a question in the booklet.
  */
-export function AnswerBlank({ marks, drafts, onChange, onOpen }) {
+export function AnswerBlank({ marks, onChange, onOpen }) {
   const { t } = useTranslation();
-  const shown = { ...drafts, ...marks };
   const statementRows = Object.values(STATEMENT_ANSWER).map((value) => ({
     value,
     label: t(`tests.answers.${value}`),
   }));
 
   const getMark = (key) => ({
-    value: shown[key] ?? '',
-    isInked: key in marks,
-    onMark: onChange && ((value, isDone) => onChange({ key }, value, isDone)),
+    value: marks[key] ?? '',
+    onMark: onChange && ((value) => onChange({ key }, value)),
   });
 
   const renderNumber = (number, x, y, look = '') => (
@@ -70,7 +68,7 @@ export function AnswerBlank({ marks, drafts, onChange, onOpen }) {
   };
 
   const renderShort = ({ from, numberX, x, y: firstY }, number) => {
-    const { value, isInked, onMark } = getMark(String(number));
+    const { value, onMark } = getMark(String(number));
     const y = firstY + (number - from) * SHORT_ROW;
     return (
       <div key={number}>
@@ -80,9 +78,7 @@ export function AnswerBlank({ marks, drafts, onChange, onOpen }) {
           y={y}
           length={BLANK.ANSWER_DIGITS}
           value={value}
-          look={isInked ? 'is-inked' : 'is-draft'}
           label={t('tests.question', { number })}
-          isDisabled={!onMark || isInked}
           onChange={onMark}
         />
       </div>
@@ -120,7 +116,6 @@ export function AnswerBlank({ marks, drafts, onChange, onOpen }) {
             {STATEMENT_BLOCKS.map(renderStatements)}
             <Corrections
               marks={marks}
-              drafts={drafts}
               choiceRows={CHOICE_ROWS}
               statementRows={statementRows}
               onChange={onChange}

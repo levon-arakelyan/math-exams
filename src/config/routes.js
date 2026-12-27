@@ -1,14 +1,25 @@
 /**
- * Addresses of the pages: /sat, /tests, /tests/2026-june-1, /topics, /topics/circles, and /sat/circles, which opens an
- * exam with only the questions about this topic. The tests for teachers are in /atestavorum.
+ * Addresses of the pages. An exam has a page with links to its parts (/sat), and a page for each
+ * part: /sat/questions, /miasnakan/tests and /miasnakan/tests/2026-june-1, /sat/topics and
+ * /sat/topics/circles. /sat/questions/circles opens only the questions about this topic.
  */
 export const ROUTES = {
+  EXAM: '/:examId',
+  QUESTIONS: '/:examId/questions',
+  TOPIC_QUESTIONS: '/:examId/questions/:topicId',
+  TESTS: '/:examId/tests',
+  TEST: '/:examId/tests/:testId',
+  TOPICS: '/:examId/topics',
+  LESSON: '/:examId/topics/:topicId',
+};
+
+/** Addresses from before the parts of an exam had their own. They open the new ones. */
+export const OLD_ROUTES = {
   TESTS: '/tests',
   TEST: '/tests/:testId',
-  ATESTAVORUM: '/atestavorum',
-  ATESTAVORUM_TEST: '/atestavorum/:testId',
   TOPICS: '/topics',
   LESSON: '/topics/:topicId',
-  EXAM: '/:examId',
-  EXAM_TOPIC: '/:examId/:topicId',
+  EXAM_LESSON: '/topics/:examId/:topicId',
+  /** /sat/circles or /atestavorum/2024 */
+  EXAM_PAGE: '/:examId/:pageId',
 };

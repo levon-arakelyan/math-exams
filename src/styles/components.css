@@ -166,25 +166,6 @@
   outline-offset: var(--border-strong);
 }
 
-.topic-filter {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--size-chip);
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-surface);
-  font-size: var(--text-sm);
-  text-align: left;
-  background: var(--color-ink);
-  border: 0;
-  border-radius: var(--radius-full);
-}
-
-.topic-filter:hover {
-  background: var(--color-accent);
-}
-
 .domain + .domain {
   margin-top: var(--space-4);
 }

@@ -5,7 +5,7 @@ export function useLoaded(loader, key) {
   const [result, setResult] = useState({});
 
   useEffect(() => {
-    if (loader.peek(key) !== undefined) return undefined;
+    // Also when it is loaded: it could have arrived after the component was drawn without it.
     let isCurrent = true;
     loader.load(key).then(
       () => isCurrent && setResult({ key }),

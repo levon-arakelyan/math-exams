@@ -60,7 +60,26 @@
   outline-offset: calc(-1 * var(--space-1));
 }
 
-/* The list of all topics */
+/* The questions of the tests for teachers about a topic */
+.topic-practice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.topic-practice-head h2 {
+  font-size: var(--text-lg);
+}
+
+/* Unlike an exam page, it has no filters on the left. */
+.layout.is-exam.is-topic-practice {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The list of topics */
 .topic-filters {
   display: flex;
   flex-wrap: wrap;
@@ -83,10 +102,6 @@
 /* Column titles sort the table, so the menu is only for cards. */
 .topic-filters .is-sort {
   display: none;
-}
-
-.topic-filters .link-button {
-  min-height: var(--size-control);
 }
 
 .topic-table {
@@ -167,12 +182,18 @@
 }
 
 /* The column title already says it. */
-.count-exam {
+.count-title {
   display: none;
 }
 
 /* Phones: each topic is a card. Media queries can't read custom properties. */
 @media (max-width: 48rem) {
+  /* Long Armenian words fit in the narrowest window. */
+  .lesson > h2 {
+    font-size: var(--text-lg);
+    overflow-wrap: break-word;
+  }
+
   .topic-filters .field {
     flex: 1 1 100%;
   }
@@ -237,23 +258,9 @@
     border-radius: var(--radius-sm);
   }
 
-  .count-exam {
+  .count-title {
     display: inline;
   }
-}
-
-.badges {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.badge {
-  padding: var(--space-1) var(--space-3);
-  color: var(--color-accent-dark);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  background: var(--color-accent-soft);
-  border-radius: var(--radius-full);
 }
 
 .text-link {
@@ -281,14 +288,6 @@
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-}
-
-.lesson-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
 }
 
 .lesson-body,
@@ -327,13 +326,6 @@
   border-left: var(--border-strong) solid var(--color-accent);
 }
 
-.lesson-rule-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-
 .example {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -365,28 +357,6 @@
   gap: var(--space-2);
   margin: 0;
   padding-left: var(--space-5);
-}
-
-.practice-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.practice-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-control);
-  padding: var(--space-2) var(--space-4);
-  color: var(--color-surface);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-  background: var(--color-accent);
-  border-radius: var(--radius-sm);
-}
-
-.practice-link:hover {
-  background: var(--color-accent-dark);
 }
 
 .topic-neighbors {

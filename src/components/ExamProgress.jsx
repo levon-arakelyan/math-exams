@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { useMatch } from 'react-router';
 import { findExam } from '../config/exams.js';
+import { ROUTES } from '../config/routes.js';
 import { useLoaded } from '../hooks/useLoaded.js';
 import { useProgress } from '../hooks/useProgress.jsx';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 import { questionLoader } from '../storage/bank.js';
 import { ScreenText } from './ScreenText.jsx';
 
-/** How many questions of the open exam are answered. Other pages don't have it. */
+/** How many questions of the open question bank are answered. Other pages don't have it. */
 export function ExamProgress() {
-  const exam = findExam(useParams().examId);
+  const exam = findExam(useMatch(ROUTES.QUESTIONS)?.params.examId);
   return (
     exam && (
       <LanguageScope language={exam.language}>

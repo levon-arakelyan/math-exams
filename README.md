@@ -59,12 +59,17 @@ In chapter 3, each question is a statement with the options `Ճիշտ է` and `�
 
 ## Edit the lessons
 
-The Topics page is in Armenian and English. The lessons are in `data/topics/topics.hy.json` (Armenian) and
+The topics of each exam are in Armenian and English. The lessons are in `data/topics/topics.hy.json` (Armenian) and
 `data/topics/topics.json` (English). Text uses the same markup as questions, and drawings are SVG files in
 `data/topics/images/`. A drawing with words, decimals, or points has an Armenian copy, such as `parts.hy.svg`.
 
-To add a lesson, write it in both files under the same ID, and add the topic with this ID to
-`src/config/topics.js`, and its name and summary to `topics.json` in both folders of `src/i18n/locales/`. When you change a lesson, change it in both files. Then encrypt, as for
+Each exam has its own topics, and one lesson can be in several exams. A rule, an example, or a mistake with an
+`exams` list, such as `["miasnakan", "atestavorum"]`, is shown only for these exams. Without the list, it is shown
+for every exam of the topic. Keep these lists the same in both files.
+
+To add a lesson, write it in both files under the same ID. Add this ID to `src/config/topics.js`, and to the lists
+of its exams in `src/config/exam-topics.js`. Its name and summary go to `topics.json` in both folders of
+`src/i18n/locales/`, like the names of new categories. When you change a lesson, change it in both files. Then encrypt, as for
 questions. Armenian lessons are written like the Միասնական books: tg, ctg, and arctg, a decimal comma (0,5), and
 points as (2; 3). The buttons and titles of all pages are in
 `common.json` in the same two folders. A text missing in Armenian is shown in English.
@@ -72,6 +77,7 @@ points as (2; 3). The buttons and titles of all pages are in
 The `topics` list of a question holds the IDs of its topics: the main one first, and a second one only if the
 question needs it as much. Questions without this list belong to the topics that name their skill in `topics.js`.
 Add it when a skill covers several topics. The numbers and the practice links of the Topics page use this.
+The questions in `data/atestavorum/` have these lists too.
 
 ## Where things are
 
@@ -87,7 +93,7 @@ Add it when a skill covers several topics. The numbers and the practice links of
 | `src/hooks/` | Your answers, loading, printing, and what pages remember |
 | `src/services/` | Filtering, sorting, answer checking, question markup |
 | `src/storage/` | Reading encrypted files and saving your answers |
-| `src/config/` | Domains, skills, topics, addresses, icons, and all settings |
+| `src/config/` | Domains, skills, topics, addresses, icons, and all settings; what each exam has is in `all-exams.js` |
 | `src/i18n/` | Interface texts in English and Armenian |
 | `src/styles/` | CSS; colors, sizes, and spacing are in `tokens.css` |
 

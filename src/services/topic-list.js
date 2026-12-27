@@ -1,19 +1,45 @@
 import { LANGUAGE, SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
-import { TOPICS } from '../config/topics.js';
+import { findTopic } from '../config/topics.js';
 import { getCategoryName, getTopicName, getTopicSummary } from '../i18n/index.js';
 import { isAboutTopic, splitWords } from './filters.js';
 
 /** Empty values mean "all". */
-export const NO_TOPIC_FILTERS = { search: '', exam: '', category: '' };
+export const NO_TOPIC_FILTERS = { search: '', category: '' };
 
-export const isInExam = (topic, examId) => topic.exams.includes(examId);
+/** The topics of an exam in reading order, each once, with all its categories in this exam. */
+export function getExamTopics({ groups }) {
+  const ids = new Set(groups.flatMap(({ topics }) => topics));
+  return [...ids].map((id) => ({
+    ...findTopic(id),
+    categories: groups.filter(({ topics }) => topics.includes(id)).map(({ category }) => category),
+  }));
+}
+
+export const findExamTopic = (exam, topicId) =>
+  getExamTopics(exam).find(({ id }) => id === topicId) ?? null;
+
+/** The parts of a lesson for an exam. Those without an `exams` list are for all exams. */
+export function getLessonForExam(lesson, examId) {
+  const select = (parts) => parts.filter(({ exams }) => !exams || exams.includes(examId));
+  return {
+    ...lesson,
+    rules: select(lesson.rules),
+    examples: select(lesson.examples),
+    mistakes: select(lesson.mistakes),
+  };
+}
 
 export const countQuestions = (topic, examId, questions) =>
   questions.filter((question) => isAboutTopic(question, topic, examId)).length;
 
 /** The number of questions of an exam by topic ID. */
-export const countByTopic = (examId, questions) =>
-  Object.fromEntries(TOPICS.map((topic) => [topic.id, countQuestions(topic, examId, questions)]));
+export const countByTopic = (exam, questions) =>
+  Object.fromEntries(
+    getExamTopics(exam).map((topic) => [topic.id, countQuestions(topic, exam.id, questions)]),
+  );
+
+export const getCategoryNames = ({ categories }, language) =>
+  categories.map((id) => getCategoryName(id, language)).join(TOPIC_LIST.CATEGORY_SEPARATOR);
 
 const getSearchText = ({ id }) =>
   Object.values(LANGUAGE)
@@ -22,33 +48,32 @@ const getSearchText = ({ id }) =>
     .toLowerCase();
 
 /** Words are looked for in both languages, whichever is shown. */
-export function filterTopics(topics, { search, exam, category }) {
+export function filterTopics(topics, { search, category }) {
   const words = splitWords(search);
   return topics.filter(
     (topic) =>
-      (!exam || isInExam(topic, exam)) &&
-      (!category || topic.category === category) &&
+      (!category || topic.categories.includes(category)) &&
       words.every((word) => getSearchText(topic).includes(word)),
   );
 }
 
-/** Text is sorted by letters. Every other key is the ID of an exam and is sorted by numbers. */
+/** Text is sorted by letters. The other key is the number of questions. */
 const TEXT_OF = {
   [TOPIC_LIST.NAME_KEY]: ({ id }, language) => getTopicName(id, language),
-  [TOPIC_LIST.CATEGORY_KEY]: ({ category }, language) => getCategoryName(category, language),
+  [TOPIC_LIST.CATEGORY_KEY]: getCategoryNames,
 };
 export const isTextKey = (key) => key in TEXT_OF;
 
 /**
- * `counts` holds the numbers of questions by exam and topic ID. Letters follow the alphabet of the
+ * `counts` holds the numbers of questions by topic ID. Letters follow the alphabet of the
  * language, and equal topics are always listed from the first letter to the last. Without a sort,
- * topics keep the order of topics.js.
+ * topics keep their reading order.
  */
 export function sortTopics(topics, sort, counts, language) {
   if (!sort) return topics;
   const compareText = (textOf) => (a, b) =>
     textOf(a, language).localeCompare(textOf(b, language), language);
-  const getCount = ({ id }) => counts[sort.key]?.[id] ?? 0;
+  const getCount = ({ id }) => counts?.[id] ?? 0;
   const compareNames = compareText(TEXT_OF[TOPIC_LIST.NAME_KEY]);
   const compare = isTextKey(sort.key)
     ? compareText(TEXT_OF[sort.key])
