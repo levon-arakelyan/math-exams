@@ -34,7 +34,7 @@ export function TopicsPage() {
 function Topics({ exam }) {
   const { t, i18n } = useTranslation();
   const [filters, setFilters] = usePageState(`topicFilters-${exam.id}`, NO_TOPIC_FILTERS);
-  const [sort, setSort] = usePageState(`topicSort-${exam.id}`, exam.topicSort);
+  const [sort, setSort] = usePageState(`topicSort-${exam.id}`, null);
   const { data: questions } = useLoaded(questionLoader, exam.dataDir);
   const counts = useMemo(() => questions && countByTopic(exam, questions), [exam, questions]);
 

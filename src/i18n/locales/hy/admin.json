@@ -74,7 +74,6 @@
   },
   "sections": { "topics": "Թեմաներ և ենթաթեմաներ", "questions": "Հարցեր" },
   "structure": {
-    "sortedByName": "Կայքում այս քննության թեմաները դասավորված են ըստ անվանման, ուստի աշակերտները այստեղի հերթականությունը չեն տեսնում։",
     "questions_one": "{{count}} հարց",
     "questions_other": "{{count}} հարց",
     "sharedWith": "Նաև այստեղ՝ {{exams}}",

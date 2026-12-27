@@ -1,9 +1,7 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { findAnyExam } from '../../config/all-exams.js';
 import { getCategoryName, getTopicName } from '../../services/topic-structure.js';
 import { NO_FILTERS } from '../../services/filters.js';
-import { getSortedGroups } from '../../services/topic-list.js';
 import { Field } from '../Field.jsx';
 import { Select } from '../Select.jsx';
 import { ExerciseFilters } from './ExerciseFilters.jsx';
@@ -50,10 +48,7 @@ export function FilterPanel({ id, exam, questions, filters, onChange }) {
 function TopicFilter({ examId, category, topicId, onChange }) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
-  const groups = useMemo(
-    () => getSortedGroups(findAnyExam(examId), language),
-    [examId, language],
-  );
+  const { groups } = findAnyExam(examId);
   const topics = groups.find((group) => group.category === category)?.topics ?? [];
   return (
     <>
@@ -75,7 +70,7 @@ function TopicFilter({ examId, category, topicId, onChange }) {
           isDisabled={!category}
           value={topicId}
           allLabel={t('filters.all')}
-          items={topics.map(({ id }) => ({ id, name: getTopicName(id, language) }))}
+          items={topics.map((id) => ({ id, name: getTopicName(id, language) }))}
           onChange={(value) => onChange({ category, topicId: value })}
         />
       </Field>

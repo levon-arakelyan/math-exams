@@ -85,15 +85,6 @@ export function sortTopics(topics, sort, counts, language) {
   return topics.toSorted((a, b) => sign * compare(a, b) || compareNames(a, b));
 }
 
-/** The categories of an exam in reading order, each with its topics as in the list of topics. */
-export function getSortedGroups(exam, language) {
-  const topics = sortTopics(getExamTopics(exam), exam.topicSort, null, language);
-  return exam.groups.map(({ category }) => ({
-    category,
-    topics: topics.filter((topic) => topic.category === category),
-  }));
-}
-
 /** Names and categories start with A, question counts start with the largest. */
 export const getDirections = (key) =>
   isTextKey(key)

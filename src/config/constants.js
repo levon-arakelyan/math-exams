@@ -69,17 +69,11 @@ export const NARROW_SCREEN = '(max-width: 64rem)';
 /** Also the values of aria-sort. */
 export const SORT_DIRECTION = { ASCENDING: 'ascending', DESCENDING: 'descending' };
 
-/** The list of topics. It is sorted by one of these. */
+/** The list of topics. It is in the order of learning until it is sorted by one of these. */
 export const TOPIC_LIST = {
   NAME_KEY: 'name',
   CATEGORY_KEY: 'category',
   COUNT_KEY: 'count',
-};
-
-/** The order of the topics when the page is opened: by name, or as they should be learned. */
-export const TOPIC_SORT = {
-  BY_NAME: { key: TOPIC_LIST.NAME_KEY, direction: SORT_DIRECTION.ASCENDING },
-  LEARNING_ORDER: null,
 };
 
 export const EXERCISE = {

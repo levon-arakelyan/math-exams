@@ -1,6 +1,6 @@
 import { getGroups } from '../services/topic-structure.js';
 import { ATESTAVORUM, ATESTAVORUM_ID, ATESTAVORUM_TESTS } from './atestavorum.js';
-import { LANGUAGE, TOPIC_SORT } from './constants.js';
+import { LANGUAGE } from './constants.js';
 import { EXAMS, MIASNAKAN_ID } from './exams.js';
 import { ROUTES } from './routes.js';
 import { TESTS } from './tests.js';
@@ -17,12 +17,6 @@ export const SECTION_ROUTES = {
 /** By the ID of the exam. The others have no tests. */
 const TESTS_OF_EXAMS = { [MIASNAKAN_ID]: TESTS, [ATESTAVORUM_ID]: ATESTAVORUM_TESTS };
 
-/** By the ID of the exam. The topics of the others are sorted by name. */
-const TOPIC_SORT_OF_EXAMS = {
-  [MIASNAKAN_ID]: TOPIC_SORT.LEARNING_ORDER,
-  [ATESTAVORUM_ID]: TOPIC_SORT.LEARNING_ORDER,
-};
-
 const addParts = ({ id, name, language, dataDir }, hasQuestionBank) => {
   const tests = TESTS_OF_EXAMS[id] ?? [];
   return {
@@ -36,7 +30,6 @@ const addParts = ({ id, name, language, dataDir }, hasQuestionBank) => {
     get groups() {
       return getGroups(id);
     },
-    topicSort: id in TOPIC_SORT_OF_EXAMS ? TOPIC_SORT_OF_EXAMS[id] : TOPIC_SORT.BY_NAME,
     sections: [
       hasQuestionBank && SECTION.QUESTIONS,
       tests.length > 0 && SECTION.TESTS,

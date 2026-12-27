@@ -36,6 +36,8 @@ function findNewAddress(path) {
   if (exam && findExamTopic(exam, pageId)) {
     return generatePath(ROUTES.TOPIC_QUESTIONS, { examId, topicId: pageId });
   }
+  // The topic was replaced since then.
+  if (exam) return generatePath(ROUTES.TOPICS, { examId });
   return null;
 }
 

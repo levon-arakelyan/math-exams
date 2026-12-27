@@ -2,7 +2,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
-import { TOPIC_SORT } from '../../config/constants.js';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
 import { useAdmin } from '../../hooks/useAdmin.js';
@@ -49,9 +48,6 @@ export function StructureEditor({ exam }) {
 
   return (
     <>
-      {exam.topicSort !== TOPIC_SORT.LEARNING_ORDER && (
-        <p className="hint">{t('structure.sortedByName')}</p>
-      )}
       {groups.map(({ category, topics }, i) => (
         <section key={category} className="admin-group">
           <header className="admin-group-head">
