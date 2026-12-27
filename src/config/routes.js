@@ -11,6 +11,11 @@ export const ROUTES = {
   TEST: '/:examId/tests/:testId',
   TOPICS: '/:examId/topics',
   LESSON: '/:examId/topics/:topicId',
+  /** Only for admins. Its exam has another name, so that the links of the exam are not shown. */
+  ADMIN: '/admin',
+  ADMIN_EXAM: '/admin/:adminExamId',
+  ADMIN_QUESTIONS: '/admin/:adminExamId/questions',
+  ADMIN_LESSON: '/admin/:adminExamId/topics/:topicId',
 };
 
 /** Addresses from before the parts of an exam had their own. They open the new ones. */

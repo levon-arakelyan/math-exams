@@ -12,14 +12,14 @@ export function LessonBody({ lesson: { idea, rules, types, examples, mistakes, f
         <Markup source={idea} figures={figures} />
       </LessonSection>
       <LessonSection title={t('lesson.rules')}>
-        {rules.map((rule) => (
-          <Rule key={rule.title} {...rule} figures={figures} />
+        {rules.map((rule, i) => (
+          <Rule key={i} {...rule} figures={figures} />
         ))}
       </LessonSection>
       {types ? (
         <LessonSection title={t('lesson.types')}>
-          {types.map((type) => (
-            <QuestionType key={type.title} {...type} figures={figures} />
+          {types.map((type, i) => (
+            <QuestionType key={i} {...type} figures={figures} />
           ))}
         </LessonSection>
       ) : (
@@ -58,8 +58,8 @@ function QuestionType({ title, text, steps, examples, figures }) {
       {text && <Markup source={text} figures={figures} />}
       <p className="steps-title">{t('lesson.steps')}</p>
       <ol className="steps">
-        {steps.map((step) => (
-          <li key={step}>
+        {steps.map((step, i) => (
+          <li key={i}>
             <Markup source={step} figures={figures} />
           </li>
         ))}

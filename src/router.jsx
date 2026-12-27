@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { ATESTAVORUM_ID } from './config/atestavorum.js';
 import { MIASNAKAN_ID } from './config/exams.js';
 import { OLD_ROUTES, ROUTES } from './config/routes.js';
+import { AdminRoute } from './pages/admin/AdminRoute.jsx';
 import { AtestavorumPage } from './pages/AtestavorumPage.jsx';
 import { AtestavorumTestPage } from './pages/AtestavorumTestPage.jsx';
 import { AtestavorumTopicPage } from './pages/AtestavorumTopicPage.jsx';
@@ -37,6 +38,13 @@ export const router = createBrowserRouter(
         { path: ROUTES.TEST, element: <ExamSwitch pages={testPages} /> },
         { path: ROUTES.TOPICS, element: <TopicsPage /> },
         { path: ROUTES.LESSON, element: <LessonPage /> },
+        // One element for all, so that it stays open while the address changes.
+        {
+          element: <AdminRoute />,
+          children: [ROUTES.ADMIN, ROUTES.ADMIN_EXAM, ROUTES.ADMIN_QUESTIONS, ROUTES.ADMIN_LESSON].map(
+            (path) => ({ path, element: null }),
+          ),
+        },
         ...Object.values(OLD_ROUTES).map((path) => ({ path, element: <OldAddressPage /> })),
         { path: '*', element: <DefaultPage /> },
       ],

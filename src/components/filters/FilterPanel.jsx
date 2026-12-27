@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { findAnyExam } from '../../config/all-exams.js';
-import { getCategoryName, getTopicName } from '../../i18n/index.js';
+import { getCategoryName, getTopicName } from '../../services/topic-structure.js';
 import { NO_FILTERS } from '../../services/filters.js';
 import { getSortedGroups } from '../../services/topic-list.js';
 import { Field } from '../Field.jsx';

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
-import { getTopicName } from '../../i18n/index.js';
+import { getTopicName } from '../../services/topic-structure.js';
 import { getExamTopics } from '../../services/topic-list.js';
 
 /** The topics before and after this one in the list of the exam. */

@@ -4,8 +4,19 @@ import { TESTS } from '../config/tests.js';
 import { readAtestavorum, toExamQuestions } from '../services/atestavorum.js';
 import { linkExercises } from '../services/exercises.js';
 import { readTest } from '../services/test-blank.js';
+import { setTopicStructure } from '../services/topic-structure.js';
 import { createLoader } from './loader.js';
-import { loadJson, loadPictureUrl } from './vault.js';
+import { loadJson, loadPictureUrl, unlock, unlockWithSaved } from './vault.js';
+
+/** The pages need the topics from the start, so they are loaded together with unlocking. */
+async function prepare(isUnlocked) {
+  if (isUnlocked) setTopicStructure(await loadJson(BANK.STRUCTURE_FILE));
+  return isUnlocked;
+}
+
+/** Both return whether the password is right. */
+export const openBank = async (password) => prepare(await unlock(password));
+export const openBankWithSaved = async () => prepare(await unlockWithSaved());
 
 /** Tests by their ID: { pages, answers }. */
 export const testLoader = createLoader(async (testId) =>

@@ -1,5 +1,6 @@
 .claude
 /data/
+/.vault-state.json
 /questions-pdf/
 node_modules/
 dist/

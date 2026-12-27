@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { unlock } from '../storage/vault.js';
+import { openBank } from '../storage/bank.js';
 import { Field } from './Field.jsx';
 
 export function PasswordForm({ onUnlock }) {
@@ -14,7 +14,7 @@ export function PasswordForm({ onUnlock }) {
     event.preventDefault();
     setIsChecking(true);
     try {
-      if (await unlock(inputRef.current.value.trim())) {
+      if (await openBank(inputRef.current.value.trim())) {
         onUnlock();
         return;
       }

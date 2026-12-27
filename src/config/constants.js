@@ -16,7 +16,9 @@ export const BANK = {
   /** Readable files, only on this computer. The site reads the copies in VAULT.DIR. */
   DATA_DIR: 'data',
   QUESTIONS_FILE: 'questions.json',
-  /** The lessons of the Topics page by language. Their list is in topics.js. */
+  /** The names, order and grouping of the topics. See services/topic-structure.js. */
+  STRUCTURE_FILE: 'data/topics/structure.json',
+  /** The lessons of the Topics page by language. */
   TOPICS_FILES: {
     [LANGUAGE.ENGLISH]: 'data/topics/topics.json',
     [LANGUAGE.ARMENIAN]: 'data/topics/topics.hy.json',
@@ -29,6 +31,8 @@ export const VAULT = {
   PUBLIC_DIR: 'public',
   DIR: 'encrypted',
   KEY_FILE: 'encrypted/key.json',
+  /** How the files were after the last encrypt or decrypt. Only on this computer, not in git. */
+  STATE_FILE: '.vault-state.json',
   toEncryptedPath: (path) => `${path.replace(BANK.DATA_DIR, VAULT.DIR)}${VAULT.EXTENSION}`,
   toReadablePath: (path) =>
     path.replace(VAULT.DIR, BANK.DATA_DIR).slice(0, -VAULT.EXTENSION.length),

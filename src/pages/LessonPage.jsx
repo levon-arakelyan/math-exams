@@ -9,7 +9,7 @@ import { findAnyExam } from '../config/all-exams.js';
 import { ICONS } from '../config/icons.js';
 import { ROUTES } from '../config/routes.js';
 import { useLoaded } from '../hooks/useLoaded.js';
-import { getTopicName } from '../i18n/index.js';
+import { getTopicName } from '../services/topic-structure.js';
 import { TopicLanguage } from '../i18n/TopicLanguage.jsx';
 import { findExamTopic, getLessonForExam } from '../services/topic-list.js';
 import { lessonLoader } from '../storage/bank.js';

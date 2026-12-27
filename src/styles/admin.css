@@ -1,0 +1,243 @@
+/* The admin page. Loaded only with it. */
+/* It stays at the bottom of the window, so a long lesson can be published from anywhere. */
+.admin-bar {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: 1;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  max-height: 50dvh;
+  overflow: auto;
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.admin-topics a,
+.admin-bar a {
+  color: var(--color-accent);
+}
+
+.admin-bar-row,
+.admin-actions,
+.admin-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.admin-bar-row > p {
+  flex: 1 1 var(--width-topic-filter);
+}
+
+.admin-pages {
+  justify-content: center;
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.admin-tabs a {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-ink);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.admin-tabs a:hover {
+  background: var(--color-accent-soft);
+}
+
+.admin-tabs a[aria-current] {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.admin-group,
+.admin-section,
+.admin-questions > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.admin-group-head,
+.admin-part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.admin-group-head > h3,
+.admin-part-head > :first-child {
+  margin-right: auto;
+}
+
+.admin-topics,
+.admin-questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-topics > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--border) solid var(--color-line);
+}
+
+.admin-topic-name {
+  display: grid;
+  flex: 1 1 var(--width-topic-filter);
+}
+
+.admin-topics .input,
+.admin-tags .input {
+  width: min(100%, var(--width-topic-filter));
+}
+
+.admin-icon-button {
+  min-width: var(--size-control-narrow);
+  min-height: var(--size-control-narrow);
+  color: var(--color-ink-soft);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.admin-icon-button:hover:enabled {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.admin-icon-button:disabled {
+  opacity: 0.4;
+}
+
+.admin-fields,
+.admin-form,
+.admin-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.admin-parts > :is(.button, .link-button) {
+  justify-self: start;
+}
+
+.admin-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.admin-text {
+  min-height: calc(2 * var(--size-control));
+  resize: vertical;
+  field-sizing: content;
+}
+
+.admin-exams,
+.admin-choice label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* The file input itself can't be styled, so its label looks like a button. */
+.admin-file {
+  display: inline-flex;
+  align-items: center;
+}
+
+.admin-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.admin-file:has(:focus-visible) {
+  outline: var(--border-strong) solid var(--color-accent);
+}
+
+.admin-shared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.admin-lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.admin-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.admin-preview .notice {
+  padding-left: var(--space-6);
+}
+
+.admin-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.admin-tag {
+  display: inline-flex;
+  align-items: center;
+  padding-left: var(--space-3);
+  font-size: var(--text-sm);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-full);
+}
+
+/* The preview stays in view next to the fields. */
+@media (width > 64rem) {
+  .admin-lesson {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-preview {
+    position: sticky;
+    top: var(--space-4);
+    /* Room for the bar below */
+    max-height: calc(100dvh - 2.5 * var(--size-control));
+    overflow: auto;
+  }
+}

@@ -38,7 +38,8 @@ npm run encrypt
 
 It asks for the password and encrypts what changed. Then commit `public/encrypted/`. The other commands:
 
-- `npm run decrypt` restores missing files of `data/`, for example on a new computer.
+- `npm run decrypt` brings `data/` up to date: it restores missing files, for example on a new computer, and brings in
+  what admins published.
 - `npm run new-password` makes a new password and encrypts everything with it.
 
 The password is not saved in the project. If you lose it, `public/encrypted/` can't be read, but as long as you
@@ -67,17 +68,32 @@ Each exam has its own topics, and one lesson can be in several exams. A rule, an
 `exams` list, such as `["miasnakan", "atestavorum"]`, is shown only for these exams. Without the list, it is shown
 for every exam of the topic. Keep these lists the same in both files.
 
-To add a lesson, write it in both files under the same ID. Add this ID to `src/config/topics.js`, and to the lists
-of its exams in `src/config/exam-topics.js`. Its name and summary go to `topics.json` in both folders of
-`src/i18n/locales/`, like the names of new categories. When you change a lesson, change it in both files. Then encrypt, as for
+The easiest way to change topics and lessons is the admin page, described below. To do it in the files, write the lesson
+in both files under the same ID. Its name and summary, the names of the categories, and the topics of each exam in their
+order are in `data/topics/structure.json`. When you change a lesson, change it in both files. Then encrypt, as for
 questions. Armenian lessons are written like the Միասնական books: tg, ctg, and arctg, a decimal comma (0,5), and
 points as (2; 3). The buttons and titles of all pages are in
-`common.json` in the same two folders. A text missing in Armenian is shown in English.
+`common.json` in both folders of `src/i18n/locales/`. A text missing in Armenian is shown in English.
 
 The `topics` list of a question holds the IDs of its topics: the main one first, and a second one only if the
-question needs it as much. Questions without this list belong to the topics that name their skill in `topics.js`.
+question needs it as much. Questions without this list belong to the topics that name their skill in `structure.json`.
 Add it when a skill covers several topics. The numbers and the practice links of the Topics page use this.
 The questions in `data/atestavorum/` have these lists too.
+
+## The admin page
+
+Admins open `/admin` on the site. There they add, change, move, and delete topics, subtopics, and lessons, and choose the
+subtopics of questions. **Publish** saves everything as one commit on GitHub, and the site updates a few minutes later.
+
+Each admin needs the password of the site and a GitHub key. The owner of the repository makes the keys on GitHub:
+**Settings > Developer settings > Personal access tokens > Fine-grained tokens**. Choose only this repository, and under
+**Repository permissions** give **Contents: Read and write**, nothing else. Make a separate key for each admin, so you
+can cancel one without the others. A key can change every file of the repository, including the code of the site, so
+give it only to people you trust. Commits made with it are shown under the name of the owner.
+
+Before working in `data/`, run `git pull` and then `npm run decrypt`, which brings in what admins published. `npm run
+encrypt` never overwrites their work: if a file was changed in both places, it stops and names the file.
+`.vault-state.json` remembers how the files were the last time, and it stays on this computer.
 
 ## Where things are
 
@@ -85,15 +101,15 @@ The questions in `data/atestavorum/` have these lists too.
 |---|---|
 | `data/<exam>/questions.json` | All questions of an exam |
 | `data/sat/images/` | Graphs and other pictures, one folder per question |
-| `data/topics/` | Lessons and their drawings |
+| `data/topics/` | Topics of each exam, lessons, and their drawings |
 | `public/encrypted/` | Encrypted copy of `data/`, the only one the site reads |
 | `tools/vault.mjs` | Encrypts and restores questions, changes the password |
 | `src/pages/` | One component for each page |
 | `src/components/` | Parts of the pages |
 | `src/hooks/` | Your answers, loading, printing, and what pages remember |
 | `src/services/` | Filtering, sorting, answer checking, question markup |
-| `src/storage/` | Reading encrypted files and saving your answers |
-| `src/config/` | Domains, skills, topics, addresses, icons, and all settings; what each exam has is in `all-exams.js` |
+| `src/storage/` | Reading encrypted files, saving your answers, and the unpublished work of an admin |
+| `src/config/` | Domains, skills, addresses, icons, and all settings; what each exam has is in `all-exams.js` |
 | `src/i18n/` | Interface texts in English and Armenian |
 | `src/styles/` | CSS; colors, sizes, and spacing are in `tokens.css` |
 

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
-import { getCategoryName, getTopicName, getTopicSummary } from '../../i18n/index.js';
+import { getCategoryName, getTopicName, getTopicSummary } from '../../services/topic-structure.js';
 import { getNextSort } from '../../services/topic-list.js';
 
 /** `counts` holds the numbers of questions by topic ID, once they are known. */

@@ -1,5 +1,5 @@
 import { PICTURE_TYPES, VAULT } from '../config/constants.js';
-import { decrypt, openKeyFile } from '../services/encryption.js';
+import { decrypt, encrypt, openKeyFile } from '../services/encryption.js';
 
 /** Reads the encrypted questions and pictures. Nothing can be read before `unlock` succeeds. */
 let key = null;
@@ -49,6 +49,10 @@ function readSaved() {
     return null;
   }
 }
+
+/** For files that don't come from the site itself. Only after `unlock`. */
+export const encryptFile = (bytes) => encrypt(key, bytes);
+export const decryptFile = (bytes) => decrypt(key, bytes);
 
 export const loadJson = async (path) =>
   JSON.parse(new TextDecoder().decode(await fetchDecrypted(path)));

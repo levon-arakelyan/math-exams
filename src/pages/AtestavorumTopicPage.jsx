@@ -10,7 +10,7 @@ import { ICONS } from '../config/icons.js';
 import { ROUTES } from '../config/routes.js';
 import { useLoaded } from '../hooks/useLoaded.js';
 import { usePageState } from '../hooks/usePageState.jsx';
-import { getTopicName } from '../i18n/index.js';
+import { getTopicName } from '../services/topic-structure.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 import { createPages, findPageIndex } from '../services/exercises.js';
 import { isAboutTopic } from '../services/filters.js';

@@ -7,6 +7,11 @@ export function createLoader(fetchValue) {
   const values = new Map();
   return {
     peek: (key) => values.get(key),
+    /** Gives a value directly, without loading it. */
+    set(key, value) {
+      values.set(key, value);
+      loads.set(key, Promise.resolve(value));
+    },
     load(key) {
       if (!loads.has(key)) {
         const load = fetchValue(key).then((value) => {

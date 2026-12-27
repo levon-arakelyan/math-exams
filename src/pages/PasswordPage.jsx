@@ -5,7 +5,8 @@ import { Notice } from '../components/Notice.jsx';
 import { PasswordForm } from '../components/PasswordForm.jsx';
 import { SITE_LANGUAGE } from '../config/constants.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
-import { canUnlock, unlockWithSaved } from '../storage/vault.js';
+import { openBankWithSaved } from '../storage/bank.js';
+import { canUnlock } from '../storage/vault.js';
 
 /** Shown until the questions are unlocked. Asks for the password only when it is needed. */
 export function PasswordPage({ onUnlock }) {
@@ -25,7 +26,7 @@ function Gate({ onUnlock }) {
 
   useEffect(() => {
     if (!canUnlock()) return;
-    unlockWithSaved().then(
+    openBankWithSaved().then(
       (isUnlocked) => (isUnlocked ? onUnlock() : setIsAsking(true)),
       (error) => {
         console.error(error);

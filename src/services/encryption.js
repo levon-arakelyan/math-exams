@@ -6,7 +6,9 @@ const { subtle } = globalThis.crypto;
 const pipe = async (bytes, transform) =>
   new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(transform)).arrayBuffer());
 
-export const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
+/** Byte by byte: a large file is too much for one call of fromCharCode. */
+export const toBase64 = (bytes) =>
+  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
 export const fromBase64 = (text) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
 
 /** Slow on purpose: it makes guessing passwords expensive. */

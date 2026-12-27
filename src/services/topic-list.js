@@ -1,7 +1,6 @@
 import { LANGUAGE, SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
-import { findTopic } from '../config/topics.js';
-import { getCategoryName, getTopicName, getTopicSummary } from '../i18n/index.js';
 import { isAboutTopic, splitWords } from './filters.js';
+import { findTopic, getCategoryName, getTopicName, getTopicSummary } from './topic-structure.js';
 
 /** Empty values mean "all". */
 export const NO_TOPIC_FILTERS = { search: '', category: '' };
@@ -22,15 +21,15 @@ export function getChosenTopics(exam, { category, topicId }) {
 }
 
 /**
- * The parts of a lesson for an exam. Those without an `exams` list are for all exams. Lessons with
- * `types` are written for one exam, so they are not divided.
+ * The parts of a lesson for an exam. Those without an `exams` list are for all exams of the lesson.
+ * A lesson has either `examples` or `types` of questions with their own examples.
  */
 export function getLessonForExam(lesson, examId) {
-  if (lesson.types) return lesson;
-  const select = (parts) => parts.filter(({ exams }) => !exams || exams.includes(examId));
+  const select = (parts) => parts?.filter(({ exams }) => !exams || exams.includes(examId));
   return {
     ...lesson,
     rules: select(lesson.rules),
+    types: select(lesson.types),
     examples: select(lesson.examples),
     mistakes: select(lesson.mistakes),
   };

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { getCategoryName } from '../../i18n/index.js';
+import { getCategoryName } from '../../services/topic-structure.js';
 import { getDirections, isTextKey } from '../../services/topic-list.js';
 import { Field } from '../Field.jsx';
 import { Select } from '../Select.jsx';
