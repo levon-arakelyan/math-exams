@@ -1,62 +1,86 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EXERCISE, STATUS } from '../../config/constants.js';
+import { getBookSections } from '../../services/exercises.js';
+import { changeIdPart, isIdPartOpen } from '../../services/filters.js';
 import { Field } from '../Field.jsx';
 import { Select } from '../Select.jsx';
 
 const STATUSES = Object.values(STATUS);
 
 /** The filters of exams with exercises. `change` gets the filters that are different now. */
-export function ExerciseFilters({ exam, filters, change }) {
+export function ExerciseFilters({ exam, questions, filters, change }) {
   const { t } = useTranslation();
-  const { id, skills, statuses } = filters;
-  const changeId = (part, value) => change({ id: { ...id, [part]: value } });
-  const named = (ids, getKey) => ids.map((item) => ({ id: item, name: t(getKey(item)) }));
-
-  const dropdown = (label, items, value, onChange) => (
-    <Field label={label}>
-      <Select isWrapping value={value} allLabel={t('filters.all')} items={items} onChange={onChange} />
-    </Field>
-  );
-  /** For filters that hold a list of chosen values: a dropdown chooses one or none. */
-  const listDropdown = (label, items, [chosen = ''], onChange) =>
-    dropdown(label, items, chosen, (value) => onChange(value ? [value] : []));
-
+  const [status = ''] = filters.statuses;
   return (
     <>
+      <Field label={t('filters.status')}>
+        <Select
+          isWrapping
+          value={status}
+          allLabel={t('filters.all')}
+          items={STATUSES.map((id) => ({ id, name: t(`status.${id}`) }))}
+          onChange={(value) => change({ statuses: value ? [value] : [] })}
+        />
+      </Field>
+      <BookFilters
+        exam={exam}
+        questions={questions}
+        id={filters.id}
+        onChange={(id) => change({ id })}
+      />
+    </>
+  );
+}
+
+/** Finds an exercise by its place in the book. Each field opens after the one above it is chosen. */
+function BookFilters({ exam, questions, id, onChange }) {
+  const { t } = useTranslation();
+  const { book, chapter } = id;
+  const sections = useMemo(
+    () => getBookSections(exam, questions, { book, chapter }),
+    [exam, questions, book, chapter],
+  );
+  const changePart = (part, value) => onChange(changeIdPart(id, part, value));
+  const dropdown = (part, items) => (
+    <Field label={t(`idParts.${part}`)}>
+      <Select
+        isWrapping
+        isDisabled={!isIdPartOpen(id, part)}
+        value={id[part]}
+        allLabel={t('filters.all')}
+        items={items}
+        onChange={(value) => changePart(part, value)}
+      />
+    </Field>
+  );
+
+  return (
+    <fieldset className="book-filters">
+      <legend>{t('filters.inBook')}</legend>
+      {dropdown('book', EXERCISE.BOOKS.map((item) => ({ id: item, name: t(`books.${item}`) })))}
       {dropdown(
-        t('idParts.book'),
-        named(EXERCISE.BOOKS, (book) => `books.${book}`),
-        id.book,
-        (value) => changeId('book', value),
+        'chapter',
+        EXERCISE.CHAPTERS.map((item) => ({ id: item, name: t(`chapters.${item}`) })),
       )}
       {dropdown(
-        t('idParts.chapter'),
-        named(EXERCISE.CHAPTERS, (chapter) => `chapters.${chapter}`),
-        id.chapter,
-        (value) => changeId('chapter', value),
-      )}
-      {listDropdown(
-        t('idParts.section'),
-        exam.domains.flatMap((domain) => domain.skills),
-        skills,
-        (chosen) => change({ skills: chosen }),
+        'section',
+        sections.map(({ number, name }) => ({
+          id: number,
+          name: t('filters.bookSection', { number, name }),
+        })),
       )}
       <Field label={t('idParts.number')}>
         <input
-          placeholder='Գրեք խնդրի համարը'
+          placeholder={t('filters.numberPlaceholder')}
           type="number"
           min="1"
           className="input"
+          disabled={!isIdPartOpen(id, 'number')}
           value={id.number}
-          onChange={(event) => changeId('number', event.target.value)}
+          onChange={(event) => changePart('number', event.target.value)}
         />
       </Field>
-      {listDropdown(
-        t('filters.status'),
-        named(STATUSES, (status) => `status.${status}`),
-        statuses,
-        (chosen) => change({ statuses: chosen }),
-      )}
-    </>
+    </fieldset>
   );
 }

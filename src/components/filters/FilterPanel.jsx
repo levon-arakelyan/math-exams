@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { findAnyExam } from '../../config/all-exams.js';
-import { DEFAULT_TOPIC_SORT } from '../../config/constants.js';
-import { getTopicName } from '../../i18n/index.js';
+import { getCategoryName, getTopicName } from '../../i18n/index.js';
 import { NO_FILTERS } from '../../services/filters.js';
-import { getExamTopics, sortTopics } from '../../services/topic-list.js';
+import { getSortedGroups } from '../../services/topic-list.js';
 import { Field } from '../Field.jsx';
 import { Select } from '../Select.jsx';
 import { ExerciseFilters } from './ExerciseFilters.jsx';
@@ -28,11 +27,12 @@ export function FilterPanel({ id, exam, questions, filters, onChange }) {
         </Field>
         <TopicFilter
           examId={exam.id}
+          category={filters.category}
           topicId={filters.topicId}
-          onChange={(topicId) => change({ topicId })}
+          onChange={change}
         />
         {exam.hasExercises ? (
-          <ExerciseFilters exam={exam} filters={filters} change={change} />
+          <ExerciseFilters exam={exam} questions={questions} filters={filters} change={change} />
         ) : (
           <QuestionFilters exam={exam} questions={questions} filters={filters} change={change} />
         )}
@@ -46,23 +46,39 @@ export function FilterPanel({ id, exam, questions, filters, onChange }) {
   );
 }
 
-/** The topics of the exam from the first letter to the last, as in the list of topics. */
-function TopicFilter({ examId, topicId, onChange }) {
+/** The categories of the exam are called topics here, and its topics are called subtopics. */
+function TopicFilter({ examId, category, topicId, onChange }) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
-  const topics = useMemo(
-    () => sortTopics(getExamTopics(findAnyExam(examId)), DEFAULT_TOPIC_SORT, null, language),
+  const groups = useMemo(
+    () => getSortedGroups(findAnyExam(examId), language),
     [examId, language],
   );
+  const topics = groups.find((group) => group.category === category)?.topics ?? [];
   return (
-    <Field label={t('filters.topic')}>
-      <Select
-        isWrapping
-        value={topicId}
-        allLabel={t('filters.all')}
-        items={topics.map(({ id }) => ({ id, name: getTopicName(id, language) }))}
-        onChange={onChange}
-      />
-    </Field>
+    <>
+      <Field label={t('filters.topic')}>
+        <Select
+          isWrapping
+          value={category}
+          allLabel={t('filters.all')}
+          items={groups.map((group) => ({
+            id: group.category,
+            name: getCategoryName(group.category, language),
+          }))}
+          onChange={(value) => onChange({ category: value, topicId: '' })}
+        />
+      </Field>
+      <Field label={t('filters.subtopic')}>
+        <Select
+          isWrapping
+          isDisabled={!category}
+          value={topicId}
+          allLabel={t('filters.all')}
+          items={topics.map(({ id }) => ({ id, name: getTopicName(id, language) }))}
+          onChange={(value) => onChange({ category, topicId: value })}
+        />
+      </Field>
+    </>
   );
 }

@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
-import { getTopicName, getTopicSummary } from '../../i18n/index.js';
-import { getCategoryNames, getNextSort } from '../../services/topic-list.js';
+import { getCategoryName, getTopicName, getTopicSummary } from '../../i18n/index.js';
+import { getNextSort } from '../../services/topic-list.js';
 
 /** `counts` holds the numbers of questions by topic ID, once they are known. */
 export function TopicTable({ exam, topics, columns, sort, onSort, counts }) {
@@ -55,7 +55,7 @@ function TopicRow({ exam, topic, count }) {
         </Link>
         <p>{getTopicSummary(topic.id, i18n.language)}</p>
       </td>
-      <td className="category-cell">{getCategoryNames(topic, i18n.language)}</td>
+      <td className="category-cell">{getCategoryName(topic.category, i18n.language)}</td>
       <CountCell exam={exam} topic={topic} count={count} />
     </tr>
   );

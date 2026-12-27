@@ -70,8 +70,6 @@ export const TOPIC_LIST = {
   NAME_KEY: 'name',
   CATEGORY_KEY: 'category',
   COUNT_KEY: 'count',
-  /** Between the categories of one topic. */
-  CATEGORY_SEPARATOR: ', ',
 };
 
 /** The order of the topics when the page is opened. */

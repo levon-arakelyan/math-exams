@@ -3,7 +3,7 @@ import { MIASNAKAN_ID } from './exams.js';
 
 /**
  * The topics of each exam, by category, in reading order. `category` is a key of `categories` and
- * `topics` holds IDs from topics.js. A topic can be in several categories of an exam. The names of
+ * `topics` holds IDs from topics.js. Each topic is in one category of an exam. The names of
  * the categories follow the exam: its official parts for SAT and ACT, its sections for Միասնական.
  */
 const SAT_GROUPS = [
@@ -123,7 +123,6 @@ const ACT_GROUPS = [
       'pyramids',
       'round-solids',
       'coordinates-distance',
-      'linear-functions',
       'right-triangle-trigonometry',
       'unit-circle',
       'trigonometric-identities',
@@ -199,8 +198,6 @@ const ARMENIAN_GROUPS = [
       'quadratic-rational-inequalities',
       'absolute-value-inequalities',
       'radical-exponential-logarithmic-inequalities',
-      'trigonometric-equations',
-      'parameter-equations',
     ],
   },
   {
@@ -210,7 +207,6 @@ const ARMENIAN_GROUPS = [
       'motion',
       'work',
       'mixtures',
-      'percentages',
     ],
   },
   {
@@ -258,8 +254,6 @@ const ARMENIAN_GROUPS = [
     category: 'coordinates-vectors',
     topics: [
       'coordinates-distance',
-      'linear-functions',
-      'circles',
       'vectors',
     ],
   },

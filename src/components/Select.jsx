@@ -2,9 +2,21 @@
  * A dropdown for one of the items, or for all of them, which is the empty value. A chosen text
  * that is longer than the dropdown is cut off, or continues on the next line with `isWrapping`.
  */
-export function Select({ value, allLabel, items, onChange, isWrapping = false }) {
+export function Select({
+  value,
+  allLabel,
+  items,
+  onChange,
+  isWrapping = false,
+  isDisabled = false,
+}) {
   const select = (
-    <select className="input" value={value} onChange={(event) => onChange(event.target.value)}>
+    <select
+      className="input"
+      value={value}
+      disabled={isDisabled}
+      onChange={(event) => onChange(event.target.value)}
+    >
       <option value="">{allLabel}</option>
       {items.map(({ id, name }) => (
         <option key={id} value={id}>

@@ -81,6 +81,7 @@
     "foundShort": "({{count}})",
     "clear": "Clear all",
     "topic": "Topic",
+    "subtopic": "Subtopic",
     "download": "Download PDF",
     "downloadBusy": "Preparing…",
     "downloadStart": "Download",
@@ -107,7 +108,10 @@
     "status": "Status",
     "answerType": "Answer type",
     "topics": "Domains and skills",
-    "all": "All"
+    "all": "All",
+    "inBook": "Find in the book",
+    "bookSection": "{{number}}. {{name}}",
+    "numberPlaceholder": "Type the number of the question"
   },
   "calculator": {
     "title": "Calculator",
@@ -298,9 +302,9 @@
     "pageTitle": "{{exam}} math topics",
     "title": "Topics",
     "language": "Language",
-    "searchPlaceholder": "Topic name or words",
-    "category": "Category",
-    "allCategories": "All categories",
+    "searchPlaceholder": "Subtopic name or words",
+    "category": "Topic",
+    "allCategories": "All topics",
     "sort": "Sort by",
     "defaultOrder": "Lesson order",
     "sortText": {
@@ -311,12 +315,12 @@
       "ascending": "{{title}}: fewest first",
       "descending": "{{title}}: most first"
     },
-    "topic": "Topic",
+    "topic": "Subtopic",
     "questions": "Questions",
     "questionsShort": "questions",
     "practiceLabel": "Practice {{topic}}: {{count}} {{exam}} questions",
     "unknownCount": "…",
-    "noMatches": "No topics match these filters."
+    "noMatches": "No subtopics match these filters."
   },
   "lesson": {
     "back": "All topics",

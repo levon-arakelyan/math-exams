@@ -1,10 +1,15 @@
 import { ANSWER_TYPE, EXERCISE } from '../config/constants.js';
+import { getIdParts } from './exercises.js';
 import { toPlainText } from './markup.js';
 import { getStatus } from './progress.js';
 
-/** Empty lists and texts mean "all". `id` is for exercises. */
+/**
+ * Empty lists and texts mean "all". `topicId` is one of the topics of `category`. `id` is for
+ * exercises.
+ */
 export const NO_FILTERS = {
   search: '',
+  category: '',
   topicId: '',
   id: Object.fromEntries(EXERCISE.ID_PARTS.map((part) => [part, ''])),
   skills: [],
@@ -45,14 +50,24 @@ function getSearchText(question) {
   return searchTexts.get(question);
 }
 
+/** A part of an ID has a meaning only after the parts before it, so these must be chosen first. */
+export function isIdPartOpen(id, part) {
+  const index = EXERCISE.ID_PARTS.indexOf(part);
+  return EXERCISE.ID_PARTS.slice(0, index).every((previous) => id[previous]);
+}
+
+/** Changes a part of an ID and empties the parts after it, which were chosen for the old value. */
+export function changeIdPart(id, part, value) {
+  const later = EXERCISE.ID_PARTS.slice(EXERCISE.ID_PARTS.indexOf(part) + 1);
+  return { ...id, [part]: value, ...Object.fromEntries(later.map((name) => [name, ''])) };
+}
+
 /** Compares whole numbers, so 1 doesn't find 10. */
 function matchesId({ exercise }, wanted) {
   const filled = EXERCISE.ID_PARTS.filter((part) => wanted[part]);
   if (filled.length === 0) return true;
-  const [, ...numbers] = exercise.id.split(EXERCISE.ID_SEPARATOR);
-  return filled.every(
-    (part) => Number(numbers[EXERCISE.ID_PARTS.indexOf(part)]) === Number(wanted[part]),
-  );
+  const parts = getIdParts(exercise.id);
+  return filled.every((part) => Number(parts[part]) === Number(wanted[part]));
 }
 
 /** The topics of a question decide. Questions without them belong to the topics of their skill. */
@@ -61,12 +76,15 @@ export const isAboutTopic = ({ topics, skill }, topic, examId) =>
 
 const allows = (chosen, value) => chosen.length === 0 || chosen.includes(value);
 
-/** Choices within one group widen the result; different groups narrow it. */
-export function filterQuestions(questions, filters, { examId, topic, progress }) {
+/**
+ * Choices within one group widen the result; different groups narrow it. `topics` are the chosen
+ * ones, or null for all.
+ */
+export function filterQuestions(questions, filters, { examId, topics, progress }) {
   const words = splitWords(filters.search);
   return questions.filter(
     (question) =>
-      (!topic || isAboutTopic(question, topic, examId)) &&
+      (!topics || topics.some((topic) => isAboutTopic(question, topic, examId))) &&
       allows(filters.skills, question.skill) &&
       allows(filters.difficulties, question.difficulty) &&
       allows(filters.statuses, getStatus(progress, question.id)) &&

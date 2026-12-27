@@ -1,4 +1,4 @@
-import { LANGUAGE, SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
+import { DEFAULT_TOPIC_SORT, LANGUAGE, SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
 import { findTopic } from '../config/topics.js';
 import { getCategoryName, getTopicName, getTopicSummary } from '../i18n/index.js';
 import { isAboutTopic, splitWords } from './filters.js';
@@ -6,17 +6,20 @@ import { isAboutTopic, splitWords } from './filters.js';
 /** Empty values mean "all". */
 export const NO_TOPIC_FILTERS = { search: '', category: '' };
 
-/** The topics of an exam in reading order, each once, with all its categories in this exam. */
-export function getExamTopics({ groups }) {
-  const ids = new Set(groups.flatMap(({ topics }) => topics));
-  return [...ids].map((id) => ({
-    ...findTopic(id),
-    categories: groups.filter(({ topics }) => topics.includes(id)).map(({ category }) => category),
-  }));
-}
+/** The topics of an exam in reading order, with their categories in this exam. */
+export const getExamTopics = ({ groups }) =>
+  groups.flatMap(({ category, topics }) => topics.map((id) => ({ ...findTopic(id), category })));
 
 export const findExamTopic = (exam, topicId) =>
   getExamTopics(exam).find(({ id }) => id === topicId) ?? null;
+
+/** The topics that the filters allow: one, those of a category, or null for all. */
+export function getChosenTopics(exam, { category, topicId }) {
+  if (!category) return null;
+  return getExamTopics(exam).filter(
+    (topic) => topic.category === category && (!topicId || topic.id === topicId),
+  );
+}
 
 /** The parts of a lesson for an exam. Those without an `exams` list are for all exams. */
 export function getLessonForExam(lesson, examId) {
@@ -38,9 +41,6 @@ export const countByTopic = (exam, questions) =>
     getExamTopics(exam).map((topic) => [topic.id, countQuestions(topic, exam.id, questions)]),
   );
 
-export const getCategoryNames = ({ categories }, language) =>
-  categories.map((id) => getCategoryName(id, language)).join(TOPIC_LIST.CATEGORY_SEPARATOR);
-
 const getSearchText = ({ id }) =>
   Object.values(LANGUAGE)
     .flatMap((language) => [getTopicName(id, language), getTopicSummary(id, language)])
@@ -52,7 +52,7 @@ export function filterTopics(topics, { search, category }) {
   const words = splitWords(search);
   return topics.filter(
     (topic) =>
-      (!category || topic.categories.includes(category)) &&
+      (!category || topic.category === category) &&
       words.every((word) => getSearchText(topic).includes(word)),
   );
 }
@@ -60,7 +60,7 @@ export function filterTopics(topics, { search, category }) {
 /** Text is sorted by letters. The other key is the number of questions. */
 const TEXT_OF = {
   [TOPIC_LIST.NAME_KEY]: ({ id }, language) => getTopicName(id, language),
-  [TOPIC_LIST.CATEGORY_KEY]: getCategoryNames,
+  [TOPIC_LIST.CATEGORY_KEY]: ({ category }, language) => getCategoryName(category, language),
 };
 export const isTextKey = (key) => key in TEXT_OF;
 
@@ -80,6 +80,15 @@ export function sortTopics(topics, sort, counts, language) {
     : (a, b) => getCount(a) - getCount(b);
   const sign = sort.direction === SORT_DIRECTION.ASCENDING ? 1 : -1;
   return topics.toSorted((a, b) => sign * compare(a, b) || compareNames(a, b));
+}
+
+/** The categories of an exam in reading order, each with its topics as in the list of topics. */
+export function getSortedGroups(exam, language) {
+  const topics = sortTopics(getExamTopics(exam), DEFAULT_TOPIC_SORT, null, language);
+  return exam.groups.map(({ category }) => ({
+    category,
+    topics: topics.filter((topic) => topic.category === category),
+  }));
 }
 
 /** Names and categories start with A, question counts start with the largest. */

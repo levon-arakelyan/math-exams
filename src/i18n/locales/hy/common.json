@@ -223,6 +223,7 @@
     "foundShort": "({{count}})",
     "clear": "Մաքրել",
     "topic": "Թեմա",
+    "subtopic": "Ենթաթեմա",
     "download": "Ներբեռնել PDF",
     "downloadBusy": "Պատրաստվում է…",
     "downloadStart": "Ներբեռնել",
@@ -246,7 +247,10 @@
     "search": "Որոնում",
     "searchPlaceholder": "Ցանկացած բառ",
     "status": "Կարգավիճակ",
-    "all": "Բոլորը"
+    "all": "Բոլորը",
+    "inBook": "Գտնել շտեմարանում",
+    "bookSection": "{{number}}. {{name}}",
+    "numberPlaceholder": "Գրեք խնդրի համարը"
   },
   "calculator": {
     "title": "Հաշվիչ",
@@ -434,9 +438,9 @@
     "pageTitle": "Մաթեմատիկայի թեմաներ | {{exam}}",
     "title": "Թեմաներ",
     "language": "Լեզու",
-    "searchPlaceholder": "Թեմայի անունը կամ բառեր",
-    "category": "Բաժին",
-    "allCategories": "Բոլոր բաժինները",
+    "searchPlaceholder": "Ենթաթեմայի անունը կամ բառեր",
+    "category": "Թեմա",
+    "allCategories": "Բոլոր թեմաները",
     "sort": "Դասավորել",
     "defaultOrder": "Դասերի հերթականությամբ",
     "sortText": {
@@ -447,11 +451,11 @@
       "ascending": "{{title}}՝ սկզբում քիչ",
       "descending": "{{title}}՝ սկզբում շատ"
     },
-    "topic": "Թեմա",
+    "topic": "Ենթաթեմա",
     "questions": "Հարցեր",
     "questionsShort": "հարց",
     "practiceLabel": "{{topic}}. {{exam}}, {{count}} հարց",
-    "noMatches": "Այս ֆիլտրերին համապատասխանող թեմաներ չկան։"
+    "noMatches": "Այս ֆիլտրերին համապատասխանող ենթաթեմաներ չկան։"
   },
   "lesson": {
     "back": "Բոլոր թեմաները",

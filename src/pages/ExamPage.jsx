@@ -9,9 +9,9 @@ import { Modal } from '../components/Modal.jsx';
 import { Notice } from '../components/Notice.jsx';
 import { Practice } from '../components/practice/Practice.jsx';
 import { PrintSheet } from '../components/print/PrintSheet.jsx';
+import { findAnyExam } from '../config/all-exams.js';
 import { NARROW_SCREEN } from '../config/constants.js';
 import { findExam } from '../config/exams.js';
-import { findTopic } from '../config/topics.js';
 import { useBlackboard } from '../hooks/useBlackboard.js';
 import { useExamSession } from '../hooks/useExamSession.js';
 import { useLoaded } from '../hooks/useLoaded.js';
@@ -21,6 +21,7 @@ import { LanguageScope } from '../i18n/LanguageScope.jsx';
 import { createPages, findPageIndex } from '../services/exercises.js';
 import { filterQuestions } from '../services/filters.js';
 import { shuffle, shuffleAnswers } from '../services/shuffle.js';
+import { getChosenTopics } from '../services/topic-list.js';
 import { questionLoader } from '../storage/bank.js';
 import { DefaultPage } from './DefaultPage.jsx';
 
@@ -68,7 +69,7 @@ function Exam({ exam }) {
     () =>
       filterQuestions(questions, filters, {
         examId: exam.id,
-        topic: findTopic(filters.topicId),
+        topics: getChosenTopics(findAnyExam(exam.id), filters),
         progress,
       }),
     [questions, filters, progress, exam.id],

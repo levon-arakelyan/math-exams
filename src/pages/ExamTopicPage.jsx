@@ -14,15 +14,17 @@ export function ExamTopicPage() {
 }
 
 /**
- * Chooses a topic of the exam in the filters, then opens the question bank at its own address. The topic is
- * applied once: going back to the exam later must not undo changes to the filters.
+ * Chooses a topic of the exam and its category in the filters, then opens the question bank at its
+ * own address. The topic is applied once: going back to the exam later must not undo changes to the
+ * filters.
  */
 function TopicChooser({ examId, topicId }) {
   const navigate = useNavigate();
   const { setFilters } = useExamSession(examId);
 
   useEffect(() => {
-    if (findExamTopic(findAnyExam(examId), topicId)) setFilters({ ...NO_FILTERS, topicId });
+    const topic = findExamTopic(findAnyExam(examId), topicId);
+    if (topic) setFilters({ ...NO_FILTERS, category: topic.category, topicId });
     navigate(generatePath(ROUTES.QUESTIONS, { examId }), { replace: true });
   }, [examId, topicId]);
 

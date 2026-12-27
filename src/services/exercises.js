@@ -1,4 +1,4 @@
-import { STATUS } from '../config/constants.js';
+import { EXERCISE, STATUS } from '../config/constants.js';
 import { getStatus } from './progress.js';
 
 /**
@@ -10,6 +10,26 @@ export function linkExercises({ questions, exercises = [] }) {
   return questions.map((question) =>
     question.exercise ? { ...question, exercise: byId.get(question.exercise) } : question,
   );
+}
+
+/** The numbers of an ID such as SHT-1-2-2-7, by the names of its parts. */
+export function getIdParts(id) {
+  const [, ...numbers] = id.split(EXERCISE.ID_SEPARATOR);
+  return Object.fromEntries(EXERCISE.ID_PARTS.map((part, index) => [part, numbers[index]]));
+}
+
+/** The sections of a chapter of a book in its order: { number, name }. */
+export function getBookSections(exam, questions, { book, chapter }) {
+  const skills = exam.domains.flatMap((domain) => domain.skills);
+  const names = new Map();
+  questions.forEach(({ exercise, skill }) => {
+    const parts = getIdParts(exercise.id);
+    if (parts.book !== book || parts.chapter !== chapter || names.has(parts.section)) return;
+    names.set(parts.section, skills.find(({ id }) => id === skill).name);
+  });
+  return [...names]
+    .map(([number, name]) => ({ number, name }))
+    .toSorted((a, b) => a.number - b.number);
 }
 
 /**

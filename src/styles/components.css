@@ -234,6 +234,35 @@
   pointer-events: none;
 }
 
+.input:disabled + .wrapping-text {
+  background: var(--color-paper);
+}
+
+/* The place of an exercise in the book, framed to set it apart from the other filters */
+.book-filters {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: var(--border) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.book-filters legend {
+  padding-inline: var(--space-2);
+  font-weight: var(--weight-bold);
+}
+
+.filters .field:has(:disabled) {
+  color: var(--color-ink-soft);
+}
+
+.filters .input:disabled {
+  color: inherit;
+  cursor: not-allowed;
+}
+
 /* Question. The card and the navigator below it look like one container. */
 .practice:has(> .card),
 .empty {
