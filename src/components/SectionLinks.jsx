@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { generatePath, NavLink, useMatch, useParams } from 'react-router';
+import { generatePath, NavLink, useParams } from 'react-router';
 import { findAnyExam, SECTION_ROUTES } from '../config/all-exams.js';
-import { ROUTES } from '../config/routes.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 
-/** The parts of the open exam, below the header. The page of the exam itself has cards instead. */
+/** The parts of the open exam, in the header */
 export function SectionLinks() {
   const exam = findAnyExam(useParams().examId);
-  const isExamHome = useMatch(ROUTES.EXAM);
-  if (!exam || isExamHome) return null;
+  if (!exam) return null;
   return (
     <LanguageScope language={exam.language}>
       <Links exam={exam} />

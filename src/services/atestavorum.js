@@ -80,5 +80,5 @@ export function scoreAtestavorum(given, correct) {
   const percent = Number(
     ((points / max) * ATESTAVORUM.PERCENT).toFixed(ATESTAVORUM.PERCENT_DECIMALS),
   );
-  return { points, max, percent };
+  return { points, max, percent, isPassed: percent >= ATESTAVORUM.PASSING_PERCENT };
 }

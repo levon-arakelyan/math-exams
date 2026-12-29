@@ -1,12 +1,11 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
 import { CreatedTests } from '../components/tests/CreatedTests.jsx';
+import { CreateTestButton } from '../components/tests/CreateTestButton.jsx';
 import { FittedSwitch } from '../components/tests/FittedSwitch.jsx';
 import { TestHead } from '../components/tests/TestHead.jsx';
 import { TestLink } from '../components/tests/TestLink.jsx';
 import { TestsFrame } from '../components/tests/TestsFrame.jsx';
 import { TESTS_TAB, TESTS_TAB_KEY } from '../config/created-tests.js';
-import { ICONS } from '../config/icons.js';
 import { TEST_LANGUAGE, TEST_YEARS, TESTS } from '../config/tests.js';
 import { usePageState } from '../hooks/usePageState.jsx';
 import { useTestCreation } from '../hooks/useTestCreation.js';
@@ -54,17 +53,9 @@ function Tests() {
         </header>
         <div className="test-bank-title">
           <h3>{t(`tests.listTitles.${tab}`)}</h3>
-          {isCreated && (
-            <button
-              type="button"
-              className="button is-primary"
-              aria-label={t('tests.created.create')}
-              title={t('tests.created.create')}
-              disabled={!creation.create}
-              onClick={creation.create}
-            >
-              <FontAwesomeIcon icon={ICONS.ADD} /> <span>{t('tests.created.create')}</span>
-            </button>
+          {/* Without tests, the button is below the text that explains them. */}
+          {isCreated && creation.tests?.length > 0 && (
+            <CreateTestButton onCreate={creation.create} />
           )}
         </div>
         {isCreated ? (

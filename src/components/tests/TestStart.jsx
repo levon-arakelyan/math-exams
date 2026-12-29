@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { CORRECTIONS, SCORE, TEST_TIME } from '../../config/tests.js';
 import { getTestDetails } from '../../i18n/getTestName.js';
 import { scoreTest } from '../../services/test-score.js';
+import { TestFacts } from './TestFacts.jsx';
 import { TestHead } from './TestHead.jsx';
 
 /** The first page of the booklet: what to know before the time starts. */
@@ -35,16 +36,7 @@ export function TestStart({ test, listAddress, onStart }) {
         </div>
       </div>
       <aside className="test-intro-side">
-        <dl>
-          <div>
-            <dt>{t('tests.facts.time')}</dt>
-            <dd>{t('tests.facts.minutes', { minutes: TEST_TIME.MINUTES })}</dd>
-          </div>
-          <div>
-            <dt>{t('tests.facts.points')}</dt>
-            <dd>{t('tests.facts.max', { max })}</dd>
-          </div>
-        </dl>
+        <TestFacts max={max} />
         <section className="test-intro-note">
           <h3>{t('tests.bookletNote.title')}</h3>
           <p>{t('tests.bookletNote.text')}</p>

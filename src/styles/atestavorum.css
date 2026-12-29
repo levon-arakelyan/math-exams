@@ -1,4 +1,5 @@
-/* Tests for the qualification of teachers. The bar above them is in tests.css. */
+/* Tests for the qualification of teachers. The list, the bar above the questions and the result
+   window are in tests-page.css. */
 
 /* As tall as the window, or as its half next to the blackboard. Its own width decides how many
    squares are in a row and where the answers are, so the open blackboard counts too. */
@@ -378,20 +379,16 @@ section.paper {
   white-space: nowrap;
 }
 
-.paper-steps > .button,
-.paper-back {
+.paper-steps > .button {
   display: flex;
   gap: var(--space-2);
   align-items: center;
   justify-content: center;
 }
 
-.paper-back {
-  color: inherit;
-}
-
 .paper-time {
   margin: 0;
+  text-align: center;
 }
 
 /* Container queries can't read custom properties. */
@@ -442,28 +439,37 @@ section.paper {
   }
 }
 
-/* Only the parts of the page scroll, on phones too. */
-@media screen {
-  #root:has(> .is-running section.paper) {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    min-height: var(--height-min-exam);
+/* The bar and the paper. The buttons at the bottom of the paper have space of their own around them. */
+.test-run.is-paper {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.test-run.is-paper > .run-bar {
+  min-height: var(--height-header);
+}
+
+.test-run.is-paper > .run-desk {
+  padding-bottom: 0;
+}
+
+@media (max-width: 64rem) {
+  .test-run.is-paper > .run-bar {
+    min-height: 0;
   }
 
-  .layout.is-running:has(section.paper) {
-    flex: 1;
-    grid-template-rows: auto minmax(0, 1fr);
-    width: 100%;
-    min-height: 0;
-    padding-bottom: 0;
+  .test-run.is-paper > .run-desk {
+    padding: var(--space-3) var(--space-3) 0;
   }
 }
 
 @media (max-width: 48rem) {
   .paper-time {
-    flex: 1;
     font-size: var(--text-xs);
+  }
+
+  /* The time takes the room between the buttons: there is no title. */
+  .test-run.is-result > .run-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .paper-filter,
@@ -494,131 +500,3 @@ section.paper {
   }
 }
 
-/* A finished test in the list */
-.result-card {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: var(--border) solid var(--color-line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-
-.result-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  align-items: center;
-  justify-content: space-between;
-}
-
-.result-card-head > h3 {
-  font: var(--weight-bold) var(--text-md) / var(--leading) var(--font-body);
-}
-
-.result-card-badge {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  padding: var(--space-1) var(--space-3);
-  color: var(--color-correct);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  background: var(--color-correct-soft);
-  border-radius: var(--radius-full);
-}
-
-.result-card-badge::before {
-  width: var(--size-badge-dot);
-  height: var(--size-badge-dot);
-  background: currentcolor;
-  border-radius: var(--radius-full);
-  content: "";
-}
-
-.result-card-score {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
-}
-
-.result-card-score > div + div {
-  padding-left: var(--space-5);
-  border-left: var(--border) solid var(--color-line);
-}
-
-.result-card-score dt {
-  color: var(--color-ink-soft);
-  font-size: var(--text-sm);
-}
-
-.result-card-score dd {
-  margin: 0;
-  color: var(--color-ink-soft);
-  font-size: var(--text-lg);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.result-card-score strong {
-  color: var(--color-accent);
-  font-size: var(--text-score);
-  line-height: var(--leading-tight);
-}
-
-.result-card-score small {
-  font-size: var(--text-xl);
-}
-
-.result-card-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-/* The look of a main button is only for buttons, not for links. */
-.result-card-buttons > a {
-  display: flex;
-  gap: var(--space-4);
-  align-items: center;
-  justify-content: center;
-  color: var(--color-surface);
-  text-decoration: none;
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-.result-card-buttons > a:hover {
-  background: var(--color-accent-dark);
-}
-
-@media (max-width: 48rem) {
-  .result-card {
-    padding: var(--space-4);
-  }
-
-  .result-card-score > div + div {
-    padding-left: var(--space-4);
-  }
-
-  .result-card-score strong {
-    font-size: var(--text-xl);
-  }
-
-  .result-card-score small {
-    font-size: var(--text-md);
-  }
-
-  .result-card-score dd {
-    font-size: var(--text-md);
-  }
-
-  .result-card-buttons {
-    display: grid;
-  }
-
-  .result-card-buttons > a {
-    gap: var(--space-2);
-  }
-}

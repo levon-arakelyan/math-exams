@@ -8,43 +8,16 @@
     "menu": "Exams",
     "pageTitle": "{{exam}} question bank",
     "loading": "Loading…",
-    "progress": "{{answered}} of {{total}} answered",
-    "progressShort": "{{answered}} / {{total}}",
     "loadError": "The questions could not be loaded. Reload the page to try again."
   },
   "sections": {
-    "unknownCount": "…",
-    "questions": {
-      "name": "Question bank",
-      "hint": "Practice with filters, answers, and explanations",
-      "count": "{{count}} questions"
-    },
-    "tests": {
-      "name": "Tests",
-      "hint": "Whole tests with a timer",
-      "count_one": "{{count}} test",
-      "count_other": "{{count}} tests"
-    },
-    "topics": {
-      "name": "Topics",
-      "hint": "Short lessons with formulas and worked examples",
-      "count_one": "{{count}} topic",
-      "count_other": "{{count}} topics"
-    }
+    "questions": { "name": "Question bank" },
+    "tests": { "name": "Tests" },
+    "topics": { "name": "Topics" }
   },
   "modal": {
     "close": "Close",
     "cancel": "Cancel"
-  },
-  "gate": {
-    "title": "Enter the password",
-    "hint": "This browser will remember it, so you only need it once.",
-    "label": "Password",
-    "submit": "Open",
-    "checking": "Checking…",
-    "wrong": "That password is not right. Try again.",
-    "loadError": "The password could not be checked. Check your connection and try again.",
-    "insecure": "The questions can only be unlocked on an https address or on localhost. Open the site there instead."
   },
   "difficulty": {
     "easy": "Easy",
@@ -68,8 +41,6 @@
   },
   "filters": {
     "title": "Filters",
-    "found": "({{count}} found)",
-    "foundShort": "({{count}})",
     "clear": "Clear all",
     "topic": "Topic",
     "subtopic": "Subtopic",
@@ -94,11 +65,12 @@
       "separate": "Start every question on a new page"
     },
     "search": "Search",
-    "searchPlaceholder": "Question ID or words",
+    "searchPlaceholder": "Search by word",
     "difficulty": "Difficulty",
     "status": "Status",
     "answerType": "Answer type",
     "topics": "Domains and skills",
+    "hideTopics": "Hide domains and skills",
     "all": "All"
   },
   "calculator": {
@@ -126,14 +98,14 @@
     }
   },
   "answerWindow": {
-    "title": "Questions",
-    "open": "Questions separately",
-    "join": "Questions together",
+    "title": "Answers",
+    "open": "Answers separately",
+    "join": "Answers together",
     "close": "Close the separate window",
     "previous": "Previous question",
     "next": "Next question",
     "position": "Question {{number}} / {{total}}",
-    "divider": "Change the width of the questions"
+    "divider": "Change the width of the answers"
   },
   "blackboard": {
     "title": "Blackboard",
@@ -281,7 +253,6 @@
     "goLast": "Last",
     "jumpTo": "Question {{number}}, {{status}}",
     "jumpToExercise": "Exercise {{number}}, {{status}}",
-    "idLabel": "ID {{id}}",
     "pictureAlt": "Picture for this question",
     "typedLabel": "Your answer",
     "check": "Check answer",
@@ -314,29 +285,29 @@
     "large": "The PDF will have {{count}} questions, so preparing it can take a while.",
     "error": "The PDF could not be prepared because a picture or font did not load. Please try again."
   },
+  "shtemaran": {
+    "solved": "{{solved}}/{{total}}",
+    "position": "{{number}} / {{total}}",
+    "answered": "Answered: <b>{{answered}}</b> / {{total}}",
+    "previousNumbers": "Previous numbers",
+    "nextNumbers": "Next numbers",
+    "topics": "Lessons:",
+    "chosenFilters": "Chosen filters",
+    "removeFilter": "Remove: {{name}}"
+  },
   "topicList": {
     "pageTitle": "{{exam}} math topics",
     "title": "Topics",
     "language": "Language",
-    "searchPlaceholder": "Subtopic name or words",
-    "category": "Topic",
-    "allCategories": "All topics",
-    "sort": "Sort by",
-    "defaultOrder": "Lesson order",
-    "sortText": {
-      "ascending": "{{title}}: A to Z",
-      "descending": "{{title}}: Z to A"
-    },
-    "sortCount": {
-      "ascending": "{{title}}: fewest first",
-      "descending": "{{title}}: most first"
-    },
-    "topic": "Subtopic",
-    "questions": "Questions",
-    "questionsShort": "questions",
     "practiceLabel": "Practice {{topic}}: {{count}} {{exam}} questions",
     "unknownCount": "…",
-    "noMatches": "No subtopics match these filters."
+    "noMatches": "No subtopics match your search.",
+    "size": "{{categories}} topics, {{topics}} subtopics",
+    "showPanel": "Show topics",
+    "hidePanel": "Hide topics",
+    "searchShort": "Search",
+    "countAnswered": "{{answered}} / {{number}} answered",
+    "answered": "{{answered}} of {{count}} answered"
   },
   "lesson": {
     "back": "All topics",
@@ -349,6 +320,17 @@
     "solution": "Solution",
     "mistakes": "Common mistakes",
     "neighbors": "Other topics",
-    "loadError": "The lesson could not be loaded. Reload the page to try again."
+    "loadError": "The lesson could not be loaded. Reload the page to try again.",
+    "parts": "Parts of the lesson",
+    "tabs": {
+      "idea": "Idea",
+      "rules": "Rules",
+      "types": "Question types",
+      "examples": "Examples",
+      "mistakes": "Mistakes"
+    },
+    "previousTopic": "Previous subtopic",
+    "nextTopic": "Next subtopic",
+    "showQuestions": "Practice questions ({{number}})"
   }
 }

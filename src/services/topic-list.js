@@ -1,6 +1,6 @@
-import { LANGUAGE, LESSON_PART, SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
+import { LANGUAGE, LESSON_PART } from '../config/constants.js';
 import { isAboutTopic, splitWords } from './filters.js';
-import { findTopic, getCategoryName, getTopicName, getTopicSummary } from './topic-structure.js';
+import { findTopic, getTopicName, getTopicSummary } from './topic-structure.js';
 
 /** Empty values mean "all". */
 export const NO_TOPIC_FILTERS = { search: '', category: '' };
@@ -86,42 +86,4 @@ export function filterTopics(topics, { search, category }) {
       (!category || topic.category === category) &&
       words.every((word) => getSearchText(topic).includes(word)),
   );
-}
-
-/** Text is sorted by letters. The other key is the number of questions. */
-const TEXT_OF = {
-  [TOPIC_LIST.NAME_KEY]: ({ id }, language) => getTopicName(id, language),
-  [TOPIC_LIST.CATEGORY_KEY]: ({ category }, language) => getCategoryName(category, language),
-};
-export const isTextKey = (key) => key in TEXT_OF;
-
-/**
- * `counts` holds the numbers of questions by topic ID. Letters follow the alphabet of the
- * language, and equal topics are always listed from the first letter to the last. Without a sort,
- * topics keep their reading order.
- */
-export function sortTopics(topics, sort, counts, language) {
-  if (!sort) return topics;
-  const compareText = (textOf) => (a, b) =>
-    textOf(a, language).localeCompare(textOf(b, language), language);
-  const getCount = ({ id }) => counts?.[id] ?? 0;
-  const compareNames = compareText(TEXT_OF[TOPIC_LIST.NAME_KEY]);
-  const compare = isTextKey(sort.key)
-    ? compareText(TEXT_OF[sort.key])
-    : (a, b) => getCount(a) - getCount(b);
-  const sign = sort.direction === SORT_DIRECTION.ASCENDING ? 1 : -1;
-  return topics.toSorted((a, b) => sign * compare(a, b) || compareNames(a, b));
-}
-
-/** Names and categories start with A, question counts start with the largest. */
-export const getDirections = (key) =>
-  isTextKey(key)
-    ? [SORT_DIRECTION.ASCENDING, SORT_DIRECTION.DESCENDING]
-    : [SORT_DIRECTION.DESCENDING, SORT_DIRECTION.ASCENDING];
-
-/** Each click on a column goes one step further: first direction, second direction, no sort. */
-export function getNextSort(sort, key) {
-  const directions = getDirections(key);
-  const next = sort?.key === key ? directions[directions.indexOf(sort.direction) + 1] : directions[0];
-  return next ? { key, direction: next } : null;
 }

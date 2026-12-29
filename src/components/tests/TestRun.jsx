@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { TEST_LANGUAGE, TEST_TIME, TEST_TOOLS } from '../../config/tests.js';
@@ -16,13 +16,13 @@ import {
 } from '../../services/test-blank.js';
 import { scoreTest } from '../../services/test-score.js';
 import { Blackboard } from '../blackboard/Blackboard.jsx';
-import { BlackboardButton } from '../blackboard/BlackboardButton.jsx';
-import { Calculator } from '../Calculator.jsx';
 import { Modal } from '../Modal.jsx';
-import { BackLink } from './BackLink.jsx';
 import { ResultModal } from './ResultModal.jsx';
+import { RunBar } from './RunBar.jsx';
+import { TestScore } from './TestScore.jsx';
 import { TestSheets } from './TestSheets.jsx';
 import { Timer } from './Timer.jsx';
+import { Verdict } from './Verdict.jsx';
 
 /**
  * The exam itself. `save` gets the changed session, and `onFinish` the one that is handed in. After
@@ -45,10 +45,6 @@ export function TestRun({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const board = useBlackboard();
   const answerWindow = useAnswerWindow(booklet.page, board);
-  // The page before it could be scrolled down.
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
   // A test that was started before there were notes has none.
   const { startedAt, finishedAt, notes = {} } = session;
   const marks = getMarks(session);
@@ -65,26 +61,18 @@ export function TestRun({
   const unansweredCount = ANSWER_KEYS.filter((key) => !(key in answers)).length;
   const uncopiedCount = Object.keys(notes).filter((key) => !(key in answers)).length;
   const uselessCount = countUselessCorrections(marks);
+  const score = finishedAt && scoreTest(answers, correctAnswers);
 
   return (
-    <div className="tests-page test-run is-exam is-live-test" lang={TEST_LANGUAGE}>
+    <div className="tests-page test-run is-live-test" lang={TEST_LANGUAGE}>
       <title>{name}</title>
-      <header className="run-bar">
-        <div>
-          <BackLink to={listAddress} />
-          <h2>{getTestDetails(t, test)}</h2>
-        </div>
-        <Timer endsAt={endsAt} stoppedAt={finishedAt} onEnd={finish} hasIcon hasLine />
-        <div>
-          <div className="shtemaran-tools">
-            <BlackboardButton board={board} />
-            <Calculator />
-          </div>
-          <button type="button" className="button is-primary" onClick={() => setIsSubmitting(true)}>
-            {t('tests.submit')}
-          </button>
-        </div>
-      </header>
+      <RunBar
+        title={getTestDetails(t, test)}
+        listAddress={listAddress}
+        timer={{ endsAt, stoppedAt: finishedAt, onEnd: finish }}
+        board={board}
+        onSubmit={() => setIsSubmitting(true)}
+      />
       <TestSheets
         pages={pages}
         booklet={booklet}
@@ -110,12 +98,16 @@ export function TestRun({
       />
       {finishedAt && (
         <ResultModal
-          title={getTestDetails(t, test)}
-          score={scoreTest(answers, correctAnswers)}
-          spent={finishedAt - startedAt}
+          title={
+            <>
+              {getTestDetails(t, test)} <Verdict isPassed={score.isPassed} />
+            </>
+          }
           onShowDetails={onShowDetails}
           onLeave={() => navigate(listAddress)}
-        />
+        >
+          <TestScore score={score} spent={finishedAt - startedAt} />
+        </ResultModal>
       )}
       {isSubmitting && !finishedAt && (
         <Modal

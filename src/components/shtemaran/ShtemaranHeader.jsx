@@ -5,7 +5,7 @@ import { Calculator } from '../Calculator.jsx';
 import { DownloadModal } from '../filters/DownloadModal.jsx';
 import { ExamHeader } from './ExamHeader.jsx';
 
-/** The header with the tools of the question bank. */
+/** The header with the tools of the question bank. Without `download` it has no PDF. */
 export function ShtemaranHeader({ questions, board, download }) {
   return (
     <ExamHeader>
@@ -13,12 +13,14 @@ export function ShtemaranHeader({ questions, board, download }) {
       <div className="shtemaran-tools">
         <BlackboardButton board={board} />
         <Calculator />
-        <DownloadModal
-          questionCount={download.questionCount}
-          description={download.description}
-          isPreparing={download.isPreparing}
-          onDownload={download.start}
-        />
+        {download && (
+          <DownloadModal
+            questionCount={download.questionCount}
+            description={download.description}
+            isPreparing={download.isPreparing}
+            onDownload={download.start}
+          />
+        )}
       </div>
     </ExamHeader>
   );

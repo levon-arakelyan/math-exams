@@ -68,6 +68,12 @@ export function createPages(matches, allQuestions) {
   });
 }
 
+/** The page of a separate question as an exercise: its text is the condition, without the answers. */
+export const toExercisePage = (page) => {
+  const [{ question, figures }] = page.questions;
+  return { ...page, exercise: { condition: question, figures, isQuestion: true } };
+};
+
 /**
  * The page of an exercise with only some of its questions, which keep their numbers. All of them stay
  * in `allQuestions`.

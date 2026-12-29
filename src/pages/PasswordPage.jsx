@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Background } from '../components/background/Background.jsx';
-import { Header } from '../components/Header.jsx';
 import { Notice } from '../components/Notice.jsx';
 import { PasswordForm } from '../components/PasswordForm.jsx';
-import { SITE_LANGUAGE } from '../config/constants.js';
+import { SiteBrand } from '../components/SiteBrand.jsx';
+import { LANGUAGE } from '../config/constants.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 import { openBankWithSaved } from '../storage/bank.js';
 import { canUnlock } from '../storage/vault.js';
@@ -12,11 +12,15 @@ import { canUnlock } from '../storage/vault.js';
 /** Shown until the questions are unlocked. Asks for the password only when it is needed. */
 export function PasswordPage({ onUnlock }) {
   return (
-    <LanguageScope language={SITE_LANGUAGE}>
+    <LanguageScope language={LANGUAGE.ARMENIAN}>
       <Background />
-      <Header />
-      <div className="layout">
-        <Gate onUnlock={onUnlock} />
+      <div className="site-page" lang={LANGUAGE.ARMENIAN}>
+        <header className="shtemaran-header">
+          <SiteBrand />
+        </header>
+        <main className="layout">
+          <Gate onUnlock={onUnlock} />
+        </main>
       </div>
     </LanguageScope>
   );

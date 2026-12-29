@@ -1,4 +1,4 @@
-/* The topics and the lessons in the new design. The header, the panel and the card are in
+/* The pages with the topics and the lessons. The header, the panel and the card are in
    shtemaran.css. */
 .shtemaran.is-topics .shtemaran-work {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -75,6 +75,18 @@
   min-width: var(--size-compact);
   min-height: var(--size-compact);
   border-color: var(--color-line-control);
+}
+
+/* At the right end of the header */
+.shtemaran-header > .language-switch {
+  flex: none;
+  border-color: var(--color-line-control);
+}
+
+.shtemaran-header > .language-switch button {
+  min-height: calc(var(--size-compact-narrow) - 2 * var(--border));
+  padding-inline: var(--space-3);
+  font-size: var(--text-compact);
 }
 
 .topic-search {

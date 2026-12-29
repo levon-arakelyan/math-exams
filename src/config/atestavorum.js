@@ -27,6 +27,8 @@ export const ATESTAVORUM = {
   MAX_TYPED_LENGTH: 10,
   PERCENT: 100,
   PERCENT_DECIMALS: 2,
+  /** With less, the result in the list is red. */
+  PASSING_PERCENT: 60,
 };
 
 /** What a question can be during the test, when it is not known yet if the answer is right. */

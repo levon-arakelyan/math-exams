@@ -52,9 +52,9 @@ In Միասնական, questions come in exercises that share a condition, and a
 together. The `exercises` list of its `questions.json` holds the conditions, and the `exercise` of a question is
 the ID of its exercise. `SHT-1-1-1-7-3` is book 1, chapter 1, section 1, exercise 7, question 3, and
 `SHT-2-1-1-7-3` is the same place in book 2. The list on the left of the page has all books, chapters, and
-sections, and the row above an exercise has the numbers of its section. This page has its own design, in
-`src/pages/ShtemaranPage.jsx` and `src/styles/shtemaran.css`. The pages with real tests share it, with
-`src/styles/tests-page.css`.
+sections, and the row above an exercise has the numbers of its section. This page is
+`src/pages/ShtemaranPage.jsx`, and `ExamPage.jsx` is that of the other exams. They share their frame, `BankFrame.jsx`, and
+`src/styles/shtemaran.css`. The pages with real tests also have `src/styles/tests-page.css`.
 The sections are its skills, in `src/config/taxonomy.js`; it has no domains. The chapter sets the difficulty: 1 is easy, 2 is medium,
 3 is hard. The site doesn't show it for this exam. In other exams, questions without an `exercise` are shown one at a time.
 
@@ -71,7 +71,7 @@ Each exam has its own topics, and one lesson can be in several exams. A rule, an
 `exams` list, such as `["miasnakan", "atestavorum"]`, is shown only for these exams. Without the list, it is shown
 for every exam of the topic. Keep these lists the same in both files.
 
-The easiest way to change topics and lessons is the admin page, described below. To do it in the files, write the lesson
+To add a lesson, write it
 in both files under the same ID. Its name and summary, the names of the categories, and the topics of each exam in their
 order are in `data/topics/structure.json`. When you change a lesson, change it in both files. Then encrypt, as for
 questions. Armenian lessons are written like the Միասնական books: tg, ctg, and arctg, a decimal comma (0,5), and
@@ -84,6 +84,9 @@ Add it when a skill covers several topics. The numbers and the practice links of
 The questions in `data/atestavorum/tests/` have these lists too.
 
 ## The admin page
+
+The page is turned off for now: `src/router.jsx` has no address for it. Its code is still in the project, and this is
+how it works when it is on.
 
 Admins open `/admin` on the site. The page is in Armenian (`src/i18n/locales/hy/admin.json`), and topics of SAT and ACT
 are edited in English and Armenian. There they add, change, move, and delete topics, subtopics, and lessons, and choose the

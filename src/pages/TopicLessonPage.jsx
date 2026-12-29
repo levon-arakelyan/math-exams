@@ -17,7 +17,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { usePanel } from '../hooks/usePanel.js';
 import { useScrollSpy } from '../hooks/useScrollSpy.js';
 import { useTopicCounts } from '../hooks/useTopicCounts.js';
-import { LanguageScope } from '../i18n/LanguageScope.jsx';
+import { TopicLanguage } from '../i18n/TopicLanguage.jsx';
 import {
   findExamTopic,
   getExamTopics,
@@ -27,17 +27,19 @@ import {
 } from '../services/topic-list.js';
 import { getTopicName, getTopicSummary } from '../services/topic-structure.js';
 import { lessonLoader } from '../storage/bank.js';
+import { DefaultPage } from './DefaultPage.jsx';
 
-/** A lesson in the new design. The list of the topics is in TopicTreePage.jsx. */
+/** A lesson. The list of the topics is in TopicTreePage.jsx. */
 export function TopicLessonPage() {
   const { examId, topicId } = useParams();
   const exam = findAnyExam(examId);
+  if (!exam) return <DefaultPage />;
   const topic = findExamTopic(exam, topicId);
   if (!topic) return <Navigate to={generatePath(ROUTES.TOPICS, { examId })} replace />;
   return (
-    <LanguageScope language={exam.language}>
-      <LessonFrame exam={exam} topic={topic} />
-    </LanguageScope>
+    <TopicLanguage exam={exam}>
+      <LessonFrame key={exam.id} exam={exam} topic={topic} />
+    </TopicLanguage>
   );
 }
 
@@ -65,6 +67,7 @@ function LessonFrame({ exam, topic }) {
   );
   return (
     <TopicsFrame
+      exam={exam}
       title={`${getTopicName(topic.id, i18n.language)} | ${exam.name}`}
       back={back}
       panel={panel}

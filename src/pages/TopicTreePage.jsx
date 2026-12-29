@@ -15,7 +15,7 @@ import { usePanel } from '../hooks/usePanel.js';
 import { useSavedScroll } from '../hooks/useSavedScroll.js';
 import { useScrollSpy } from '../hooks/useScrollSpy.js';
 import { useAnsweredCounts, useTopicCounts } from '../hooks/useTopicCounts.js';
-import { LanguageScope } from '../i18n/LanguageScope.jsx';
+import { TopicLanguage } from '../i18n/TopicLanguage.jsx';
 import {
   filterTopics,
   getExamTopics,
@@ -23,14 +23,16 @@ import {
   NO_TOPIC_FILTERS,
   toGroupId,
 } from '../services/topic-list.js';
+import { DefaultPage } from './DefaultPage.jsx';
 
-/** The topics of an exam in the new design. Its lessons are in TopicLessonPage.jsx. */
+/** The topics of an exam. Its lessons are in TopicLessonPage.jsx. */
 export function TopicTreePage() {
   const exam = findAnyExam(useParams().examId);
+  if (!exam) return <DefaultPage />;
   return (
-    <LanguageScope language={exam.language}>
-      <Topics exam={exam} />
-    </LanguageScope>
+    <TopicLanguage exam={exam}>
+      <Topics key={exam.id} exam={exam} />
+    </TopicLanguage>
   );
 }
 
@@ -67,7 +69,12 @@ function Topics({ exam }) {
   );
 
   return (
-    <TopicsFrame title={t('topicList.pageTitle', { exam: exam.name })} panel={panel} tree={tree}>
+    <TopicsFrame
+      exam={exam}
+      title={t('topicList.pageTitle', { exam: exam.name })}
+      panel={panel}
+      tree={tree}
+    >
       <TopicsHead
         panel={panel}
         title={t('topicList.title')}

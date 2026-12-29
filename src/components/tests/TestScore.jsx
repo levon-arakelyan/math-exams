@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { TEST_TIME } from '../../config/tests.js';
 import { Notice } from '../Notice.jsx';
 import { formatScaled } from './formatScaled.js';
+import { SpentTime } from './SpentTime.jsx';
 
 /** The points of the whole test and of its parts. `score` is from scoreTest, `spent` the time. */
 export function TestScore({ score, spent }) {
@@ -28,13 +29,7 @@ export function TestScore({ score, spent }) {
               {correctCount} <small>{t('tests.ofMax', { max: answerCount })}</small>
             </dd>
           </div>
-          <div>
-            <dt>{t('tests.spent')}</dt>
-            <dd>
-              {Math.ceil(spent / TEST_TIME.MINUTE)}{' '}
-              <small>{t('tests.ofMinutes', { minutes: TEST_TIME.MINUTES })}</small>
-            </dd>
-          </div>
+          <SpentTime spent={spent} />
         </dl>
         <ul>
           {sections.map((section) => (

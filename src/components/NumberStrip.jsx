@@ -5,7 +5,7 @@ import { NARROW_SCREEN, NUMBER_ROW } from '../config/constants.js';
 import { ICONS } from '../config/icons.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 
-const { GAP, ARROW, MIN_WIDTH, MIN_WIDTH_NARROW } = NUMBER_ROW;
+const { GAP, ARROW, MIN_WIDTH, MIN_WIDTH_NARROW, MIN_WIDTH_WIDE } = NUMBER_ROW;
 
 /** The width of an element, also after it changes. */
 function useWidth(ref) {
@@ -24,17 +24,19 @@ const findColumns = ({ COLUMNS, MIN_WIDTH: min }, width) =>
   COLUMNS.find((count) => count * (min + GAP) - GAP <= width) ?? COLUMNS.at(-1);
 
 /**
- * Numbers in one row: `items` are { id, number, status, name, title, isOpen }. If they don't fit,
+ * Numbers in one row: `items` are { id, number, status, name, title, isOpen }. Without
+ * `isOpen`, only the item `openId` is open. `isWide` is for long numbers. If they don't fit,
  * arrows turn the row, which shows the item `openId` again when another one is opened. With a `grid`,
  * { COLUMNS, MIN_WIDTH }, all of them are shown, in as many rows as they need. `children` stand below.
  */
-export function NumberStrip({ items, openId, label, onOpen, grid, children }) {
+export function NumberStrip({ items, openId, label, onOpen, grid, isWide = false, children }) {
   const { t } = useTranslation();
   const isNarrow = useMediaQuery(NARROW_SCREEN);
   const rowRef = useRef(null);
   const width = useWidth(rowRef);
 
-  const minWidth = isNarrow ? MIN_WIDTH_NARROW : MIN_WIDTH;
+  const shortWidth = isNarrow ? MIN_WIDTH_NARROW : MIN_WIDTH;
+  const minWidth = isWide ? MIN_WIDTH_WIDE : shortWidth;
   const countIn = (space) => Math.max(1, Math.floor((space + GAP) / (minWidth + GAP)));
   const hasArrows = !grid && items.length > countIn(width);
   const columns = grid
@@ -83,7 +85,7 @@ export function NumberStrip({ items, openId, label, onOpen, grid, children }) {
               className={`number-square is-${item.status}`}
               title={item.title}
               aria-label={item.name}
-              aria-current={item.isOpen ? 'true' : undefined}
+              aria-current={(item.isOpen ?? item.id === openId) ? 'true' : undefined}
               onClick={() => onOpen(item.id)}
             >
               {item.number}

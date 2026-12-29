@@ -292,11 +292,11 @@
   margin: var(--year-space) var(--year-space) 0;
 }
 
-/* In the middle of the container, while there are no tests */
+/* While there are no tests: what they are, and the button that makes the first one */
 .test-bank > .test-empty {
   display: grid;
-  flex: 1;
-  place-content: center;
+  gap: var(--space-5);
+  justify-items: center;
   width: var(--width-test-empty);
   margin-inline: auto;
   padding-block: var(--space-5);
@@ -390,21 +390,21 @@
   list-style: none;
 }
 
-/* The tests made from the books have no years, so each of them has a border of its own. */
-.test-year.is-created {
+/* Tests that are not in groups: each of them has a border of its own. */
+.test-year.is-separate {
   padding: 0;
   border: 0;
   border-radius: 0;
 }
 
-.test-year.is-created > ul {
+.test-year.is-separate > ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--width-test-year)), 1fr));
   gap: var(--space-3);
   margin: 0;
 }
 
-.is-created > ul > li {
+.is-separate > ul > li {
   padding: var(--space-1);
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius-lg);

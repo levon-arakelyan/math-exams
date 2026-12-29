@@ -2,12 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { ICONS } from '../../config/icons.js';
 import { ExamHeader } from '../shtemaran/ExamHeader.jsx';
 import { PanelButton } from '../shtemaran/PanelButton.jsx';
+import { LanguageSwitch } from './LanguageSwitch.jsx';
 
 /**
- * The new design of both pages with topics: `tree` is in the panel, and `children` in the card. `back`
+ * The frame of both pages with topics: `tree` is in the panel, and `children` in the card. `back`
  * is for ExamHeader.
  */
-export function TopicsFrame({ title, back, panel, tree, children }) {
+export function TopicsFrame({ exam, title, back, panel, tree, children }) {
   const { t, i18n } = useTranslation();
   return (
     <div
@@ -15,7 +16,7 @@ export function TopicsFrame({ title, back, panel, tree, children }) {
       lang={i18n.language}
     >
       <title>{title}</title>
-      <ExamHeader back={back} />
+      <ExamHeader back={back}>{exam.hasLanguageChoice && <LanguageSwitch />}</ExamHeader>
       <aside
         id={panel.id}
         className="shtemaran-panel"

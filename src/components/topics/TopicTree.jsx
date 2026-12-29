@@ -7,10 +7,12 @@ import { getCategoryName, getTopicName } from '../../services/topic-structure.js
 
 /**
  * The categories in the panel. `category` is the current one, and `onChoose` gets the pressed one.
- * With `topicId`, the topics of the categories in `openCategories` are listed too.
+ * With `topicId`, the topics of the categories in `openCategories` are listed too. They open their
+ * lessons, or their pages at another `route`.
  */
 export function TopicTree({
   exam,
+  route = ROUTES.LESSON,
   groups,
   category,
   onChoose,
@@ -48,7 +50,7 @@ export function TopicTree({
                   <li key={topic.id}>
                     <Link
                       ref={topic.id === topicId ? chosenRef : undefined}
-                      to={generatePath(ROUTES.LESSON, { examId: exam.id, topicId: topic.id })}
+                      to={generatePath(route, { examId: exam.id, topicId: topic.id })}
                       aria-current={topic.id === topicId ? 'page' : undefined}
                       title={getTopicName(topic.id, i18n.language)}
                       onClick={onOpenTopic}

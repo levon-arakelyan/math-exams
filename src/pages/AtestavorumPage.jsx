@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { generatePath, Link, useNavigate } from 'react-router';
-import { ResultCard } from '../components/atestavorum/ResultCard.jsx';
+import { generatePath } from 'react-router';
+import { DownloadAtestavorum } from '../components/atestavorum/DownloadAtestavorum.jsx';
+import { TestHead } from '../components/tests/TestHead.jsx';
+import { TestRow } from '../components/tests/TestRow.jsx';
+import { TestsFrame } from '../components/tests/TestsFrame.jsx';
 import {
   ATESTAVORUM,
   ATESTAVORUM_ID,
@@ -8,9 +11,11 @@ import {
   getSessionId,
 } from '../config/atestavorum.js';
 import { ROUTES } from '../config/routes.js';
+import { useLoaded } from '../hooks/useLoaded.js';
 import { useTestSession } from '../hooks/useTestSession.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
-import { createSession, isOver } from '../services/atestavorum.js';
+import { scoreAtestavorum } from '../services/atestavorum.js';
+import { atestavorumLoader } from '../storage/bank.js';
 
 /** The list of the tests for the qualification of teachers. */
 export function AtestavorumPage() {
@@ -24,48 +29,50 @@ export function AtestavorumPage() {
 function Tests() {
   const { t } = useTranslation();
   return (
-    <main className="layout is-test" lang={ATESTAVORUM.LANGUAGE}>
-      <title>{t('atestavorum.title')}</title>
-      <div className="test-list-head">
-        <h2>{t('atestavorum.title')}</h2>
-        <p className="hint">{t('atestavorum.listHint')}</p>
-      </div>
-      <ul className="test-list">
-        {ATESTAVORUM_TESTS.map((test) => (
-          <Test key={test.id} test={test} />
-        ))}
-      </ul>
-    </main>
+    <TestsFrame title={t('atestavorum.title')}>
+      <TestHead title={t('atestavorum.title')} />
+      <section className="test-bank">
+        <div className="test-bank-title">
+          <h3>{t('atestavorum.listHint')}</h3>
+        </div>
+        <div className="test-years">
+          <section className="test-year is-wide is-separate">
+            <ul>
+              {ATESTAVORUM_TESTS.map((test) => (
+                <Test key={test.id} test={test} />
+              ))}
+            </ul>
+          </section>
+        </div>
+      </section>
+    </TestsFrame>
   );
 }
 
-/** A link, or the result if the test is over. */
 function Test({ test }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { session, save } = useTestSession(getSessionId(test.id));
-  const address = generatePath(ROUTES.TEST, { examId: ATESTAVORUM_ID, testId: test.id });
-
-  if (session && isOver(session)) {
-    const restart = async () => {
-      await save(createSession());
-      navigate(address);
-    };
-    return (
-      <li>
-        <ResultCard test={test} session={session} address={address} onRestart={restart} />
-      </li>
-    );
-  }
+  const { session } = useTestSession(getSessionId(test.id));
   return (
-    <li>
-      <Link className="test-link" to={address}>
-        <strong>{t('atestavorum.name', test)}</strong>
-        <span className="hint">
-          {session === null && t('tests.state.new')}
-          {session && t('tests.state.running')}
-        </span>
-      </Link>
-    </li>
+    <TestRow
+      address={generatePath(ROUTES.TEST, { examId: ATESTAVORUM_ID, testId: test.id })}
+      name={t('tests.date', test)}
+      session={session}
+      result={session && <Points test={test} answers={session.answers} />}
+    >
+      <DownloadAtestavorum test={test} />
+    </TestRow>
+  );
+}
+
+/** They are known when the correct answers are loaded. */
+function Points({ test, answers }) {
+  const { t } = useTranslation();
+  const { data } = useLoaded(atestavorumLoader, test.id);
+  if (!data) return null;
+  const { points, max, isPassed } = scoreAtestavorum(answers, data.answers);
+  return (
+    <span className={isPassed ? 'is-finished' : 'is-finished is-failed'}>
+      {t('tests.state.finished', { points, max })}
+    </span>
   );
 }

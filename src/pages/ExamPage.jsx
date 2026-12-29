@@ -1,32 +1,35 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
-import { Blackboard } from '../components/blackboard/Blackboard.jsx';
-import { BoardSplit } from '../components/blackboard/BoardSplit.jsx';
-import { FilterBar } from '../components/filters/FilterBar.jsx';
-import { FilterPanel } from '../components/filters/FilterPanel.jsx';
+import { QuestionFilters } from '../components/filters/QuestionFilters.jsx';
+import { SkillList } from '../components/filters/SkillList.jsx';
 import { Notice } from '../components/Notice.jsx';
-import { Practice } from '../components/practice/Practice.jsx';
-import { DownloadSheet } from '../components/print/DownloadSheet.jsx';
+import { QuestionSheet } from '../components/practice/QuestionSheet.jsx';
+import { BankFrame } from '../components/shtemaran/BankFrame.jsx';
+import { LessonPanel } from '../components/shtemaran/LessonPanel.jsx';
 import { findAnyExam } from '../config/all-exams.js';
-import { NARROW_SCREEN } from '../config/constants.js';
+import { BANK_PANEL_ID, NARROW_SCREEN } from '../config/constants.js';
 import { findExam } from '../config/exams.js';
+import { useAnswerSide } from '../hooks/useAnswerSide.jsx';
+import { useAnswerWindow } from '../hooks/useAnswerWindow.js';
+import { useArrowKeys } from '../hooks/useArrowKeys.js';
 import { useBlackboard } from '../hooks/useBlackboard.js';
 import { useDownload } from '../hooks/useDownload.js';
 import { useExamSession } from '../hooks/useExamSession.js';
 import { useFilterNames } from '../hooks/useFilterNames.js';
 import { useLoaded } from '../hooks/useLoaded.js';
-import { usePageState } from '../hooks/usePageState.jsx';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
+import { usePanel } from '../hooks/usePanel.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
-import { createPages, findPageIndex } from '../services/exercises.js';
-import { filterQuestions } from '../services/filters.js';
+import { createPages, findPageIndex, toExercisePage } from '../services/exercises.js';
+import { filterQuestions, NO_FILTERS } from '../services/filters.js';
 import { getChosenTopics } from '../services/topic-list.js';
 import { questionLoader } from '../storage/bank.js';
 import { DefaultPage } from './DefaultPage.jsx';
 
-const FILTERS_ID = 'filters';
 const NO_QUESTIONS = [];
 
+/** The question bank of an exam with separate questions. Those with printed books have ShtemaranPage. */
 export function ExamPage() {
   const exam = findExam(useParams().examId);
   if (!exam) return <DefaultPage />;
@@ -37,30 +40,15 @@ export function ExamPage() {
   );
 }
 
-/** The filters and questions of one exam. Those with printed books have ShtemaranPage. */
+/** The skills are in the panel. */
 function Exam({ exam }) {
   const { t } = useTranslation();
   const { data, error } = useLoaded(questionLoader, exam.dataDir);
   const questions = data ?? NO_QUESTIONS;
   const { filters, progress, pageId, setFilters, openPage } = useExamSession(exam.id);
-  // Until the button is used, the filters are closed only where they would push the question down.
-  const [areFiltersOpen, setAreFiltersOpen] = usePageState(
-    FILTERS_ID,
-    !window.matchMedia(NARROW_SCREEN).matches,
-  );
   const board = useBlackboard();
-  // There is little room beside the blackboard, so the filters are closed until they are asked for.
-  const [areOpenBesideBoard, setAreOpenBesideBoard] = useState(false);
-  const areFiltersVisible = board.isBeside ? areOpenBesideBoard : areFiltersOpen;
-
-  const toggleFilters = () => {
-    if (board.isBeside) setAreOpenBesideBoard(!areFiltersVisible);
-    else setAreFiltersOpen(!areFiltersVisible);
-  };
-  const toggleBoard = () => {
-    setAreOpenBesideBoard(false);
-    board.toggle();
-  };
+  const isNarrow = useMediaQuery(NARROW_SCREEN);
+  const [topicId, setTopicId] = useState(null);
 
   const matches = useMemo(
     () =>
@@ -72,48 +60,79 @@ function Exam({ exam }) {
     [questions, filters, progress, exam.id],
   );
   const pages = useMemo(() => createPages(matches, questions), [matches, questions]);
-  const pageIndex = findPageIndex(pages, pageId);
-  const download = useDownload(pages, useFilterNames(exam, filters));
+  const index = findPageIndex(pages, pageId);
+  const page = useMemo(() => pages[index] && toExercisePage(pages[index]), [pages, index]);
+  const answerWindow = useAnswerWindow(page, board);
+  const answerSide = useAnswerSide(answerWindow);
+  // Closed where it would cover the question, or leave little room beside the blackboard or the
+  // window with the answers.
+  const panel = usePanel(BANK_PANEL_ID, !isNarrow && !board.isBeside && !answerWindow.isOpen);
+  const toggleAnswers = () => {
+    panel.uncoverPage();
+    answerWindow.toggle();
+  };
+  const chosen = useFilterNames(exam, filters);
+  const download = useDownload(pages, chosen);
+
+  const change = (changes) => setFilters({ ...filters, ...changes });
+  const chooseSkills = (skills) => {
+    change({ skills });
+    if (isNarrow && skills.length === 1) panel.uncoverPage();
+  };
+  const goTo = (position) => pages[position] && openPage(pages[position].id);
+  useArrowKeys({ onLeft: () => goTo(index - 1), onRight: () => goTo(index + 1) });
+
+  const clear = (
+    <button
+      type="button"
+      className="button clear-filters"
+      onClick={() => setFilters(NO_FILTERS)}
+    >
+      {t('filters.clear')}
+    </button>
+  );
 
   return (
-    <div className={areFiltersVisible ? 'layout is-exam has-filters' : 'layout is-exam'}>
-      <DownloadSheet exam={exam} download={download} />
-      <FilterBar
-        panelId={FILTERS_ID}
-        isOpen={areFiltersVisible}
-        onToggle={toggleFilters}
-        matchCount={matches.length}
-        board={{ ...board, toggle: toggleBoard }}
-        download={download}
-      />
-      <div className="filter-slot">
-        <div>
-          <FilterPanel
-            id={FILTERS_ID}
-            exam={exam}
-            questions={questions}
-            filters={filters}
-            onChange={setFilters}
-          />
-        </div>
-      </div>
-      <BoardSplit
-        blackboard={board.isOpen && <Blackboard board={board} page={pages[pageIndex]} />}
-        onClose={board.close}
-      >
-        {data ? (
-          <Practice
-            pages={pages}
-            index={pageIndex}
-            isBankEmpty={questions.length === 0}
-            onOpenPage={openPage}
-          />
-        ) : (
-          <main className="practice" lang={exam.language}>
-            <Notice isError={Boolean(error)}>{t(error ? 'app.loadError' : 'app.loading')}</Notice>
-          </main>
-        )}
-      </BoardSplit>
-    </div>
+    <BankFrame
+      exam={exam}
+      questions={questions}
+      page={pages[index]}
+      panel={panel}
+      panelTexts={{ title: t('filters.topics'), hide: t('filters.hideTopics') }}
+      contents={
+        <SkillList
+          domains={exam.domains}
+          questions={questions}
+          chosen={filters.skills}
+          onChoose={chooseSkills}
+        />
+      }
+      filters={<QuestionFilters exam={exam} filters={filters} onChange={change} />}
+      clear={clear}
+      chosen={chosen}
+      onChange={change}
+      board={board}
+      download={download}
+      otherSide={answerSide}
+    >
+      {data ? (
+        <QuestionSheet
+          exam={exam}
+          pages={pages}
+          page={page}
+          index={index}
+          answerWindow={{ ...answerWindow, toggle: toggleAnswers }}
+          isBankEmpty={questions.length === 0}
+          clear={clear}
+          onOpenPage={openPage}
+          onOpenTopic={setTopicId}
+        />
+      ) : (
+        <Notice isError={Boolean(error)}>{t(error ? 'app.loadError' : 'app.loading')}</Notice>
+      )}
+      {topicId && (
+        <LessonPanel key={topicId} exam={exam} topicId={topicId} onClose={() => setTopicId(null)} />
+      )}
+    </BankFrame>
   );
 }

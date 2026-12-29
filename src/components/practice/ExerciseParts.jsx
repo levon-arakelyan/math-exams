@@ -78,9 +78,15 @@ function StepBar({ index, count, onStep, onClose }) {
   );
   return (
     <nav className="step-bar" aria-label={t('answerWindow.title')}>
-      {arrow(ICONS.PREVIOUS, t('answerWindow.previous'), index - 1)}
-      <span>{t('answerWindow.position', { number: index + 1, total: count })}</span>
-      {arrow(ICONS.NEXT, t('answerWindow.next'), index + 1)}
+      {count > 1 ? (
+        <>
+          {arrow(ICONS.PREVIOUS, t('answerWindow.previous'), index - 1)}
+          <span>{t('answerWindow.position', { number: index + 1, total: count })}</span>
+          {arrow(ICONS.NEXT, t('answerWindow.next'), index + 1)}
+        </>
+      ) : (
+        <span className="step-title">{t('answerWindow.title')}</span>
+      )}
       <CloseButton onClose={onClose} />
     </nav>
   );

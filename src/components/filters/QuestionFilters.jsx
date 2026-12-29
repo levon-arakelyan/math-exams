@@ -1,59 +1,45 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ANSWER_TYPE, STATUS } from '../../config/constants.js';
 import { DIFFICULTIES } from '../../config/taxonomy.js';
-import { ChipGroup } from './ChipGroup.jsx';
-import { DomainGroup } from './DomainGroup.jsx';
+import { MultiSelect } from './MultiSelect.jsx';
+import { SearchField } from './SearchField.jsx';
+import { TopicFilter } from './TopicFilter.jsx';
 
-const DIFFICULTY_IDS = DIFFICULTIES.map(({ id }) => id);
+/** The filters with several choices: { key, namesKey, ids }. `key` is that of the filter. */
+const GROUPS = [
+  { key: 'difficulties', namesKey: 'difficulty', ids: DIFFICULTIES.map(({ id }) => id) },
+  { key: 'statuses', namesKey: 'status', ids: Object.values(STATUS) },
+  { key: 'answerTypes', namesKey: 'answerType', ids: Object.values(ANSWER_TYPE) },
+];
 
-const countBySkill = (questions) => {
-  const counts = {};
-  questions.forEach(({ skill }) => {
-    counts[skill] = (counts[skill] ?? 0) + 1;
-  });
-  return counts;
-};
-
-/** The filters of exams with separate questions. `change` gets the filters that are different now. */
-export function QuestionFilters({ exam, questions, filters, change }) {
+/**
+ * All filters except the skills, for exams with separate questions. `onChange` gets the ones that are
+ * different now.
+ */
+export function QuestionFilters({ exam, filters, onChange }) {
   const { t } = useTranslation();
-  const counts = useMemo(() => countBySkill(questions), [questions]);
   return (
-    <>
-      <ChipGroup
-        title={t('filters.difficulty')}
-        namesKey="difficulty"
-        ids={DIFFICULTY_IDS}
-        chosen={filters.difficulties}
-        onChange={(difficulties) => change({ difficulties })}
+    <div
+      className="shtemaran-filters is-separate"
+      role="group"
+      aria-label={t('filters.title')}
+    >
+      <SearchField value={filters.search} onChange={(search) => onChange({ search })} />
+      <TopicFilter
+        examId={exam.id}
+        category={filters.category}
+        topicId={filters.topicId}
+        onChange={onChange}
       />
-      <ChipGroup
-        title={t('filters.status')}
-        namesKey="status"
-        ids={Object.values(STATUS)}
-        chosen={filters.statuses}
-        onChange={(statuses) => change({ statuses })}
-      />
-      <ChipGroup
-        title={t('filters.answerType')}
-        namesKey="answerType"
-        ids={Object.values(ANSWER_TYPE)}
-        chosen={filters.answerTypes}
-        onChange={(answerTypes) => change({ answerTypes })}
-      />
-      <fieldset className="filter-group">
-        <legend>{t('filters.topics')}</legend>
-        {exam.domains.map((domain) => (
-          <DomainGroup
-            key={domain.id}
-            domain={domain}
-            counts={counts}
-            chosen={filters.skills}
-            onChange={(skills) => change({ skills })}
-          />
-        ))}
-      </fieldset>
-    </>
+      {GROUPS.map(({ key, namesKey, ids }) => (
+        <MultiSelect
+          key={key}
+          label={t(`filters.${namesKey}`)}
+          items={ids.map((id) => ({ id, name: t(`${namesKey}.${id}`) }))}
+          chosen={filters[key]}
+          onChange={(values) => onChange({ [key]: values })}
+        />
+      ))}
+    </div>
   );
 }

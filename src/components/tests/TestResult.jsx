@@ -1,7 +1,5 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ICONS } from '../../config/icons.js';
 import { FILTER_STATUSES, RESULT_FILTERS, TEST_VIEW } from '../../config/tests.js';
 import { useAnswerSide } from '../../hooks/useAnswerSide.jsx';
 import { useAnswerWindow } from '../../hooks/useAnswerWindow.js';
@@ -13,7 +11,7 @@ import { BoardSplit } from '../blackboard/BoardSplit.jsx';
 import { AnswerBlank } from './AnswerBlank.jsx';
 import { Booklet } from './Booklet.jsx';
 import { QuestionResult } from './QuestionResult.jsx';
-import { RestartModal } from './RestartModal.jsx';
+import { RestartButton } from './RestartButton.jsx';
 import { TestHead } from './TestHead.jsx';
 import { TestScore } from './TestScore.jsx';
 import { Verdict } from './Verdict.jsx';
@@ -27,7 +25,6 @@ export function TestResult({ test, pages, answers, session, listAddress, onResta
   const answerWindow = useAnswerWindow(page);
   const answerSide = useAnswerSide(answerWindow, 'booklet');
   const [filter, setFilter] = useState(RESULT_FILTERS.ALL);
-  const [isRestarting, setIsRestarting] = useState(false);
   // The page before it could be scrolled down.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -63,16 +60,7 @@ export function TestResult({ test, pages, answers, session, listAddress, onResta
           backTo={listAddress}
           note={<Verdict isPassed={score.isPassed} />}
         >
-          <button
-            type="button"
-            className="button test-restart"
-            aria-label={t('tests.restart')}
-            title={t('tests.restart')}
-            onClick={() => setIsRestarting(true)}
-          >
-            <FontAwesomeIcon icon={ICONS.RESTART} />
-            <span className="long-text">{t('tests.restart')}</span>
-          </button>
+          <RestartButton onRestart={onRestart} />
         </TestHead>
         <TestScore score={score} spent={spent} />
       </div>
@@ -124,9 +112,6 @@ export function TestResult({ test, pages, answers, session, listAddress, onResta
           <AnswerBlank marks={marks} onOpen={openFromBlank} />
         )}
       </div>
-      {isRestarting && (
-        <RestartModal onRestart={onRestart} onClose={() => setIsRestarting(false)} />
-      )}
     </>
   );
 }

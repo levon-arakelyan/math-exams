@@ -30,9 +30,6 @@ import {
   faPercent,
   faPlus,
   faSliders,
-  faSort,
-  faSortDown,
-  faSortUp,
   faSpinner,
   faStopwatch,
   faTableColumns,
@@ -44,7 +41,7 @@ import {
 import { SECTION } from './all-exams.js';
 import { TOOL } from './blackboard.js';
 import { KEY } from './calculator.js';
-import { SORT_DIRECTION, STATUS } from './constants.js';
+import { STATUS } from './constants.js';
 
 export const ICONS = {
   MENU: faBars,
@@ -104,10 +101,5 @@ export const ICONS = {
     [TOOL.PENCIL]: faPencil,
     [TOOL.TEXT]: faFont,
     [TOOL.ERASER]: faEraser,
-  },
-  UNSORTED: faSort,
-  SORTED: {
-    [SORT_DIRECTION.ASCENDING]: faSortUp,
-    [SORT_DIRECTION.DESCENDING]: faSortDown,
   },
 };

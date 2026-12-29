@@ -1,7 +1,7 @@
 /** Languages of the pages and the lessons, as in the `lang` attribute. */
 export const LANGUAGE = { ENGLISH: 'en', ARMENIAN: 'hy' };
 
-/** The language of the header and the password form. Texts missing in a language are taken from it. */
+/** Texts missing in another language are taken from this one. */
 export const SITE_LANGUAGE = LANGUAGE.ENGLISH;
 
 /** The language of the topics of SAT and ACT. This browser remembers the one that was chosen last. */
@@ -92,22 +92,16 @@ export const MIN_PAGE_WIDTH = 350;
 
 /** Where the page has one column, as in styles/layout.css. */
 export const NARROW_SCREEN = '(max-width: 64rem)';
+/** The element with the contents of a question bank, and the key of its state */
+export const BANK_PANEL_ID = 'bank-panel';
 /** Phones, as in styles/topics-page.css */
 export const PHONE_SCREEN = '(max-width: 48rem)';
-
-/** Also the values of aria-sort. */
-export const SORT_DIRECTION = { ASCENDING: 'ascending', DESCENDING: 'descending' };
-
-/** The list of topics. It is in the order of learning until it is sorted by one of these. */
-export const TOPIC_LIST = {
-  NAME_KEY: 'name',
-  CATEGORY_KEY: 'category',
-  COUNT_KEY: 'count',
-};
 
 export const EXERCISE = {
   /** Answers are shown in the first of these numbers of columns that fits. */
   OPTION_COLUMNS: [4, 2, 1],
+  /** Those of a question that is not in an exercise are always below each other. */
+  SEPARATE_OPTION_COLUMNS: [1],
   /** What the numbers of an ID such as SHT-1-1-1-7 are, in its order. */
   ID_PARTS: ['book', 'chapter', 'section', 'number'],
   ID_SEPARATOR: '-',
@@ -182,19 +176,14 @@ export const ANSWER_CHECK = {
   MAX_EXACT_DECIMALS: 4,
 };
 
-/** The row of squares under a question. */
-export const NAVIGATOR = {
-  /** An odd number keeps the current one in the middle. */
-  MAX_SQUARES: 15,
-  /** With fewer squares, dots at both ends would leave almost no numbers. */
-  MIN_SQUARES_WITH_DOTS: 5,
-};
-
 /** The row with the numbers of a section above an exercise, in pixels. */
 export const NUMBER_ROW = {
   /** The smallest width of a number. It is wider where it is pressed with a finger. */
   MIN_WIDTH: 33,
   MIN_WIDTH_NARROW: 40,
+  /** Instead of both, if there are numbers longer than MAX_SHORT_NUMBER */
+  MIN_WIDTH_WIDE: 46,
+  MAX_SHORT_NUMBER: 999,
   GAP: 5,
   /** The width of the buttons at both ends */
   ARROW: 30,

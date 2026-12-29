@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { ATESTAVORUM_ID, ATESTAVORUM_TESTS, getSessionId } from '../config/atestavorum.js';
+import { MIASNAKAN_ID } from '../config/exams.js';
 import { TEST_TIME, TESTS } from '../config/tests.js';
 import { getCreatedTests, subscribeToCreatedTests } from '../storage/created-tests.js';
 import {
@@ -8,10 +10,17 @@ import {
   subscribeToSessions,
 } from '../storage/test-sessions.js';
 
+/** The tests of both exams: { id, examId, test }. An attempt is saved under `id`. */
+const fromBooks = (test) => ({ id: test.id, examId: MIASNAKAN_ID, test });
+const FIXED_TESTS = [
+  ...TESTS.map(fromBooks),
+  ...ATESTAVORUM_TESTS.map((test) => ({ id: getSessionId(test.id), examId: ATESTAVORUM_ID, test })),
+];
+
 const NOTHING = { tests: [], sessions: {}, warned: {} };
 
 async function load() {
-  const tests = [...TESTS, ...(await getCreatedTests())];
+  const tests = [...FIXED_TESTS, ...(await getCreatedTests()).map(fromBooks)];
   const [warned, ...sessions] = await Promise.all([
     getWarnedTests(),
     ...tests.map(({ id }) => getTestSession(id)),
@@ -20,8 +29,8 @@ async function load() {
 }
 
 /**
- * The running test that ends first, of those whose end wasn't warned about: { test, startedAt,
- * endsAt, setWarned }, or null. It is null while the page isn't visible. After that everything is
+ * The running test that ends first, of those whose end wasn't warned about: { id, examId,
+ * test, startedAt, endsAt, setWarned }, or null. `id` is the name of the attempt. It is null while the page isn't visible. After that everything is
  * read again, because it could change on another tab.
  */
 export function useTestToWarn() {
@@ -68,18 +77,18 @@ export function useTestToWarn() {
       const session = sessions[id];
       return session && !session.finishedAt && warned[id] !== session.startedAt;
     })
-    .map((test) => {
-      const { startedAt } = sessions[test.id];
-      return { test, startedAt, endsAt: startedAt + TEST_TIME.DURATION };
+    .map((item) => {
+      const { startedAt } = sessions[item.id];
+      return { ...item, startedAt, endsAt: startedAt + TEST_TIME.DURATION };
     })
     .filter(({ endsAt }) => endsAt > Date.now())
     .toSorted((a, b) => a.endsAt - b.endsAt);
   if (!first) return null;
 
   const setWarned = () => {
-    const { test, startedAt } = first;
-    setSaved((now) => now && { ...now, warned: { ...now.warned, [test.id]: startedAt } });
-    saveWarnedTest(test.id, startedAt).catch(console.error);
+    const { id, startedAt } = first;
+    setSaved((now) => now && { ...now, warned: { ...now.warned, [id]: startedAt } });
+    saveWarnedTest(id, startedAt).catch(console.error);
   };
   return { ...first, setWarned };
 }

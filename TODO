@@ -46,5 +46,9 @@ Add tests for:
 GRE (Quantitative Reasoning): Available at Esolarm Testing Center and AUA Extension.
 GMAT (Quantitative & Data Insights): Delivered through authorized Pearson VUE test centers in Yerevan (such as Esolarm and AITC at YSU), or online.
 
+------------------
+
 tests page
-new tests from existing questions from shtemaran (maybe endless)
+Now we need to create new tab where we would put completely new tests (but of course with same structure). Probably old shtemaran is needed
+User selects questions for new test
+

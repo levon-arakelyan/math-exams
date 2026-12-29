@@ -1,0 +1,32 @@
+/* The page with the password. Its header is in shtemaran.css, and the form in gate.css. */
+.site-page {
+  color: var(--color-ink);
+}
+
+.site-page > .shtemaran-header {
+  height: var(--height-header);
+}
+
+.site-page > .layout {
+  gap: var(--space-5);
+  width: 100%;
+  max-width: var(--width-tests);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-5) var(--space-7);
+}
+
+/* Media queries can't read custom properties. */
+@media (max-width: 64rem) {
+  /* Without the links of an exam it has only one row. */
+  .site-page > .shtemaran-header {
+    align-content: center;
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .site-page > .layout {
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+}

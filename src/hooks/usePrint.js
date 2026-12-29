@@ -8,7 +8,7 @@ const loadPictures = (pages) =>
     pages
       .flatMap(({ exercise, questions }) => [exercise, ...questions])
       .filter(Boolean)
-      .flatMap(({ figures }) => Object.values(figures))
+      .flatMap(({ figures }) => Object.values(figures ?? {}))
       .map(({ src }) => pictureLoader.load(src)),
   );
 

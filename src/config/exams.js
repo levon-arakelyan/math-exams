@@ -13,7 +13,7 @@ export const MIASNAKAN_ID = 'miasnakan';
 export const EXAMS = [
   {
     id: 'sat',
-    name: 'SAT',
+    name: 'SAT Exam',
     dataDir: 'data/sat/questions',
     domains: SAT_DOMAINS,
     printTitle: 'SAT Math',
@@ -21,7 +21,7 @@ export const EXAMS = [
   },
   {
     id: 'act',
-    name: 'ACT',
+    name: 'ACT Exam',
     dataDir: 'data/act/questions',
     domains: ACT_DOMAINS,
     printTitle: 'ACT Math',
@@ -29,7 +29,7 @@ export const EXAMS = [
   },
   {
     id: MIASNAKAN_ID,
-    name: 'Միասնական',
+    name: 'Միասնական քննություն',
     dataDir: 'data/miasnakan/questions',
     domains: MIASNAKAN_DOMAINS,
     printTitle: 'Միասնական քննություն',

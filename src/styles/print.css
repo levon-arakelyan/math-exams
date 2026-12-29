@@ -359,7 +359,7 @@
   text-align: right;
 }
 
-/* The booklet of a test made from the books */
+/* The booklet of a test without an original PDF */
 .test-sheet {
   --text-reading: var(--text-test-sheet);
   --leading-reading: var(--leading-test-sheet);
@@ -468,6 +468,23 @@
 
 .has-choices > .test-sheet-question {
   flex: 1 0 auto;
+}
+
+/* The tests for teachers: the questions follow each other. Without flex, as in .sheet-question. */
+.is-flowing > .test-sheet-page {
+  display: block;
+  min-height: 0;
+  break-before: auto;
+}
+
+.is-flowing > .test-sheet-page > * {
+  margin-bottom: var(--space-test-question);
+}
+
+/* The condition stays with its first question. */
+.is-flowing > .test-sheet-page > .test-sheet-condition {
+  break-inside: avoid;
+  break-after: avoid;
 }
 
 .test-sheet-condition {

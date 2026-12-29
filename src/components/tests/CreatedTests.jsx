@@ -6,10 +6,11 @@ import { getTestDetails } from '../../i18n/getTestName.js';
 import { removeCreatedTest } from '../../storage/created-tests.js';
 import { Modal } from '../Modal.jsx';
 import { Notice } from '../Notice.jsx';
+import { CreateTestButton } from './CreateTestButton.jsx';
 import { TestLink } from './TestLink.jsx';
 
 /** The tests made from the books. `creation` is from useTestCreation. */
-export function CreatedTests({ creation: { tests, hasFailed, isUsedUp } }) {
+export function CreatedTests({ creation: { tests, create, hasFailed, isUsedUp } }) {
   const { t } = useTranslation();
   if (!tests) return <Notice>{t('app.loading')}</Notice>;
   return (
@@ -17,10 +18,13 @@ export function CreatedTests({ creation: { tests, hasFailed, isUsedUp } }) {
       {hasFailed && <Notice isError>{t('tests.created.loadError')}</Notice>}
       {isUsedUp && <Notice>{t('tests.created.usedUp')}</Notice>}
       {tests.length === 0 ? (
-        <p className="test-empty">{t('tests.created.empty')}</p>
+        <div className="test-empty">
+          <p>{t('tests.created.empty')}</p>
+          <CreateTestButton onCreate={create} />
+        </div>
       ) : (
         <div className="test-years">
-          <section className="test-year is-wide is-created">
+          <section className="test-year is-wide is-separate">
             <ul>
               {tests.map((test) => (
                 <TestLink key={test.id} test={test} name={getTestDetails(t, test)}>

@@ -1,4 +1,4 @@
-/* The question bank of the printed books. The header is above the panel with the chapters and the
+/* The question banks. The header is above the panel with the chapters and the
    work area, which are next to each other. The page is as tall as the window, its parts scroll. */
 .shtemaran {
   display: grid;
@@ -99,22 +99,26 @@
   font-weight: var(--weight-bold);
 }
 
+/* The parts of the open exam */
 .shtemaran-header .section-links {
+  display: flex;
   gap: var(--space-1);
   align-self: stretch;
-  padding: 0;
-  background: none;
-  border: 0;
 }
 
 .shtemaran-header .section-links a {
   position: relative;
+  display: flex;
+  align-items: center;
   padding: 0 calc(var(--space-3) + var(--border-strong));
+  color: var(--color-ink-soft);
   font-size: var(--text-compact);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
   white-space: nowrap;
-  border: 0;
 }
 
+.shtemaran-header .section-links a:hover,
 .shtemaran-header .section-links a[aria-current] {
   color: var(--color-ink);
 }
@@ -185,7 +189,7 @@
   background: var(--color-accent);
 }
 
-/* The panel with the chapters */
+/* The panel with the chapters or the skills */
 .shtemaran-panel {
   min-width: 0;
   min-height: 0;
@@ -383,6 +387,14 @@
   border-color: var(--color-picked-line);
 }
 
+.multi-select-list input {
+  flex: none;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
 /* The filters above the exercise */
 .shtemaran-work {
   display: grid;
@@ -407,6 +419,72 @@
   gap: var(--space-3);
   align-items: end;
   min-width: 0;
+}
+
+/* Of an exam with separate questions, which has more of them */
+.shtemaran-filters.is-separate {
+  grid-template-columns: 1.1fr 1.2fr 1.2fr 0.9fr 1fr 1fr;
+}
+
+/* Looks like the dropdowns next to it. */
+.multi-select {
+  anchor-scope: --multi-select;
+}
+
+.multi-select > button {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  anchor-name: --multi-select;
+}
+
+.multi-select > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-select > button > svg {
+  flex: none;
+  font-size: var(--text-caption);
+}
+
+/* Browsers without anchors open it in the middle of the page. */
+.multi-select-list {
+  min-width: var(--width-multi-select);
+  padding: var(--space-2);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-option);
+  box-shadow: var(--shadow-card);
+}
+
+@supports (anchor-scope: --multi-select) {
+  .multi-select-list {
+    position-anchor: --multi-select;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-inline;
+    inset: auto;
+    margin: var(--space-1) 0 0;
+  }
+}
+
+.multi-select-list > label {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--size-compact-narrow);
+  padding: 0 var(--space-3);
+  font-size: var(--text-compact);
+  border-radius: var(--radius-tile);
+  cursor: pointer;
+}
+
+.multi-select-list > label:hover {
+  background: var(--color-accent-soft);
 }
 
 .shtemaran-filters .field {
@@ -454,6 +532,25 @@
   flex: none;
   min-height: var(--size-compact);
   font-size: var(--text-compact);
+}
+
+/* Instead of the filters: what the questions are about, and its lesson */
+.shtemaran-bar > .bank-title {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  font-size: var(--text-title-narrow);
+}
+
+.shtemaran-bar > .bank-lesson {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  align-self: center;
+  min-height: var(--size-compact);
+  font-size: var(--text-compact);
+  border-color: var(--color-line-control);
 }
 
 .shtemaran-bar > .panel-button {
@@ -716,6 +813,21 @@
   font-size: var(--text-sm);
 }
 
+/* Above the skill of a separate question */
+.question-domain {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.question-domain > .meter {
+  flex: none;
+  color: var(--color-ink);
+}
+
 .path-short {
   display: none;
 }
@@ -812,6 +924,11 @@
   color: var(--color-incorrect);
   background: var(--color-incorrect-soft);
   border-color: var(--color-incorrect-line);
+}
+
+/* The answers of a question that is not in an exercise */
+.single-answer {
+  padding-block: var(--space-4) var(--space-5);
 }
 
 .exercise-sheet .exercise-body {
@@ -1013,6 +1130,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.step-bar > .step-title {
+  padding-inline: var(--space-2);
+}
+
 .step-bar > :last-child {
   margin-left: auto;
 }
@@ -1207,6 +1328,10 @@
     gap: var(--space-2);
   }
 
+  .shtemaran-filters.is-separate {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .shtemaran-work {
     padding-inline: var(--space-4);
   }
@@ -1269,6 +1394,10 @@
     padding: var(--space-3) var(--space-4) 0;
   }
 
+  .shtemaran-panel .shtemaran-filters.is-separate {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .book-switch button {
     min-height: var(--size-control);
   }
@@ -1309,7 +1438,8 @@
     margin-inline: calc(-1 * var(--space-1));
   }
 
-  .shtemaran-panel .shtemaran-filters {
+  .shtemaran-panel .shtemaran-filters,
+  .shtemaran-panel .shtemaran-filters.is-separate {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

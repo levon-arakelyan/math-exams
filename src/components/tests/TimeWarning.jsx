@@ -2,7 +2,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link, useLocation } from 'react-router';
-import { MIASNAKAN_ID } from '../../config/exams.js';
+import { ATESTAVORUM_ID } from '../../config/atestavorum.js';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
 import { TEST_LANGUAGE, TEST_TIME } from '../../config/tests.js';
@@ -15,27 +15,36 @@ import { LanguageScope } from '../../i18n/LanguageScope.jsx';
 export function TimeWarning() {
   const found = useTestToWarn();
   if (!found) return null;
-  const { test, startedAt, endsAt, setWarned } = found;
+  const { id, examId, test, startedAt, endsAt, setWarned } = found;
   return (
     <LanguageScope language={TEST_LANGUAGE}>
-      <Waiting key={`${test.id}-${startedAt}`} test={test} endsAt={endsAt} onClose={setWarned} />
+      <Waiting
+        key={`${id}-${startedAt}`}
+        examId={examId}
+        test={test}
+        endsAt={endsAt}
+        onClose={setWarned}
+      />
     </LanguageScope>
   );
 }
 
 /** Nothing until little time is left */
-function Waiting({ test, endsAt, onClose }) {
+function Waiting({ endsAt, ...message }) {
   const seconds = useSecondsLeft(endsAt);
   if (seconds === 0 || !isEndingSoon(seconds)) return null;
   const minutes = Math.ceil((seconds * TEST_TIME.SECOND) / TEST_TIME.MINUTE);
-  return <Message test={test} minutes={minutes} onClose={onClose} />;
+  return <Message {...message} minutes={minutes} />;
 }
 
 /** Closes by itself, but not while the mouse or the focus is on it. */
-function Message({ test, minutes, onClose }) {
+function Message({ examId, test, minutes, onClose }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const address = generatePath(ROUTES.TEST, { examId: MIASNAKAN_ID, testId: test.id });
+  const address = generatePath(ROUTES.TEST, { examId, testId: test.id });
+  // Only the tests of Միասնական have a blank.
+  const isAtestavorum = examId === ATESTAVORUM_ID;
+  const name = isAtestavorum ? t('atestavorum.name', test) : getTestDetails(t, test);
   const messageRef = useRef(null);
   const [isHeld, setIsHeld] = useState(false);
 
@@ -67,13 +76,12 @@ function Message({ test, minutes, onClose }) {
       <FontAwesomeIcon icon={ICONS.TIMER} />
       {pathname === address ? (
         <p>
-          <strong>{t('tests.timeWarning', { minutes })}</strong> {t('tests.timeWarningNote')}
+          <strong>{t('tests.timeWarning', { minutes })}</strong>{' '}
+          {t(isAtestavorum ? 'atestavorum.timeWarningNote' : 'tests.timeWarningNote')}
         </p>
       ) : (
         <p>
-          <strong>
-            {t('tests.timeWarningElsewhere', { test: getTestDetails(t, test), minutes })}
-          </strong>{' '}
+          <strong>{t('tests.timeWarningElsewhere', { test: name, minutes })}</strong>{' '}
           <Link to={address} onClick={onClose}>
             {t('tests.returnToTest')}
           </Link>
