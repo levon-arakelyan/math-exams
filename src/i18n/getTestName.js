@@ -4,10 +4,14 @@ export const getTestDate = (t, { year, month }) =>
     ? t('tests.dateWithMonth', { year, month: t(`tests.months.${month}`) })
     : t('tests.date', { year });
 
-/** "2026 թ. հունիս, թեստ 1" */
+/** "2026 թ. հունիս, թեստ 1", or "Թեստ 1" if it was made from the books */
 export const getTestDetails = (t, test) =>
-  t('tests.details', { date: getTestDate(t, test), variant: test.variant });
+  test.isCreated
+    ? t('tests.created.name', test)
+    : t('tests.details', { date: getTestDate(t, test), variant: test.variant });
 
-/** "Մաթեմատիկա, 2026 թ. հունիս, թեստ 1" */
+/** "Մաթեմատիկա, 2026 թ. հունիս, թեստ 1", or "Թեստ 1" */
 export const getTestName = (t, test) =>
-  t('tests.name', { date: getTestDate(t, test), variant: test.variant });
+  test.isCreated
+    ? getTestDetails(t, test)
+    : t('tests.name', { date: getTestDate(t, test), variant: test.variant });

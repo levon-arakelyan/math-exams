@@ -67,6 +67,13 @@
   }
 }
 
+/* The cover, the blank and the answers of a test have no page number, as in the real booklets. */
+@page plain {
+  @bottom-center {
+    content: "";
+  }
+}
+
 @media print {
   body:has(> .sheet) {
     background: none;
@@ -350,4 +357,162 @@
 .sheet-answers thead th:first-child {
   width: var(--width-print-answer-number);
   text-align: right;
+}
+
+/* The booklet of a test made from the books */
+.test-sheet {
+  --text-reading: var(--text-test-sheet);
+  --leading-reading: var(--leading-test-sheet);
+  --formula-scale: var(--size-test-formula);
+
+  font-family: var(--font-test-sheet);
+}
+
+.test-sheet-plain {
+  page: plain;
+}
+
+.test-sheet-plain + .test-sheet-plain,
+.test-sheet-page {
+  break-before: page;
+}
+
+.test-sheet .blank {
+  print-color-adjust: exact;
+}
+
+.test-sheet h2 {
+  font-size: var(--text-test-sheet);
+}
+
+.test-cover > :is(h1, p) {
+  margin: 0;
+}
+
+.test-cover > :is(h1, .test-cover-source, .test-cover-subject, .test-cover-test) {
+  margin-bottom: var(--space-test-cover);
+  font-size: var(--text-test-cover);
+  font-weight: var(--weight-bold);
+  text-align: center;
+}
+
+.test-cover > .test-cover-source {
+  font-size: var(--text-test-cover-source);
+}
+
+.test-cover > .test-cover-subject {
+  font-size: var(--text-test-cover-subject);
+}
+
+/* On the right: the names of the fields, and boxes to write in */
+.test-cover > dl {
+  display: grid;
+  gap: var(--space-test-options);
+  justify-content: end;
+  margin: 0 0 var(--space-test-cover);
+}
+
+.test-cover > dl > div {
+  display: flex;
+  align-items: center;
+}
+
+.test-cover dt {
+  width: var(--width-test-field-name);
+}
+
+.test-cover dd {
+  width: var(--width-test-field);
+  height: var(--height-test-field);
+  margin: 0;
+  border: var(--border) solid var(--color-ink);
+}
+
+.test-cover > .test-cover-welcome {
+  margin-bottom: var(--space-test-question);
+  font-style: italic;
+}
+
+.test-cover-text > p {
+  margin: 0;
+  line-height: var(--leading-test-sheet);
+  text-align: justify;
+  text-indent: var(--space-test-indent);
+}
+
+.test-cover-text strong {
+  font-style: italic;
+}
+
+.test-cover > .test-cover-wish {
+  margin-top: var(--space-test-question);
+  font-weight: var(--weight-bold);
+  text-align: right;
+}
+
+.test-sheet-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-test-question);
+}
+
+.test-sheet-page > h2 {
+  margin: 0;
+}
+
+/* Questions with options are spread over the whole page, with space for drafts. */
+.test-sheet-page.has-choices {
+  gap: var(--space-test-options);
+  min-height: var(--height-test-page);
+}
+
+.has-choices > .test-sheet-question {
+  flex: 1 0 auto;
+}
+
+.test-sheet-condition {
+  display: flex;
+  gap: var(--space-test-options);
+  align-items: baseline;
+  font-weight: var(--weight-bold);
+}
+
+.test-sheet-condition > strong {
+  flex: none;
+}
+
+.test-sheet-condition > .content,
+.test-sheet-question > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.test-sheet-question {
+  display: flex;
+  gap: var(--space-test-number);
+  align-items: baseline;
+  break-inside: avoid;
+}
+
+.test-sheet-number {
+  flex: none;
+  width: var(--width-test-number);
+  height: var(--height-test-number);
+  line-height: var(--height-test-number);
+  text-align: center;
+  border: var(--border) solid var(--color-ink);
+}
+
+.test-sheet ol {
+  display: grid;
+  gap: var(--space-test-option);
+  margin: var(--space-test-options) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-sheet li {
+  display: flex;
+  gap: var(--space-test-options);
+  align-items: baseline;
 }

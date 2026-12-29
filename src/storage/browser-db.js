@@ -36,3 +36,4 @@ async function run(mode, action) {
 
 export const getValue = (key) => run('readonly', (store) => store.get(key));
 export const setValue = (key, value) => run('readwrite', (store) => store.put(value, key));
+export const deleteValue = (key) => run('readwrite', (store) => store.delete(key));

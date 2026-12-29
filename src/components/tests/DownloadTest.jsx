@@ -3,16 +3,32 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ICONS } from '../../config/icons.js';
 import { DEFAULT_TEST_PDF_OPTIONS, TEST_PDF_OPTION } from '../../config/test-pdf.js';
+import { useCreatedTestPdf } from '../../hooks/useCreatedTestPdf.js';
 import { usePageState } from '../../hooks/usePageState.jsx';
 import { useTestPdf } from '../../hooks/useTestPdf.js';
 import { Modal } from '../Modal.jsx';
+import { TestSheet } from '../print/TestSheet.jsx';
 
 const OPTIONS_KEY = 'test-pdf-options';
 
-/** The button that downloads the original PDF of a test, and its modal with what to add to it. */
-export function DownloadTest({ test }) {
+export const DownloadTest = ({ test }) =>
+  test.isCreated ? <DownloadCreated test={test} /> : <DownloadOriginal test={test} />;
+
+const DownloadOriginal = ({ test }) => <DownloadButton pdf={useTestPdf(test)} />;
+
+function DownloadCreated({ test }) {
+  const { sheet, ...pdf } = useCreatedTestPdf(test);
+  return (
+    <>
+      <DownloadButton pdf={pdf} />
+      {sheet && <TestSheet test={test} {...sheet} />}
+    </>
+  );
+}
+
+/** The button that downloads the PDF of a test, and its modal with what to add to it. */
+function DownloadButton({ pdf: { name, isPreparing, hasFailed, download, closeError } }) {
   const { t } = useTranslation();
-  const { name, isPreparing, hasFailed, download, closeError } = useTestPdf(test);
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = usePageState(OPTIONS_KEY, DEFAULT_TEST_PDF_OPTIONS);
   const label = t('tests.pdf.download', { name });

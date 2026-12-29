@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TEST_TIME, TESTS } from '../config/tests.js';
+import { getCreatedTests, subscribeToCreatedTests } from '../storage/created-tests.js';
 import {
   getTestSession,
   getWarnedTests,
@@ -7,14 +8,15 @@ import {
   subscribeToSessions,
 } from '../storage/test-sessions.js';
 
-const NOTHING = { sessions: {}, warned: {} };
+const NOTHING = { tests: [], sessions: {}, warned: {} };
 
 async function load() {
+  const tests = [...TESTS, ...(await getCreatedTests())];
   const [warned, ...sessions] = await Promise.all([
     getWarnedTests(),
-    ...TESTS.map(({ id }) => getTestSession(id)),
+    ...tests.map(({ id }) => getTestSession(id)),
   ]);
-  return { warned, sessions: Object.fromEntries(TESTS.map(({ id }, i) => [id, sessions[i]])) };
+  return { tests, warned, sessions: Object.fromEntries(tests.map(({ id }, i) => [id, sessions[i]])) };
 }
 
 /**
@@ -50,19 +52,22 @@ export function useTestToWarn() {
     update();
     document.addEventListener('visibilitychange', update);
     const unsubscribe = subscribeToSessions(change);
+    const unsubscribeFromTests = subscribeToCreatedTests(update);
     return () => {
       reading += 1;
       document.removeEventListener('visibilitychange', update);
       unsubscribe();
+      unsubscribeFromTests();
     };
   }, []);
 
   if (!saved) return null;
-  const { sessions, warned } = saved;
-  const [first] = TESTS.filter(({ id }) => {
-    const session = sessions[id];
-    return session && !session.finishedAt && warned[id] !== session.startedAt;
-  })
+  const { tests, sessions, warned } = saved;
+  const [first] = tests
+    .filter(({ id }) => {
+      const session = sessions[id];
+      return session && !session.finishedAt && warned[id] !== session.startedAt;
+    })
     .map((test) => {
       const { startedAt } = sessions[test.id];
       return { test, startedAt, endsAt: startedAt + TEST_TIME.DURATION };

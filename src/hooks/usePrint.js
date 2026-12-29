@@ -22,6 +22,7 @@ const waitForContent = (sheet) =>
 /**
  * `sheet` is null, or what PrintSheet needs while pages are being printed. `print` opens the
  * print window with the choices in `options`, and fails when a picture or font can't be loaded.
+ * The browser suggests the title of the page as the name of the PDF, or `options.fileName`.
  */
 export function usePrint() {
   const sheetRef = useRef(null);
@@ -39,7 +40,13 @@ export function usePrint() {
       if (!sheetRef.current) return;
       // The answers need the fonts, because they are measured.
       flushSync(() => setSheet({ pages, ...options, isReady: true, ref: sheetRef }));
-      window.addEventListener('afterprint', () => setSheet(null), { once: true });
+      const { title } = document;
+      const close = () => {
+        if (options.fileName) document.title = title;
+        setSheet(null);
+      };
+      window.addEventListener('afterprint', close, { once: true });
+      if (options.fileName) document.title = options.fileName;
       window.print();
     } catch (error) {
       setSheet(null);

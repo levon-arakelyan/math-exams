@@ -16,6 +16,92 @@
   padding: var(--space-6) var(--space-5) var(--space-7);
 }
 
+/* The list reaches the bottom of the window, even if it is short. */
+.tests-page:has(.test-bank) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.tests-page:has(.test-bank) > .shtemaran-header {
+  flex: none;
+}
+
+.tests-page > .layout:has(> .test-bank) {
+  flex: 1;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-2);
+  padding-bottom: var(--space-5);
+}
+
+/* Except on phones, the page with the list is as tall as the window, and only the tests scroll, inside
+   their container. In a low window the page scrolls too. */
+@media (width > 48rem) {
+  .tests-page:has(.test-bank) {
+    height: 100dvh;
+    min-height: var(--height-min-shtemaran);
+  }
+
+  .tests-page > .layout:has(> .test-bank) {
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .test-years {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* The same for the text of the instructions, where the start of the test is next to it */
+@media (width > 64rem) {
+  .tests-page:has(.test-intro) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: var(--height-min-shtemaran);
+  }
+
+  .tests-page:has(.test-intro) > .shtemaran-header {
+    flex: none;
+  }
+
+  .tests-page > .layout:has(> .test-intro) {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    padding-bottom: var(--space-5);
+  }
+
+  .test-intro {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .test-intro-main {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    overflow: clip;
+  }
+
+  .test-intro-main > .test-head {
+    flex: none;
+  }
+
+  .test-intro-text {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .test-intro-side {
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
 /* The containers, at most two on a page */
 .tests-page > .layout > .test-head,
 .test-bank,
@@ -99,21 +185,124 @@
   --year-space: var(--space-4);
   --title-space: calc(var(--space-3) + var(--space-2));
 
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   overflow: clip;
+}
+
+.test-bank > :not(.test-years) {
+  flex: none;
 }
 
 /* With the same space around it as in the years */
 .test-bank > header {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-3) var(--title-space);
   border-bottom: var(--border) solid var(--color-line);
 }
 
-.test-bank > header > h3 {
-  line-height: var(--leading);
+.test-bank-title > .button {
+  flex: none;
+  min-height: var(--size-compact);
+  margin-left: auto;
+}
+
+/* Tabs, or a menu with them where they don't fit. The menu looks like that of the exams. */
+.fitted-switch {
+  position: relative;
+  /* As wide as possible, to know when the tabs fit again. The tabs inside are only as wide as needed. */
+  flex: 1;
+  min-width: 0;
+}
+
+/* Not `clip`: that hides from useIsFitting how wide the content is. */
+.fitted-switch-row {
+  display: flex;
+  overflow: hidden;
+}
+
+.fitted-switch-row[inert] {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+}
+
+.exam-menu-button.is-view-menu {
+  anchor-name: --view-menu;
+}
+
+.exam-menu.is-view-menu button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+.exam-menu.is-view-menu button:hover {
+  background: var(--color-accent-soft);
+}
+
+@supports (anchor-name: --view-menu) {
+  .exam-menu.is-view-menu {
+    position-anchor: --view-menu;
+  }
+}
+
+/* How many tests a tab has, in a circle after its name */
+.tab-count {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-tab-count);
+  height: var(--size-tab-count);
+  margin-left: var(--space-2);
+  color: var(--color-accent-dark);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background: var(--color-chosen);
+  border-radius: var(--radius-full);
+}
+
+/* The other tabs are on a darker background. */
+[aria-pressed="false"] > .tab-count {
+  background: var(--color-surface);
+}
+
+/* What the tests of the open tab are */
+.test-bank-title {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  /* As tall as with the button, so that the title doesn't move between the tabs */
+  min-height: calc(var(--size-compact) + var(--year-space));
+  padding: var(--year-space) var(--title-space) 0;
+}
+
+.test-bank-title > h3 {
+  margin: 0;
   font-size: var(--text-lg);
+  line-height: var(--leading);
+}
+
+.test-bank > .notice {
+  margin: var(--year-space) var(--year-space) 0;
+}
+
+/* In the middle of the container, while there are no tests */
+.test-bank > .test-empty {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  width: var(--width-test-empty);
+  margin-inline: auto;
+  padding-block: var(--space-5);
+  color: var(--color-ink-soft);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .test-years {
@@ -199,6 +388,26 @@
   margin: var(--space-1) 0 0;
   padding: 0;
   list-style: none;
+}
+
+/* The tests made from the books have no years, so each of them has a border of its own. */
+.test-year.is-created {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.test-year.is-created > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--width-test-year)), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.is-created > ul > li {
+  padding: var(--space-1);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
 }
 
 .test-year li {
@@ -315,8 +524,6 @@
 }
 
 .test-intro-side {
-  position: sticky;
-  top: calc(var(--height-header) + var(--space-5));
   display: grid;
   gap: var(--space-4);
   padding: var(--space-5);
@@ -995,10 +1202,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .test-intro-side {
-    position: static;
-  }
-
   /* The bar, the switch between the two views, and what it shows */
   .test-run {
     grid-template-rows: auto auto minmax(0, 1fr);
@@ -1059,9 +1262,41 @@
     --year-space: var(--space-3);
   }
 
+  .test-bank-title > h3 {
+    font-size: var(--text-md);
+  }
+
+  /* Only its icon */
+  .test-bank-title > .button {
+    width: var(--size-compact);
+    padding: 0;
+  }
+
+  .test-bank-title > .button > span {
+    display: none;
+  }
+
+  /* The tabs never make the page wider than the phone. */
+  .fitted-switch {
+    flex: 1 0 100%;
+    contain: inline-size;
+  }
+
+  .fitted-switch-row > .view-switch {
+    flex: 1 0 auto;
+  }
+
+  .fitted-switch-row > .view-switch > button {
+    padding-inline: var(--space-1);
+  }
+
   .tests-page > .layout {
     gap: var(--space-4);
     padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+
+  .tests-page > .layout:has(> .test-bank) {
+    padding-bottom: var(--space-3);
   }
 
   .test-intro {

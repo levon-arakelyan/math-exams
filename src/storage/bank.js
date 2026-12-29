@@ -1,7 +1,9 @@
 import { ATESTAVORUM, ATESTAVORUM_TESTS } from '../config/atestavorum.js';
 import { BANK } from '../config/constants.js';
-import { TESTS } from '../config/tests.js';
+import { findExam, MIASNAKAN_ID } from '../config/exams.js';
+import { findTest } from '../config/tests.js';
 import { readAtestavorum, toExamQuestions } from '../services/atestavorum.js';
+import { buildTest } from '../services/created-tests.js';
 import { linkExercises } from '../services/exercises.js';
 import { readTest } from '../services/test-blank.js';
 import { setTopicStructure } from '../services/topic-structure.js';
@@ -18,10 +20,18 @@ async function prepare(isUnlocked) {
 export const openBank = async (password) => prepare(await unlock(password));
 export const openBankWithSaved = async () => prepare(await unlockWithSaved());
 
-/** Tests by their ID: { pages, answers }. */
-export const testLoader = createLoader(async (testId) =>
-  readTest(await loadJson(TESTS.find(({ id }) => id === testId).file), testId),
-);
+const loadCreatedTest = async (code) =>
+  buildTest(await questionLoader.load(findExam(MIASNAKAN_ID).dataDir), code);
+
+/**
+ * Tests by their ID: { pages, answers }. Any other ID is the code of a test made from the books, and
+ * then it can be null, if there is no such test.
+ */
+export const testLoader = createLoader(async (testId) => {
+  const real = findTest(testId);
+  const file = real ? await loadJson(real.file) : await loadCreatedTest(testId);
+  return file && readTest(file, testId);
+});
 
 /** Tests for teachers by their ID: { pages, answers }. */
 export const atestavorumLoader = createLoader(async (testId) =>

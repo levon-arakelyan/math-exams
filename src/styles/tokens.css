@@ -149,6 +149,27 @@
   --width-print-line: 14rem;
   --width-print-answer-number: 3rem;
   --width-print-exercise-number: 2rem;
+  /* The booklet of a test, measured on the real ones */
+  --font-test-sheet: Sylfaen, "Times New Roman", "Noto Serif Armenian", Mshtakan, serif;
+  --text-test-sheet: 12pt;
+  --text-test-cover: 16pt;
+  --text-test-cover-source: 14pt;
+  --text-test-cover-subject: 28pt;
+  --leading-test-sheet: 1.35;
+  --size-test-formula: 1.05em;
+  --width-test-number: 13mm;
+  --height-test-number: 5mm;
+  --width-test-field: 17mm;
+  --height-test-field: 7mm;
+  --width-test-field-name: 56mm;
+  --space-test-number: 4mm;
+  --space-test-options: 3mm;
+  --space-test-option: 1mm;
+  --space-test-question: 7mm;
+  --space-test-cover: 22mm;
+  --space-test-indent: 13mm;
+  /* Slightly less than the page, so that rounding never starts another one */
+  --height-test-page: 262mm;
 
   /* Above everything else on the page */
   --layer-blackboard: 10;
@@ -248,6 +269,7 @@
   --width-lesson-cards: 65rem;
   --width-tests: 75rem;
   --width-test-year: 20rem;
+  --width-test-empty: 75%;
   --width-test-side: 21rem;
   --width-test-blank: 62rem;
   --width-timer: 10rem;
@@ -257,6 +279,7 @@
   --height-blank-head: 3.5rem;
   --size-part-bar: 0.25rem;
   --size-legend: 0.625rem;
+  --size-tab-count: 1.625rem;
   --size-ring: 9.5rem;
   --size-ring-line: 0.75rem;
   --size-ring-narrow: 7rem;

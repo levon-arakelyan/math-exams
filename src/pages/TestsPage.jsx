@@ -1,22 +1,18 @@
-import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
-import { generatePath, Link } from 'react-router';
-import { DownloadTest } from '../components/tests/DownloadTest.jsx';
-import { formatScaled } from '../components/tests/formatScaled.js';
+import { CreatedTests } from '../components/tests/CreatedTests.jsx';
+import { FittedSwitch } from '../components/tests/FittedSwitch.jsx';
 import { TestHead } from '../components/tests/TestHead.jsx';
+import { TestLink } from '../components/tests/TestLink.jsx';
 import { TestsFrame } from '../components/tests/TestsFrame.jsx';
-import { Timer } from '../components/tests/Timer.jsx';
-import { MIASNAKAN_ID } from '../config/exams.js';
-import { ROUTES } from '../config/routes.js';
-import { TEST_LANGUAGE, TEST_TIME, TEST_YEARS, TESTS } from '../config/tests.js';
-import { useLoaded } from '../hooks/useLoaded.js';
-import { useTestSession } from '../hooks/useTestSession.js';
+import { TESTS_TAB, TESTS_TAB_KEY } from '../config/created-tests.js';
+import { ICONS } from '../config/icons.js';
+import { TEST_LANGUAGE, TEST_YEARS, TESTS } from '../config/tests.js';
+import { usePageState } from '../hooks/usePageState.jsx';
+import { useTestCreation } from '../hooks/useTestCreation.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
-import { getFinalAnswers } from '../services/test-blank.js';
-import { scoreTest } from '../services/test-score.js';
-import { testLoader } from '../storage/bank.js';
 
-/** All real tests, by the year and the month of the exam. */
+/** All real tests, by the year and the month of the exam, and on another tab those made from the books. */
 export function TestsPage() {
   return (
     <LanguageScope language={TEST_LANGUAGE}>
@@ -27,19 +23,59 @@ export function TestsPage() {
 
 function Tests() {
   const { t } = useTranslation();
+  const [tab, setTab] = usePageState(TESTS_TAB_KEY, TESTS_TAB.REAL);
+  const creation = useTestCreation();
+  const isCreated = tab === TESTS_TAB.CREATED;
+  const counts = {
+    [TESTS_TAB.REAL]: TESTS.length,
+    [TESTS_TAB.CREATED]: creation.tests?.length,
+  };
+  const views = Object.values(TESTS_TAB).map((id) => ({
+    id,
+    name: (
+      <>
+        {t(`tests.tabs.${id}`)}
+        {/* Unknown while the tests load */}
+        {counts[id] !== undefined && <span className="tab-count">{counts[id]}</span>}
+      </>
+    ),
+  }));
   return (
     <TestsFrame title={t('tests.title')}>
-      <TestHead title={t('tests.title')} hint={t('tests.listHint')} />
+      <TestHead title={t('tests.title')} />
       <section className="test-bank">
         <header>
-          <h3>{t('tests.listTitle')}</h3>
-          <span className="filled-count">{t('tests.count', { count: TESTS.length })}</span>
+          <FittedSwitch
+            label={t('tests.tabsLabel')}
+            views={views}
+            value={tab}
+            onChange={setTab}
+          />
         </header>
-        <div className="test-years">
-          {TEST_YEARS.map((item) => (
-            <Year key={item.year} {...item} />
-          ))}
+        <div className="test-bank-title">
+          <h3>{t(`tests.listTitles.${tab}`)}</h3>
+          {isCreated && (
+            <button
+              type="button"
+              className="button is-primary"
+              aria-label={t('tests.created.create')}
+              title={t('tests.created.create')}
+              disabled={!creation.create}
+              onClick={creation.create}
+            >
+              <FontAwesomeIcon icon={ICONS.ADD} /> <span>{t('tests.created.create')}</span>
+            </button>
+          )}
         </div>
+        {isCreated ? (
+          <CreatedTests creation={creation} />
+        ) : (
+          <div className="test-years">
+            {TEST_YEARS.map((item) => (
+              <Year key={item.year} {...item} />
+            ))}
+          </div>
+        )}
       </section>
     </TestsFrame>
   );
@@ -57,44 +93,12 @@ function Year({ year, dates }) {
             {month && <h5>{t(`tests.months.${month}`)}</h5>}
             <ul>
               {tests.map((test) => (
-                <TestLink key={test.id} test={test} />
+                <TestLink key={test.id} test={test} name={t('tests.variant', test)} />
               ))}
             </ul>
           </div>
         ))}
       </div>
     </section>
-  );
-}
-
-function TestLink({ test }) {
-  const { t } = useTranslation();
-  const { session } = useTestSession(test.id);
-  return (
-    <li>
-      <Link to={generatePath(ROUTES.TEST, { examId: MIASNAKAN_ID, testId: test.id })}>
-        <strong>{t('tests.variant', test)}</strong>
-        {session === null && <span>{t('tests.state.new')}</span>}
-        {session && <SessionState test={test} session={session} />}
-      </Link>
-      <DownloadTest test={test} />
-    </li>
-  );
-}
-
-/** The time that is left, and then the points, which are known when the correct answers are loaded. */
-function SessionState({ test, session: { startedAt, finishedAt, marks } }) {
-  const { t } = useTranslation();
-  const { data } = useLoaded(testLoader, test.id);
-  const endsAt = startedAt + TEST_TIME.DURATION;
-  const [isOver, setIsOver] = useState(() => Boolean(finishedAt) || Date.now() >= endsAt);
-  if (!isOver) return <Timer endsAt={endsAt} onEnd={() => setIsOver(true)} hasIcon />;
-  if (!data) return null;
-
-  const { scaled, scaledMax, isPassed } = scoreTest(getFinalAnswers(marks), data.answers);
-  return (
-    <span className={isPassed ? 'is-finished' : 'is-finished is-failed'}>
-      {t('tests.state.finished', { points: formatScaled(scaled), max: scaledMax })}
-    </span>
   );
 }

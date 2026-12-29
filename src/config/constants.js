@@ -62,7 +62,12 @@ export const BROWSER_DB = {
   VERSION: 2,
   STORE: 'keyval',
   /** The attempt at a test is saved as test-2026-june-1. */
-  KEYS: { PROGRESS: 'progress', TEST: 'test', WARNED_TESTS: 'warned-tests' },
+  KEYS: {
+    PROGRESS: 'progress',
+    TEST: 'test',
+    WARNED_TESTS: 'warned-tests',
+    CREATED_TESTS: 'created-tests',
+  },
 };
 
 /** The condition of an exercise stays at the top while its questions scroll. */

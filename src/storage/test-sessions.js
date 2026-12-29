@@ -1,5 +1,5 @@
 import { BROWSER_DB } from '../config/constants.js';
-import { getValue, setValue } from './browser-db.js';
+import { deleteValue, getValue, setValue } from './browser-db.js';
 
 const { TEST, WARNED_TESTS } = BROWSER_DB.KEYS;
 const getKey = (testId) => `${TEST}-${testId}`;
@@ -14,6 +14,15 @@ export async function saveTestSession(testId, session) {
     await setValue(getKey(testId), session);
   } finally {
     listeners.forEach((listener) => listener(testId, session));
+  }
+}
+
+/** Removes the attempt at a test that is removed itself. */
+export async function removeTestSession(testId) {
+  try {
+    await deleteValue(getKey(testId));
+  } finally {
+    listeners.forEach((listener) => listener(testId, null));
   }
 }
 

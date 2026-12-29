@@ -10,7 +10,7 @@ import { BackLink } from './BackLink.jsx';
  * the way back to the list (on phones it is in ExamHeader), or without `backTo` the picture of the
  * section. `note` stands next to the title, and `children` at the end.
  */
-export function TestHead({ title, hint, note, backTo, children }) {
+export function TestHead({ title, note, backTo, children }) {
   const isPhone = useMediaQuery(PHONE_SCREEN);
   return (
     <header className="test-head">
@@ -23,7 +23,6 @@ export function TestHead({ title, hint, note, backTo, children }) {
       )}
       <div className="test-head-text">
         <h2>{title}</h2>
-        {hint && <p className="hint">{hint}</p>}
       </div>
       {note}
       {children}
