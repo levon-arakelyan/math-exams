@@ -4,6 +4,8 @@ import { EXERCISE } from '../../config/constants.js';
 import { useKeepVisible } from '../../hooks/useKeepVisible.js';
 import { useProgress } from '../../hooks/useProgress.jsx';
 import { isPageAnswered, isSameSection } from '../../services/exercises.js';
+import { Field } from '../Field.jsx';
+import { Select } from '../Select.jsx';
 
 /**
  * The chapters of the chosen book, or of all books, with their sections. `place` is what is chosen,
@@ -23,20 +25,15 @@ export function BookContents({ books, place, onChoose }) {
   const shownBooks = books.filter(({ book }) => !place.book || book === place.book);
   return (
     <div className="book-contents">
-      <div className="book-switch" role="group" aria-label={t('shtemaran.book')}>
-        {EXERCISE.BOOKS.map((book) => (
-          <button
-            key={book}
-            type="button"
-            aria-pressed={place.book === book}
-            onClick={() => onChoose({ book })}
-          >
-            {t(`books.${book}`)}
-          </button>
-        ))}
-        <button type="button" aria-pressed={!place.book} onClick={() => onChoose()}>
-          {t('filters.all')}
-        </button>
+      <div className="book-choice">
+        <Field label={t('shtemaran.book')}>
+          <Select
+            value={place.book}
+            allLabel={t('filters.all')}
+            items={EXERCISE.BOOKS.map((book) => ({ id: book, name: t(`books.${book}`) }))}
+            onChange={(book) => (book ? onChoose({ book }) : onChoose())}
+          />
+        </Field>
       </div>
       <div ref={listRef} className="book-list">
         {shownBooks.map(({ book, chapters }) => (

@@ -51,8 +51,9 @@ have `data/`, you can make a new one. The page needs https or `localhost` to unl
 In Միասնական, questions come in exercises that share a condition, and all questions of an exercise are shown
 together. The `exercises` list of its `questions.json` holds the conditions, and the `exercise` of a question is
 the ID of its exercise. `SHT-1-1-1-7-3` is book 1, chapter 1, section 1, exercise 7, question 3, and
-`SHT-2-1-1-7-3` is the same place in book 2. The list on the left of the page has all books, chapters, and
-sections, and the row above an exercise has the numbers of its section. This page is
+`SHT-2-1-1-7-3` is the same place in book 2. Books 3, 4, and 5 are the books of 2014, from «Հին շտեմարան 1» to
+«Հին շտեմարան 3». Many of their questions are also in the other books, and tests made at random never have
+the same question twice. The list on the left of the page has all books, chapters, and sections, and the row above an exercise has the numbers of its section. This page is
 `src/pages/ShtemaranPage.jsx`, and `ExamPage.jsx` is that of the other exams. They share their frame, `BankFrame.jsx`, and
 `src/styles/shtemaran.css`. The pages with real tests also have `src/styles/tests-page.css`.
 The sections are its skills, in `src/config/taxonomy.js`; it has no domains. The chapter sets the difficulty: 1 is easy, 2 is medium,

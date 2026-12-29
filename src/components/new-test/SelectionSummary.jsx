@@ -1,7 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
 import { KIND_ORDER, SELECTION_MODE } from '../../config/created-tests.js';
-import { EXERCISE } from '../../config/constants.js';
 import { ICONS } from '../../config/icons.js';
 import { NOT_DIGITS } from '../../config/tests.js';
 import { countPoints, countQuestions, KIND_COUNTS } from '../../services/created-tests.js';
@@ -113,9 +112,12 @@ function Kind({ kind, exercises, count, needed, onOpen, onRemove }) {
         <ul>
           {exercises.map(({ id }) => {
             const place = getIdParts(id);
-            const name = EXERCISE.ID_PARTS.map((part) =>
-              t(`shtemaran.path.${part === 'number' ? 'exercise' : part}`, { number: place[part] }),
-            ).join(', ');
+            const name = [
+              t(`books.${place.book}`),
+              t('shtemaran.path.chapter', { number: place.chapter }),
+              t('shtemaran.path.section', { number: place.section }),
+              t('shtemaran.path.exercise', { number: place.number }),
+            ].join(', ');
             return (
               <li key={id}>
                 <button type="button" title={name} aria-label={name} onClick={() => onOpen(place)}>

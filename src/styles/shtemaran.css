@@ -239,7 +239,7 @@
   background: var(--color-hover);
 }
 
-.shtemaran-panel-head + .book-contents > .book-switch {
+.shtemaran-panel-head + .book-contents > .book-choice {
   margin-top: var(--space-2);
 }
 
@@ -258,36 +258,8 @@
   min-height: 0;
 }
 
-.book-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: var(--space-1);
+.book-choice {
   margin: var(--space-4) var(--space-4) var(--space-2);
-  padding: var(--space-1);
-  background: var(--color-hover);
-  border-radius: var(--radius-option);
-}
-
-.book-switch button {
-  min-height: var(--size-compact-narrow);
-  padding: 0 var(--space-2);
-  color: var(--color-ink-soft);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  white-space: nowrap;
-  background: none;
-  border: 0;
-  border-radius: var(--radius-tile);
-}
-
-.book-switch button:hover {
-  color: var(--color-ink);
-}
-
-.book-switch button[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-switch);
 }
 
 /* The place of its sections is measured from here. */
@@ -387,14 +359,6 @@
   border-color: var(--color-picked-line);
 }
 
-.multi-select-list input {
-  flex: none;
-  width: var(--size-checkbox);
-  height: var(--size-checkbox);
-  margin: 0;
-  accent-color: var(--color-accent);
-}
-
 /* The filters above the exercise */
 .shtemaran-work {
   display: grid;
@@ -424,67 +388,6 @@
 /* Of an exam with separate questions, which has more of them */
 .shtemaran-filters.is-separate {
   grid-template-columns: 1.1fr 1.2fr 1.2fr 0.9fr 1fr 1fr;
-}
-
-/* Looks like the dropdowns next to it. */
-.multi-select {
-  anchor-scope: --multi-select;
-}
-
-.multi-select > button {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: space-between;
-  text-align: left;
-  anchor-name: --multi-select;
-}
-
-.multi-select > button > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.multi-select > button > svg {
-  flex: none;
-  font-size: var(--text-caption);
-}
-
-/* Browsers without anchors open it in the middle of the page. */
-.multi-select-list {
-  min-width: var(--width-multi-select);
-  padding: var(--space-2);
-  color: var(--color-ink);
-  background: var(--color-surface);
-  border: var(--border) solid var(--color-line);
-  border-radius: var(--radius-option);
-  box-shadow: var(--shadow-card);
-}
-
-@supports (anchor-scope: --multi-select) {
-  .multi-select-list {
-    position-anchor: --multi-select;
-    position-area: bottom span-right;
-    position-try-fallbacks: flip-inline;
-    inset: auto;
-    margin: var(--space-1) 0 0;
-  }
-}
-
-.multi-select-list > label {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  min-height: var(--size-compact-narrow);
-  padding: 0 var(--space-3);
-  font-size: var(--text-compact);
-  border-radius: var(--radius-tile);
-  cursor: pointer;
-}
-
-.multi-select-list > label:hover {
-  background: var(--color-accent-soft);
 }
 
 .shtemaran-filters .field {
@@ -1312,12 +1215,8 @@
     --space-sheet: var(--space-sheet-small);
   }
 
-  .book-switch {
+  .book-choice {
     margin-inline: var(--space-3);
-  }
-
-  .book-switch button {
-    font-size: var(--text-caption);
   }
 
   .shtemaran-bar {
@@ -1396,10 +1295,6 @@
 
   .shtemaran-panel .shtemaran-filters.is-separate {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .book-switch button {
-    min-height: var(--size-control);
   }
 
   .book-section {

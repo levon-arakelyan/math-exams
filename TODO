@@ -28,7 +28,25 @@ Counting questions that don't say whether repeats or order matter:
 Question 62: 2015 test 2, 2022 tests 1 and 2, 2024 July test 5
 Question 63: 2013 test 1, 2014 test 1, 2021 test 1, 2025 January tests 1 and 2
 
+4. Old-1
+Mistakes in the printed book, which is corrected:
+Chapter 2, section 7, exercise 28: the book gives the distances as 9, 18, 17, but its answers only work with 9, 17, 18.
+Chapter 3, section 3, exercise 28, statement 5: the book says the greatest value being 0,5 is true. The function never reaches 0,5, so the site has «Սխալ է».
+
 A wrong option is the correct one rounded: 2017 tests 1 and 2 (questions 30 and 32), 2026 June test 2 (question 32).
+
+5. Old-3
+One answer in the book is wrong
+3.4.44, statement 6: the book says «ճիշտ է», but the statement is false. I stored «Սխալ է».
+
+Misprints, worth a look
+1.3.20, question 4: the fourth option is empty in the book, so I wrote «արմատ չունի».
+1.4.18, question 2: options 2 and 3 are identical in the book. I left them that way.
+2.2.29 and 2.2.30: the book says «հավասարումների համակարգ», but they are inequalities, so I corrected the word.
+2.4.40-style ambiguity in 3.4.40: the condition doesn't say which angle is acute. The book's answers fit only if angle A is acute, so the solution assumes that.
+
+Good places to check first are 1.7.1 (new graph), 1.10 (vectors), 2.2.22–2.2.28 (systems with a square bracket) and 3.4.44
+
 
 ATESTAVORUM TESTS
 
@@ -50,3 +68,5 @@ GMAT (Quantitative & Data Insights): Delivered through authorized Pearson VUE te
 Add 3 old shtemaran, add short solution for them
 Add question bank for Atestavorum (from advanced math)
 Add tests for SAT/ACT
+-----------------
+Limit for downloading

@@ -84,8 +84,7 @@ export function useTestSelection(questions, usedIds) {
     remove: (id) => setChosen(chosen.filter((page) => page.id !== id)),
     /** Adds up to `count` random exercises of `pages`, and returns them. */
     addRandom: (pages, count) => {
-      const free = pages.filter(({ id }) => !chosenIds.has(id));
-      const picked = pickRandom(free, usedIds, count, room, pointsLeft);
+      const picked = pickRandom(pages, chosen, usedIds, count, room, pointsLeft);
       setChosen([...chosen, ...picked]);
       return picked;
     },

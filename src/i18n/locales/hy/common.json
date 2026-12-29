@@ -349,7 +349,17 @@
   },
   "books": {
     "1": "Շտեմարան 1",
-    "2": "Շտեմարան 2"
+    "2": "Շտեմարան 2",
+    "3": "Հին շտեմարան 1",
+    "4": "Հին շտեմարան 2",
+    "5": "Հին շտեմարան 3"
+  },
+  "shortBooks": {
+    "1": "Շ 1",
+    "2": "Շ 2",
+    "3": "ՀՇ 1",
+    "4": "ՀՇ 2",
+    "5": "ՀՇ 3"
   },
   "chapters": {
     "1": "Առաջադրանքներ ընտրովի պատասխաններով",
@@ -363,13 +373,11 @@
     "chapterName": "Գլուխ {{number}}. {{name}}",
     "sectionName": "{{number}}. {{name}}",
     "path": {
-      "book": "Շտեմարան {{number}}",
       "chapter": "Գլուխ {{number}}",
       "section": "Բաժին {{number}}",
       "exercise": "Խնդիր {{number}}"
     },
     "shortPath": {
-      "book": "Շ {{number}}",
       "chapter": "Գ {{number}}",
       "section": "Բ {{number}}",
       "exercise": "Խ {{number}}"

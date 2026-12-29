@@ -17,8 +17,10 @@ import { createBlank, REAL_BLANK } from './test-blank.js';
 
 const { CHOICE, SHORT, PAIR, STATEMENTS } = EXERCISE_KIND;
 const EXERCISE_COUNT = TEST_PARTS.reduce((sum, { count }) => sum + count, 0);
-const LIMITS = Object.entries(TEST_CODE.LIMITS).map(([part, limit]) => [part, BigInt(limit)]);
-const EXERCISE_LIMIT = LIMITS.reduce((product, [, limit]) => product * limit, 1n);
+const FORMATS = TEST_CODE.FORMATS.map(({ MARK, LIMITS }) => {
+  const limits = Object.entries(LIMITS).map(([part, limit]) => [part, BigInt(limit)]);
+  return { mark: MARK, limits, exerciseLimit: limits.reduce((product, [, limit]) => product * limit, 1n) };
+});
 const MINUTES_LIMIT = BigInt(TEST_CODE.MINUTES_LIMIT);
 const BASE = BigInt(TEST_CODE.DIGITS.length);
 
@@ -35,16 +37,20 @@ function encodeNumber(number) {
  * zeros after it.
  */
 export function encodeTest(exerciseIds, minutes = TEST_TIME.MINUTES) {
+  const exercises = exerciseIds.map(getIdParts);
+  const { mark, limits } = FORMATS.find((format) =>
+    exercises.every((parts) => format.limits.every(([part, limit]) => BigInt(parts[part]) < limit)),
+  );
   let number = 1n;
-  exerciseIds.map(getIdParts).forEach((parts) => {
-    LIMITS.forEach(([part, limit]) => {
+  exercises.forEach((parts) => {
+    limits.forEach(([part, limit]) => {
       number = number * limit + BigInt(parts[part]);
     });
   });
   if (exerciseIds.length === EXERCISE_COUNT && minutes === TEST_TIME.MINUTES) {
-    return encodeNumber(number);
+    return mark + encodeNumber(number);
   }
-  return TEST_CODE.FREE_MARK + encodeNumber(number * MINUTES_LIMIT + BigInt(minutes));
+  return mark + TEST_CODE.FREE_MARK + encodeNumber(number * MINUTES_LIMIT + BigInt(minutes));
 }
 
 /**
@@ -52,8 +58,11 @@ export function encodeTest(exerciseIds, minutes = TEST_TIME.MINUTES) {
  * code.
  */
 export function decodeTest(code) {
-  const isFree = code.startsWith(TEST_CODE.FREE_MARK);
-  const digits = [...(isFree ? code.slice(TEST_CODE.FREE_MARK.length) : code)].map((sign) =>
+  // Every code starts with the empty mark of the first format, so the others are tried before it.
+  const { mark, limits, exerciseLimit } = FORMATS.findLast((format) => code.startsWith(format.mark));
+  const unmarked = code.slice(mark.length);
+  const isFree = unmarked.startsWith(TEST_CODE.FREE_MARK);
+  const digits = [...(isFree ? unmarked.slice(TEST_CODE.FREE_MARK.length) : unmarked)].map((sign) =>
     TEST_CODE.DIGITS.indexOf(sign),
   );
   if (digits.includes(-1)) return null;
@@ -64,8 +73,8 @@ export function decodeTest(code) {
     number /= MINUTES_LIMIT;
   }
   const ids = [];
-  while (number >= EXERCISE_LIMIT) {
-    const parts = LIMITS.toReversed().map(([, limit]) => {
+  while (number >= exerciseLimit) {
+    const parts = limits.toReversed().map(([, limit]) => {
       const part = number % limit;
       number /= limit;
       return part;
@@ -97,12 +106,35 @@ function getKind({ questions }) {
   return isSize(kind, questions) ? kind : null;
 }
 
-/** All exercises that can be in a test, as pages from createPages() that also have their `kind`. */
+/** Each question with its condition and its options. The books repeat many questions word for word. */
+const getTexts = ({ exercise, questions }) =>
+  questions.map(({ question, options }) =>
+    JSON.stringify([exercise.condition, question, options.map(({ content }) => content)]),
+  );
+
+/**
+ * All exercises that can be in a test, as pages from createPages() that also have their `kind` and the
+ * `texts` of their questions.
+ */
 export const getExercises = (questions) =>
   createPages(questions, questions)
     .filter(({ exercise }) => exercise)
-    .map((page) => ({ ...page, kind: getKind(page) }))
+    .map((page) => ({ ...page, kind: getKind(page), texts: getTexts(page) }))
     .filter(({ kind }) => kind);
+
+const collectTexts = (exercises) => new Set(exercises.flatMap(({ texts }) => texts));
+
+/** If one of the questions is in `texts`, also when it is from another book. */
+const isRepeated = (page, texts) => page.texts.some((text) => texts.has(text));
+
+/** The IDs of the exercises in these tests, and of those that have the same questions in another place. */
+export function getUsedIds(questions, tests) {
+  const exercises = getExercises(questions);
+  const ids = new Set(tests.flatMap(({ id }) => decodeTest(id).ids));
+  const texts = collectTexts(exercises.filter(({ id }) => ids.has(id)));
+  exercises.filter((page) => isRepeated(page, texts)).forEach(({ id }) => ids.add(id));
+  return ids;
+}
 
 /** All ways to choose `count` of the items. */
 function choose(items, count) {
@@ -178,11 +210,21 @@ const shuffleByUse = (exercises, usedIds) => [
   ...shuffle(exercises.filter(({ id }) => usedIds.has(id))),
 ];
 
-/** One random exercise about each topic of `chosen`, an unused one if possible, in a random order. */
-const pickBySkills = (groups, chosen, usedIds) =>
-  chosen.flatMap(([kind, skills]) =>
-    shuffle(skills).map((skill) => shuffleByUse(groups.get(kind).get(skill), usedIds)[0]),
+/**
+ * One random exercise about each topic of `chosen`, an unused one if possible, in a random order. A
+ * question is only repeated if a topic has no others.
+ */
+function pickBySkills(groups, chosen, usedIds) {
+  const texts = new Set();
+  return chosen.flatMap(([kind, skills]) =>
+    shuffle(skills).map((skill) => {
+      const queue = shuffleByUse(groups.get(kind).get(skill), usedIds);
+      const picked = queue.find((page) => !isRepeated(page, texts)) ?? queue[0];
+      picked.texts.forEach((text) => texts.add(text));
+      return picked;
+    }),
   );
+}
 
 /** If a whole test can still be made without the used exercises. */
 export const hasUnusedTest = (questions, usedIds) =>
@@ -236,18 +278,21 @@ export const suggestMinutes = (exercises) =>
   );
 
 /**
- * At most `count` random exercises, unused ones first. `room` tells how many exercises of a kind can be
- * added: Map { kind: count }. Together they have at most `maxPoints` points.
+ * At most `count` random exercises, unused ones first, without questions that are in `chosen` or in each
+ * other. `room` tells how many exercises of a kind can be added: Map { kind: count }. Together they have
+ * at most `maxPoints` points.
  */
-export function pickRandom(exercises, usedIds, count, room, maxPoints) {
+export function pickRandom(exercises, chosen, usedIds, count, room, maxPoints) {
+  const texts = collectTexts(chosen);
   const free = new Map(room);
   const picked = [];
   let pointsLeft = maxPoints;
   for (const page of shuffleByUse(exercises, usedIds)) {
     if (picked.length === count) break;
     const size = KIND_SIZE[page.kind];
-    if (free.get(page.kind) > 0 && size <= pointsLeft) {
+    if (free.get(page.kind) > 0 && size <= pointsLeft && !isRepeated(page, texts)) {
       picked.push(page);
+      page.texts.forEach((text) => texts.add(text));
       free.set(page.kind, free.get(page.kind) - 1);
       pointsLeft -= size;
     }
@@ -260,8 +305,8 @@ export function pickRandom(exercises, usedIds, count, room, maxPoints) {
  * topics (see chooseSkills). Used ones are only taken when there aren't enough others.
  */
 export function fillTest(exercises, usedIds, chosen) {
-  const chosenIds = new Set(toIds(chosen));
-  const others = exercises.filter(({ id }) => !chosenIds.has(id));
+  const chosenTexts = collectTexts(chosen);
+  const others = exercises.filter((page) => !isRepeated(page, chosenTexts));
   const has = countKinds(chosen);
   const missing = new Map(
     [...KIND_COUNTS].map(([kind, count]) => [kind, Math.max(0, count - has.get(kind))]),
@@ -279,10 +324,8 @@ export function fillTest(exercises, usedIds, chosen) {
     if (skills) return pickBySkills(groups, skills, usedIds);
   }
 
-  const queue = shuffleByUse(others, usedIds);
-  return [...missing].flatMap(([kind, count]) =>
-    queue.filter((page) => page.kind === kind).slice(0, count),
-  );
+  const total = [...missing.values()].reduce((sum, count) => sum + count, 0);
+  return pickRandom(others, chosen, usedIds, total, missing, Infinity);
 }
 
 const groupByKind = (exercises) =>

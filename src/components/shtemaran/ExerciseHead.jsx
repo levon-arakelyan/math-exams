@@ -9,22 +9,25 @@ import { getStatus } from '../../services/progress.js';
 export function ExerciseHead({ page, section }) {
   const { t } = useTranslation();
   const { place } = section;
-  const path = [
-    { part: 'book', number: place.book },
-    { part: 'chapter', number: place.chapter },
-    { part: 'section', number: place.section },
-  ];
+  const getNames = (part, number) => ({
+    name: t(`shtemaran.path.${part}`, { number }),
+    shortName: t(`shtemaran.shortPath.${part}`, { number }),
+  });
   return (
     <header className="exercise-head">
       <p className="exercise-path">
-        {path.map(({ part, number }) => (
+        <span>
+          <PathPart name={t(`books.${place.book}`)} shortName={t(`shortBooks.${place.book}`)} />
+          <FontAwesomeIcon icon={ICONS.PATH} />
+        </span>
+        {['chapter', 'section'].map((part) => (
           <span key={part}>
-            <PathPart part={part} number={number} />
+            <PathPart {...getNames(part, place[part])} />
             <FontAwesomeIcon icon={ICONS.PATH} />
           </span>
         ))}
         <b>
-          <PathPart part="exercise" number={page.exercise.number} />
+          <PathPart {...getNames('exercise', page.exercise.number)} />
         </b>
       </p>
       <h2 title={section.name}>{section.name}</h2>
@@ -33,13 +36,12 @@ export function ExerciseHead({ page, section }) {
   );
 }
 
-/** Where there is little room, only the first letter and the number are shown. */
-function PathPart({ part, number }) {
-  const { t } = useTranslation();
+/** Where there is little room, only the first letters and the number are shown. */
+function PathPart({ name, shortName }) {
   return (
     <>
-      <span className="path-full">{t(`shtemaran.path.${part}`, { number })}</span>
-      <span className="path-short">{t(`shtemaran.shortPath.${part}`, { number })}</span>
+      <span className="path-full">{name}</span>
+      <span className="path-short">{shortName}</span>
     </>
   );
 }

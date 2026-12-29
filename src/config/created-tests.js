@@ -75,11 +75,17 @@ export const TRUE_STATEMENT = 'Ճիշտ է';
 /** The address of a created test holds the numbers of its exercises as one large number. */
 export const TEST_CODE = {
   PREFIX: 'SHT',
-  /** Every part of an ID is smaller than its number here. Changing them breaks the shared links. */
-  LIMITS: { book: 4, chapter: 4, section: 16, number: 64 },
   /**
-   * At the beginning of the code of a test that has another number of exercises or minutes than the
-   * real ones. Then the number also holds the minutes.
+   * Every part of an ID is smaller than its number in `LIMITS`. A code has the first format where all its
+   * exercises fit, and begins with the `MARK` of that format. Changing them breaks the shared links.
+   */
+  FORMATS: [
+    { MARK: '', LIMITS: { book: 4, chapter: 4, section: 16, number: 64 } },
+    { MARK: '_', LIMITS: { book: 16, chapter: 4, section: 16, number: 128 } },
+  ],
+  /**
+   * After the mark of the format, if the test has another number of exercises or minutes than the real
+   * ones. Then the number also holds the minutes.
    */
   FREE_MARK: '-',
   /** The minutes are smaller than this. */

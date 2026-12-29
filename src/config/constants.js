@@ -110,7 +110,8 @@ export const EXERCISE = {
   /** What the numbers of an ID such as SHT-1-1-1-7 are, in its order. */
   ID_PARTS: ['book', 'chapter', 'section', 'number'],
   ID_SEPARATOR: '-',
-  BOOKS: ['1', '2'],
+  /** Books 3, 4, and 5 are those of 2014. The names of all are in `books` of the locales. */
+  BOOKS: ['1', '2', '3', '4', '5'],
   CHAPTERS: ['1', '2', '3'],
 };
 
