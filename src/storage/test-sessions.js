@@ -32,8 +32,8 @@ export function subscribeToSessions(listener) {
   return () => listeners.delete(listener);
 }
 
-/** The attempts that were already warned about their end: { [id of the test]: startedAt }. */
+/** The attempts that already had a warning about their time: { [id of the warning]: startedAt }. */
 export const getWarnedTests = async () => (await getValue(WARNED_TESTS)) ?? {};
 
-export const saveWarnedTest = async (testId, startedAt) =>
-  setValue(WARNED_TESTS, { ...(await getWarnedTests()), [testId]: startedAt });
+export const saveWarnedTest = async (warningId, startedAt) =>
+  setValue(WARNED_TESTS, { ...(await getWarnedTests()), [warningId]: startedAt });

@@ -5,7 +5,6 @@ import { ANSWERS_PAGE, PDF_EXTENSION, PDF_TYPE, TEST_PDF_OPTION } from '../confi
 import { BLANK_PDF } from '../config/tests.js';
 import { getTestDetails } from '../i18n/getTestName.js';
 import { saveFile } from '../services/save-file.js';
-import { ANSWER_KEYS } from '../services/test-blank.js';
 import { drawAnswersPage, joinTestPdf } from '../services/test-pdf.js';
 import { pdfLoader, testLoader } from '../storage/bank.js';
 
@@ -17,7 +16,7 @@ export function useTestPdf(test) {
   const name = getTestDetails(t, test);
 
   const drawAnswers = async () => {
-    const { answers } = await testLoader.load(test.id);
+    const { answers, blank } = await testLoader.load(test.id);
     const changed = test.oldNumbers?.filter(({ printed, blank }) => printed !== blank);
     return drawAnswersPage({
       title: t('tests.pdf.answersTitle', { name }),
@@ -30,7 +29,7 @@ export function useTestPdf(test) {
           ]
         : [],
       head: [t('tests.pdf.number'), t('tests.pdf.answer')],
-      rows: ANSWER_KEYS.map((key) => [key, formatAnswer(t, answers[key])]),
+      rows: blank.answerKeys.map((key) => [key, formatAnswer(t, answers[key])]),
     });
   };
 

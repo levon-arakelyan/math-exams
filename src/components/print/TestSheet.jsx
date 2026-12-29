@@ -2,7 +2,8 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { TEST_PDF_OPTION } from '../../config/test-pdf.js';
 import { TEST_LANGUAGE } from '../../config/tests.js';
-import { ANSWER_KEYS, findSection } from '../../services/test-blank.js';
+import { getBlankSheets } from '../../services/blank-layout.js';
+import { findSection } from '../../services/test-blank.js';
 import { AnswerBlank } from '../tests/AnswerBlank.jsx';
 import { TestAnswers } from './TestAnswers.jsx';
 import { TestExercise } from './TestExercise.jsx';
@@ -13,26 +14,28 @@ const NO_MARKS = {};
  * The printed booklet of a test made from the books. It looks like the real ones: a cover, and then
  * each exercise on a page of its own. `options` tell what is after them (TEST_PDF_OPTION).
  */
-export function TestSheet({ ref, test, pages, answers, options }) {
+export function TestSheet({ ref, test, pages, blank, answers, options }) {
   const { t } = useTranslation();
-  const getLevel = (page) => findSection(page.questions[0].number).level;
+  /** Only tests like the real ones have levels. */
+  const getLevel = (page) => findSection(blank, page.questions[0].number).level;
   return createPortal(
     <div ref={ref} className="sheet test-sheet" lang={TEST_LANGUAGE}>
       <Cover test={test} />
       {pages.map((page, i) => {
         const level = getLevel(page);
-        const isFirst = i === 0 || getLevel(pages[i - 1]) !== level;
+        const isFirst = level && (i === 0 || getLevel(pages[i - 1]) !== level);
         return (
           <TestExercise key={page.id} page={page} title={isFirst && t(`tests.levels.${level}`)} />
         );
       })}
-      {options[TEST_PDF_OPTION.BLANK] && (
-        <div className="test-sheet-plain">
-          <AnswerBlank marks={NO_MARKS} />
-        </div>
-      )}
+      {options[TEST_PDF_OPTION.BLANK] &&
+        getBlankSheets(blank).map((sheet, i) => (
+          <div key={i} className="test-sheet-plain">
+            <AnswerBlank blank={blank} sheets={[sheet]} marks={NO_MARKS} />
+          </div>
+        ))}
       {options[TEST_PDF_OPTION.ANSWERS] && (
-        <TestAnswers name={t('tests.created.name', test)} keys={ANSWER_KEYS} answers={answers} />
+        <TestAnswers name={t('tests.created.name', test)} keys={blank.answerKeys} answers={answers} />
       )}
     </div>,
     document.body,

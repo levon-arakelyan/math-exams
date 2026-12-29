@@ -56,6 +56,7 @@ function Test({ test }) {
     <TestRow
       address={generatePath(ROUTES.TEST, { examId: ATESTAVORUM_ID, testId: test.id })}
       name={t('tests.date', test)}
+      overtime={ATESTAVORUM.OVERTIME}
       session={session}
       result={session && <Points test={test} answers={session.answers} />}
     >

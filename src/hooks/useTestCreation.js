@@ -1,26 +1,21 @@
 import { useMemo } from 'react';
 import { generatePath, useNavigate } from 'react-router';
-import { findExam, MIASNAKAN_ID } from '../config/exams.js';
+import { MIASNAKAN_ID } from '../config/exams.js';
 import { ROUTES } from '../config/routes.js';
-import { canCreateTest, createTest, decodeTest } from '../services/created-tests.js';
-import { questionLoader } from '../storage/bank.js';
-import { useCreatedTests } from './useCreatedTests.js';
-import { useLoaded } from './useLoaded.js';
-
-const { dataDir } = findExam(MIASNAKAN_ID);
+import { createTest, hasUnusedTest } from '../services/created-tests.js';
+import { useUsedExercises } from './useUsedExercises.js';
 
 /**
- * The tests made from the books, and `create`, which opens a new one without their exercises. It is
- * null while it isn't possible. `isUsedUp` tells that too few unused exercises are left.
+ * The tests made from the books, and `create`, which opens a new random one. It is null while the
+ * questions load. `isUsedUp` tells that too few unused exercises are left, so that the new test also has
+ * some of those in the other tests.
  */
 export function useTestCreation() {
   const navigate = useNavigate();
-  const tests = useCreatedTests();
-  const { data: questions, error } = useLoaded(questionLoader, dataDir);
-  const usedIds = useMemo(() => tests && new Set(tests.flatMap(({ id }) => decodeTest(id))), [tests]);
+  const { questions, tests, usedIds, error } = useUsedExercises();
   const isReady = Boolean(questions && usedIds);
-  const canCreate = useMemo(
-    () => isReady && canCreateTest(questions, usedIds),
+  const isUsedUp = useMemo(
+    () => isReady && !hasUnusedTest(questions, usedIds),
     [isReady, questions, usedIds],
   );
 
@@ -32,7 +27,7 @@ export function useTestCreation() {
   return {
     tests,
     hasFailed: Boolean(error),
-    isUsedUp: isReady && !canCreate,
-    create: canCreate ? create : null,
+    isUsedUp,
+    create: isReady ? create : null,
   };
 }

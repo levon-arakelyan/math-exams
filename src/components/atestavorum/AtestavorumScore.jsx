@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { TEST_TIME } from '../../config/tests.js';
+import { MAX_TIME } from '../../services/atestavorum.js';
 import { Notice } from '../Notice.jsx';
 import { SpentTime } from '../tests/SpentTime.jsx';
 
@@ -8,7 +8,7 @@ export function AtestavorumScore({ score: { points, max, percent }, spent }) {
   const { t } = useTranslation();
   return (
     <>
-      {spent >= TEST_TIME.DURATION && <Notice>{t('atestavorum.timeOver')}</Notice>}
+      {spent >= MAX_TIME && <Notice>{t('atestavorum.timeOver')}</Notice>}
       <section className="test-score" aria-label={t('tests.resultTitle')}>
         <p className="score-ring" style={{ '--part': points / max }}>
           <span>

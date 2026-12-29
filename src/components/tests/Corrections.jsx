@@ -1,18 +1,19 @@
 import { useTranslation } from 'react-i18next';
-import { CORRECTION_BLOCKS, DIGIT, MARK_ROW } from '../../config/blank-layout.js';
-import { BLANK, CORRECTIONS, QUESTION_TYPE } from '../../config/tests.js';
-import { getCorrection, getCorrectionKeys } from '../../services/test-blank.js';
+import { MARK_ROW } from '../../config/blank-layout.js';
+import { BLANK, QUESTION_TYPE } from '../../config/tests.js';
+import { getCorrection, getCorrectionParts } from '../../services/test-blank.js';
 import { DigitBoxes } from './DigitBoxes.jsx';
 import { MarkColumn } from './MarkColumn.jsx';
 
 /**
- * The last part of the answer blank, the only place where marked answers can be changed.
+ * The last part of the answer blank, the only place where marked answers can be changed. `places` are
+ * those on this sheet by their keys, and `numberDigits` is how many boxes the number of a question has.
  */
-export function Corrections({ marks, choiceRows, statementRows, onChange }) {
+export function Corrections({ places, numberDigits, marks, choiceRows, statementRows, onChange }) {
   const { t } = useTranslation();
 
-  const renderCorrection = (type, key, index) => {
-    const { targetX, targetY, x, y } = CORRECTION_BLOCKS[key];
+  return Object.entries(places).map(([key, { targetX, targetY, x, y }]) => {
+    const { type, index } = getCorrectionParts(key);
     const correction = getCorrection(marks, key);
     const getChange = (part) => onChange && ((value) => onChange({ key, part }, value));
     const name = `${t(`tests.correctionTypes.${type}`)}, ${t('tests.correction', { index })}`;
@@ -22,8 +23,8 @@ export function Corrections({ marks, choiceRows, statementRows, onChange }) {
         <DigitBoxes
           x={targetX}
           y={targetY}
-          length={BLANK.TARGET_DIGITS[type]}
-          framedCount={DIGIT.FRAMED_COUNT}
+          length={isStatement ? numberDigits + 1 : numberDigits}
+          framedCount={numberDigits}
           value={correction.target}
           onChange={getChange('target')}
           label={`${name}, ${t(isStatement ? 'tests.correctedStatement' : 'tests.correctedNumber')}`}
@@ -49,9 +50,5 @@ export function Corrections({ marks, choiceRows, statementRows, onChange }) {
         )}
       </div>
     );
-  };
-
-  return Object.keys(CORRECTIONS).flatMap((type) =>
-    getCorrectionKeys(type).map((key, i) => renderCorrection(type, key, i + 1)),
-  );
+  });
 }

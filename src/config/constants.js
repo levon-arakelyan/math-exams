@@ -12,6 +12,9 @@ export const STATUS = { UNANSWERED: 'unanswered', CORRECT: 'correct', INCORRECT:
 export const EXERCISE_STATUS = { ...STATUS, PARTIAL: 'partial' };
 export const ANSWER_TYPE = { CHOICE: 'choice', TYPED: 'typed' };
 
+/** The longest text in the search fields */
+export const MAX_SEARCH_LENGTH = 50;
+
 /** The question bank on disk. Paths are relative to the project folder. */
 export const BANK = {
   JSON_INDENT: 2,
@@ -67,6 +70,8 @@ export const BROWSER_DB = {
     TEST: 'test',
     WARNED_TESTS: 'warned-tests',
     CREATED_TESTS: 'created-tests',
+    /** The exercises that are chosen for a new test */
+    NEW_TEST: 'new-test',
   },
 };
 

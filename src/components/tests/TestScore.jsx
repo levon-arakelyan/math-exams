@@ -4,13 +4,13 @@ import { Notice } from '../Notice.jsx';
 import { formatScaled } from './formatScaled.js';
 import { SpentTime } from './SpentTime.jsx';
 
-/** The points of the whole test and of its parts. `score` is from scoreTest, `spent` the time. */
-export function TestScore({ score, spent }) {
+/** The points of the whole test and of its parts. `score` is from scoreTest, `spent` the time, of `minutes`. */
+export function TestScore({ score, spent, minutes }) {
   const { t } = useTranslation();
   const { sections, points, max, correctCount, answerCount, scaled, isPassed } = score;
   return (
     <>
-      {spent >= TEST_TIME.DURATION && <Notice>{t('tests.timeOver')}</Notice>}
+      {spent >= minutes * TEST_TIME.MINUTE && <Notice>{t('tests.timeOver')}</Notice>}
       <section className="test-score" aria-label={t('tests.resultTitle')}>
         <p
           className={isPassed ? 'score-ring' : 'score-ring is-failed'}
@@ -29,13 +29,14 @@ export function TestScore({ score, spent }) {
               {correctCount} <small>{t('tests.ofMax', { max: answerCount })}</small>
             </dd>
           </div>
-          <SpentTime spent={spent} />
+          <SpentTime spent={spent} minutes={minutes} />
         </dl>
         <ul>
           {sections.map((section) => (
             <li key={section.id}>
               <span>
-                <b>{t(`tests.levels.${section.level}`)}</b> {t(`tests.types.${section.type}`)}{' '}
+                {section.level && <b>{t(`tests.levels.${section.level}`)} </b>}
+                {t(`tests.types.${section.type}`)}{' '}
                 <small>{[...new Set([section.from, section.to])].join('–')}</small>
               </span>
               <b>{t('tests.points', section)}</b>

@@ -11,6 +11,7 @@ import { ExamStartPage } from './pages/ExamStartPage.jsx';
 import { ExamSwitch } from './pages/ExamSwitch.jsx';
 import { ExamTopicPage } from './pages/ExamTopicPage.jsx';
 import { Layout } from './pages/Layout.jsx';
+import { NewTestPage } from './pages/NewTestPage.jsx';
 import { OldAddressPage } from './pages/OldAddressPage.jsx';
 import { ShtemaranPage } from './pages/ShtemaranPage.jsx';
 import { TestPage } from './pages/TestPage.jsx';
@@ -20,6 +21,7 @@ import { TopicTreePage } from './pages/TopicTreePage.jsx';
 
 const questionsPages = { [MIASNAKAN_ID]: <ShtemaranPage /> };
 const testsPages = { [MIASNAKAN_ID]: <TestsPage />, [ATESTAVORUM_ID]: <AtestavorumPage /> };
+const newTestPages = { [MIASNAKAN_ID]: <NewTestPage /> };
 const testPages = { [MIASNAKAN_ID]: <TestPage />, [ATESTAVORUM_ID]: <AtestavorumTestPage /> };
 const topicQuestionsPages = { [ATESTAVORUM_ID]: <AtestavorumTopicPage /> };
 
@@ -39,6 +41,7 @@ export const router = createBrowserRouter(
           element: <ExamSwitch pages={topicQuestionsPages} fallback={<ExamTopicPage />} />,
         },
         { path: ROUTES.TESTS, element: <ExamSwitch pages={testsPages} /> },
+        { path: ROUTES.NEW_TEST, element: <ExamSwitch pages={newTestPages} /> },
         { path: ROUTES.TEST, element: <ExamSwitch pages={testPages} /> },
         { path: ROUTES.TOPICS, element: <TopicTreePage /> },
         { path: ROUTES.LESSON, element: <TopicLessonPage /> },

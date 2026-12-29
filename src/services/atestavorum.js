@@ -51,16 +51,19 @@ export const toExamQuestions = ({ pages, answers }, { id, year }) =>
     }));
   });
 
+/** The longest time of an attempt, in milliseconds. After that it is handed in by itself. */
+export const MAX_TIME = TEST_TIME.DURATION + ATESTAVORUM.OVERTIME * TEST_TIME.MINUTE;
+
 /** An attempt that starts now, as useTestSession() saves it. */
 export const createSession = () => ({ startedAt: Date.now(), finishedAt: null, answers: {} });
 
 /** A test whose time ran out while its page was closed is over too, without `finishedAt`. */
 export const isOver = ({ startedAt, finishedAt }) =>
-  Boolean(finishedAt) || Date.now() >= startedAt + TEST_TIME.DURATION;
+  Boolean(finishedAt) || Date.now() >= startedAt + MAX_TIME;
 
 /** In milliseconds, for a test that is over. */
 export const getTimeSpent = ({ startedAt, finishedAt }) =>
-  finishedAt ? finishedAt - startedAt : TEST_TIME.DURATION;
+  finishedAt ? finishedAt - startedAt : MAX_TIME;
 
 /** Returns the changed answers. An empty one is removed. */
 export function changeAnswer(answers, number, answer) {
@@ -68,8 +71,11 @@ export function changeAnswer(answers, number, answer) {
   return answer.trim() === '' ? others : { ...others, [number]: answer };
 }
 
+/** As numbers, because 0.5 can also be written as 0.50. */
+const isSameNumber = (a, b) => a === b || Number(a) === Number(b);
+
 export const getStatus = (given, correct) =>
-  getAnswerStatus(given?.trim().replace(SCORE.DECIMAL_SEPARATOR, '.'), correct);
+  getAnswerStatus(given?.trim().replace(SCORE.DECIMAL_SEPARATOR, '.'), correct, isSameNumber);
 
 export function scoreAtestavorum(given, correct) {
   const numbers = Object.keys(correct);

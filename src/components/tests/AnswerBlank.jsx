@@ -1,15 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import {
-  CHOICE_BLOCKS,
   getChoiceX,
   MARK_ROW,
   SHEET,
-  SHORT_BLOCKS,
   SHORT_ROW,
-  STATEMENT_BLOCKS,
   STATEMENT_COLUMN,
 } from '../../config/blank-layout.js';
 import { BLANK, CHOICES, STATEMENT_ANSWER } from '../../config/tests.js';
+import { getBlankSheets } from '../../services/blank-layout.js';
 import { getNumbers, getStatementKeys } from '../../services/test-blank.js';
 import { BlankArtwork } from './BlankArtwork.jsx';
 import { Corrections } from './Corrections.jsx';
@@ -20,12 +18,18 @@ import { toPlace } from './toPlace.js';
 const CHOICE_ROWS = CHOICES.map((value) => ({ value, label: value }));
 
 /**
- * The answer blank of the exam, drawn as in its guide. `onChange(place, value)` changes its `marks`
- * (see changeMark).
+ * The answer blank of a test (`blank` is from createBlank), drawn as in the guide of the exam. It has all
+ * its sheets, or only `sheets`. `onChange(place, value)` changes its `marks` (see changeMark).
  * Without `onChange` nothing can be filled in.
  * `onOpen` opens a question in the booklet.
  */
-export function AnswerBlank({ marks, onChange, onOpen }) {
+export function AnswerBlank({
+  blank,
+  sheets = getBlankSheets(blank),
+  marks,
+  onChange,
+  onOpen,
+}) {
   const { t } = useTranslation();
   const statementRows = Object.values(STATEMENT_ANSWER).map((value) => ({
     value,
@@ -106,21 +110,30 @@ export function AnswerBlank({ marks, onChange, onOpen }) {
     <section className="blank" aria-label={t('tests.blank')}>
       <div className="blank-scroll">
         <div className="blank-sheet">
-          <div
-            className="blank-paper"
-            style={{ '--sheet-width': SHEET.WIDTH, '--sheet-height': SHEET.HEIGHT }}
-          >
-            <BlankArtwork />
-            {CHOICE_BLOCKS.map((block) => getNumbers(block).map((number) => renderChoice(block, number)))}
-            {SHORT_BLOCKS.map((block) => getNumbers(block).map((number) => renderShort(block, number)))}
-            {STATEMENT_BLOCKS.map(renderStatements)}
-            <Corrections
-              marks={marks}
-              choiceRows={CHOICE_ROWS}
-              statementRows={statementRows}
-              onChange={onChange}
-            />
-          </div>
+          {sheets.map((sheet, i) => (
+            <div
+              key={i}
+              className="blank-paper"
+              style={{ '--sheet-width': SHEET.WIDTH, '--sheet-height': sheet.height }}
+            >
+              <BlankArtwork sheet={sheet} />
+              {sheet.choiceBlocks.map((block) =>
+                getNumbers(block).map((number) => renderChoice(block, number)),
+              )}
+              {sheet.shortBlocks.map((block) =>
+                getNumbers(block).map((number) => renderShort(block, number)),
+              )}
+              {sheet.statementBlocks.map(renderStatements)}
+              <Corrections
+                places={sheet.corrections}
+                numberDigits={blank.numberDigits}
+                marks={marks}
+                choiceRows={CHOICE_ROWS}
+                statementRows={statementRows}
+                onChange={onChange}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>

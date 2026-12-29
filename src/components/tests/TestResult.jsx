@@ -5,6 +5,7 @@ import { useAnswerSide } from '../../hooks/useAnswerSide.jsx';
 import { useAnswerWindow } from '../../hooks/useAnswerWindow.js';
 import { useBooklet } from '../../hooks/useBooklet.js';
 import { getTestDetails } from '../../i18n/getTestName.js';
+import { getTestMinutes } from '../../services/created-tests.js';
 import { getFinalAnswers, getMarks } from '../../services/test-blank.js';
 import { getQuestionStatus, scoreTest } from '../../services/test-score.js';
 import { BoardSplit } from '../blackboard/BoardSplit.jsx';
@@ -18,7 +19,7 @@ import { Verdict } from './Verdict.jsx';
 import { ViewSwitch } from './ViewSwitch.jsx';
 
 /** The points, the questions with the given and the correct answers, and the blank as it was handed in. */
-export function TestResult({ test, pages, answers, session, listAddress, onRestart }) {
+export function TestResult({ test, pages, blank, answers, session, listAddress, onRestart }) {
   const { t } = useTranslation();
   const booklet = useBooklet(pages);
   const { page, view, setView, openQuestion } = booklet;
@@ -31,12 +32,12 @@ export function TestResult({ test, pages, answers, session, listAddress, onResta
   }, []);
 
   const marks = getMarks(session);
-  const given = getFinalAnswers(marks);
-  const score = scoreTest(given, answers);
+  const given = getFinalAnswers(blank, marks);
+  const score = scoreTest(blank, given, answers);
   const spent = session.finishedAt - session.startedAt;
 
   const allNumbers = pages.flatMap(({ questions }) => questions.map(({ number }) => number));
-  const getStatus = (number) => getQuestionStatus(number, given, answers);
+  const getStatus = (number) => getQuestionStatus(blank, number, given, answers);
   const findNumbers = (id) =>
     allNumbers.filter((number) => FILTER_STATUSES[id].includes(getStatus(number)));
   const isOpen = (number) => page.questions.some((question) => question.number === number);
@@ -62,7 +63,7 @@ export function TestResult({ test, pages, answers, session, listAddress, onResta
         >
           <RestartButton onRestart={onRestart} />
         </TestHead>
-        <TestScore score={score} spent={spent} />
+        <TestScore score={score} spent={spent} minutes={getTestMinutes(test)} />
       </div>
       <div className="run-card test-review">
         <div className="test-review-bar">
@@ -109,7 +110,7 @@ export function TestResult({ test, pages, answers, session, listAddress, onResta
             />
           </BoardSplit>
         ) : (
-          <AnswerBlank marks={marks} onOpen={openFromBlank} />
+          <AnswerBlank blank={blank} marks={marks} onOpen={openFromBlank} />
         )}
       </div>
     </>

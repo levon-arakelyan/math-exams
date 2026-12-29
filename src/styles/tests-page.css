@@ -108,6 +108,8 @@
 .test-intro-main,
 .test-intro-side,
 .test-summary,
+.new-test-main,
+.new-test-summary,
 .run-card {
   background: var(--color-surface);
   border: var(--border) solid var(--color-line);
@@ -209,6 +211,28 @@
   flex: none;
   min-height: var(--size-compact);
   margin-left: auto;
+}
+
+/* The two ways to a new test, in their window */
+.create-way {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-4);
+  text-align: left;
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line-control);
+  border-radius: var(--radius-option);
+}
+
+.create-way:hover:enabled {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.create-way > span {
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
 }
 
 /* Tabs, or a menu with them where they don't fit. The menu looks like that of the exams. */
@@ -562,6 +586,320 @@
 
 .test-intro-side > .button {
   min-height: var(--size-touch);
+}
+
+/* As far from the title as the list of the tests */
+.tests-page > .layout:has(> .new-test) {
+  gap: var(--space-2);
+}
+
+/* The exercises for a new test, and what is chosen next to them */
+.new-test {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--width-test-side);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* Only where the exercises and the summary aren't next to each other */
+.new-test > .view-switch {
+  display: none;
+}
+
+.new-test-main {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.new-test-place {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.new-test-place > .field {
+  grid-column: span 2;
+}
+
+/* The names of the sections are long, and the numbers of the exercises after them are short. */
+.new-test-place > .is-section {
+  grid-column: span 3;
+}
+
+.new-test-place > .is-section + .field {
+  grid-column: span 1;
+}
+
+.new-test-random {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  padding: var(--space-4);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-option);
+}
+
+.new-test-random > label {
+  font-weight: var(--weight-medium);
+}
+
+.new-test-random .input {
+  width: var(--width-random-count);
+  margin-inline: var(--space-1);
+  padding-inline: var(--space-1);
+  text-align: center;
+}
+
+.new-test-random > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.new-test-random > p:empty {
+  display: none;
+}
+
+.new-test-exercise {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-option);
+}
+
+.new-test-exercise.is-chosen {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-line);
+}
+
+.new-test-exercise > header,
+.new-test-exercise > header > div {
+  display: flex;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+/* The button always stays in the first row. */
+.new-test-exercise > header > div {
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.new-test-exercise h3 {
+  font-size: var(--text-reading);
+}
+
+.new-test-used {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-accent-dark);
+  background: var(--color-chosen);
+  border-radius: var(--radius-full);
+}
+
+/* Adds one exercise, or random ones. It is at the end of the row. */
+.new-test-add {
+  flex: none;
+  min-height: var(--size-control-narrow);
+  margin-left: auto;
+  padding-block: 0;
+}
+
+.new-test-exercise > .link-button {
+  justify-self: start;
+}
+
+.new-test-exercise ol {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.new-test-exercise .new-test-options {
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+/* It stays visible while the exercises scroll, and scrolls itself if many are chosen. */
+.new-test-summary {
+  position: sticky;
+  top: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* It ends above the bottom of the window even before the page is scrolled. */
+.tests-page > .shtemaran-header ~ .layout .new-test-summary {
+  top: calc(var(--height-header) + var(--space-4));
+  max-height: max(
+    var(--height-min-paper),
+    100dvh - var(--height-header) - var(--height-new-test-top) - var(--space-4)
+  );
+}
+
+/* It is in the summary, and next to the exercises only where the summary is in another tab. */
+.new-test .new-test-limit {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-number-partial-ink);
+  font-size: var(--text-caption);
+  background: var(--color-number-partial);
+  border-radius: var(--radius-tile);
+}
+
+.new-test-limit:empty,
+.new-test-main > .new-test-limit {
+  display: none;
+}
+
+/* The suggested time, right below the field */
+.new-test-summary > .link-button {
+  justify-self: start;
+  min-height: 0;
+  margin-top: calc(-1 * var(--space-2));
+  padding: 0 var(--space-1);
+  font-size: var(--text-caption);
+}
+
+.new-test-summary p {
+  margin: 0;
+}
+
+.new-test-summary > dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.new-test-summary dt {
+  color: var(--color-ink-soft);
+  font-size: var(--text-caption);
+}
+
+.new-test-summary dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.new-test-summary ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.new-test-kinds {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.new-test-kinds p {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+  font-size: var(--text-compact);
+}
+
+.new-test-kinds .is-too-many {
+  color: var(--color-incorrect);
+}
+
+.new-test-kinds ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.new-test-kinds ul > li {
+  display: flex;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-chosen);
+  border-radius: var(--radius-tile);
+}
+
+.new-test-kinds ul button {
+  min-height: var(--size-chosen);
+  padding: 0 var(--space-2);
+  color: var(--color-accent-dark);
+  background: none;
+  border: 0;
+  border-radius: inherit;
+}
+
+.new-test-kinds ul button:hover {
+  background: var(--color-chosen-hover);
+}
+
+@media (max-width: 64rem) {
+  .new-test {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .new-test-main > .new-test-limit:not(:empty) {
+    display: block;
+  }
+
+  .new-test > .view-switch {
+    position: sticky;
+    top: var(--height-header-narrow);
+    z-index: var(--layer-panel);
+    display: flex;
+  }
+
+  .new-test[data-view="exercises"] > .new-test-summary,
+  .new-test[data-view="summary"] > .new-test-main {
+    display: none;
+  }
+
+  .tests-page > .shtemaran-header ~ .layout .new-test-summary {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .new-test-main,
+  .new-test-summary {
+    padding: var(--space-4);
+  }
+
+  .new-test-place > :is(.field, .is-section, .is-section + .field) {
+    grid-column: 1 / -1;
+  }
+
+  .new-test-exercise > header,
+  .new-test-exercise > header > div {
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .new-test-used {
+    padding: 0 var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  /* Only its icon */
+  .new-test-add {
+    width: var(--size-control-narrow);
+    padding-inline: 0;
+  }
+
+  .new-test-add > span {
+    display: none;
+  }
 }
 
 /* A line of which `--part` is filled */

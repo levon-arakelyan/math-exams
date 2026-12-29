@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { BLANK_SIDE, NUMBER_STATE, TEST_VIEW } from '../../config/tests.js';
-import { ANSWER_KEYS, getNumberState } from '../../services/test-blank.js';
+import { getNumberState } from '../../services/test-blank.js';
 import { useAnswerSide } from '../../hooks/useAnswerSide.jsx';
 import { BoardSplit } from '../blackboard/BoardSplit.jsx';
 import { AnswerBlank } from './AnswerBlank.jsx';
@@ -18,6 +18,7 @@ const LEGEND = [NUMBER_STATE.COPIED, NUMBER_STATE.NOTED];
  */
 export function TestSheets({
   pages,
+  blank,
   booklet,
   answerWindow,
   marks,
@@ -33,7 +34,7 @@ export function TestSheets({
   const answerSide = useAnswerSide(answerWindow, 'booklet');
   const count = (
     <span className="filled-count">
-      {t('tests.points', { points: Object.keys(answers).length, max: ANSWER_KEYS.length })}
+      {t('tests.points', { points: Object.keys(answers).length, max: blank.answerKeys.length })}
     </span>
   );
   const views = [
@@ -55,7 +56,7 @@ export function TestSheets({
           <h2>{t('tests.blank')}</h2>
           {count}
         </header>
-        <AnswerBlank marks={marks} onChange={onMark} onOpen={openQuestion} />
+        <AnswerBlank blank={blank} marks={marks} onChange={onMark} onOpen={openQuestion} />
       </div>
     ),
     sizes: BLANK_SIDE,
@@ -74,7 +75,7 @@ export function TestSheets({
               booklet={booklet}
               answerWindow={answerWindow}
               numbers={pages.flatMap(({ questions }) => questions.map(({ number }) => number))}
-              getStatus={(number) => getNumberState(number, answers, notes)}
+              getStatus={(number) => getNumberState(blank, number, answers, notes)}
               getStatusName={(state) => t(`tests.numberStates.${state}`)}
               canCloseNumbers
               legend={

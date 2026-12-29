@@ -6,8 +6,8 @@ import { useAnswerWindow } from '../../hooks/useAnswerWindow.js';
 import { useBlackboard } from '../../hooks/useBlackboard.js';
 import { useBooklet } from '../../hooks/useBooklet.js';
 import { getTestDetails } from '../../i18n/getTestName.js';
+import { getTestMinutes } from '../../services/created-tests.js';
 import {
-  ANSWER_KEYS,
   changeMark,
   changeNote,
   countUselessCorrections,
@@ -32,6 +32,7 @@ export function TestRun({
   test,
   name,
   pages,
+  blank,
   correctAnswers,
   session,
   save,
@@ -48,7 +49,8 @@ export function TestRun({
   // A test that was started before there were notes has none.
   const { startedAt, finishedAt, notes = {} } = session;
   const marks = getMarks(session);
-  const endsAt = startedAt + TEST_TIME.DURATION;
+  const minutes = getTestMinutes(test);
+  const endsAt = startedAt + minutes * TEST_TIME.MINUTE;
 
   /** The drafts of an older test are among the marks now. */
   const merge = (changes) => ({ ...session, marks, drafts: undefined, ...changes });
@@ -57,11 +59,11 @@ export function TestRun({
   const change = (place, value) => update({ marks: changeMark(marks, place, value) });
   const note = (key, value) => update({ notes: changeNote(notes, key, value) });
 
-  const answers = getFinalAnswers(marks);
-  const unansweredCount = ANSWER_KEYS.filter((key) => !(key in answers)).length;
+  const answers = getFinalAnswers(blank, marks);
+  const unansweredCount = blank.answerKeys.filter((key) => !(key in answers)).length;
   const uncopiedCount = Object.keys(notes).filter((key) => !(key in answers)).length;
-  const uselessCount = countUselessCorrections(marks);
-  const score = finishedAt && scoreTest(answers, correctAnswers);
+  const uselessCount = countUselessCorrections(blank, marks);
+  const score = finishedAt && scoreTest(blank, answers, correctAnswers);
 
   return (
     <div className="tests-page test-run is-live-test" lang={TEST_LANGUAGE}>
@@ -69,12 +71,13 @@ export function TestRun({
       <RunBar
         title={getTestDetails(t, test)}
         listAddress={listAddress}
-        timer={{ endsAt, stoppedAt: finishedAt, onEnd: finish }}
+        timer={{ endsAt, minutes, stoppedAt: finishedAt, onEnd: finish }}
         board={board}
         onSubmit={() => setIsSubmitting(true)}
       />
       <TestSheets
         pages={pages}
+        blank={blank}
         booklet={booklet}
         answerWindow={answerWindow}
         marks={marks}
@@ -91,7 +94,7 @@ export function TestRun({
               allowedTools={TEST_TOOLS}
               drawingKey={`${test.id}-${startedAt}`}
             >
-              <Timer endsAt={endsAt} stoppedAt={finishedAt} />
+              <Timer endsAt={endsAt} minutes={minutes} stoppedAt={finishedAt} />
             </Blackboard>
           )
         }
@@ -106,7 +109,7 @@ export function TestRun({
           onShowDetails={onShowDetails}
           onLeave={() => navigate(listAddress)}
         >
-          <TestScore score={score} spent={finishedAt - startedAt} />
+          <TestScore score={score} spent={finishedAt - startedAt} minutes={minutes} />
         </ResultModal>
       )}
       {isSubmitting && !finishedAt && (

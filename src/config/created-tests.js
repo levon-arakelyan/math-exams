@@ -25,6 +25,39 @@ export const TEST_PARTS = [
   { kind: EXERCISE_KIND.STATEMENTS, count: 2 },
 ];
 
+/** The kinds in the order of a test that doesn't have the structure of the real ones. */
+export const KIND_ORDER = [
+  EXERCISE_KIND.CHOICE,
+  EXERCISE_KIND.SHORT,
+  EXERCISE_KIND.PAIR,
+  EXERCISE_KIND.STATEMENTS,
+];
+
+/** A test whose exercises are chosen by the user: any of them, or as many of each kind as in a real one */
+export const SELECTION_MODE = { FREE: 'free', FULL: 'full' };
+
+/** The tabs of the page where the exercises are chosen, on screens where only one of them fits */
+export const SELECTION_VIEW = { EXERCISES: 'exercises', SUMMARY: 'summary' };
+
+export const SELECTION = {
+  /**
+   * The suggested time for one answer, in seconds. Each of the six statements of an exercise is an answer.
+   * For a whole test it is as much as in the real ones.
+   */
+  SECONDS: {
+    [EXERCISE_KIND.CHOICE]: 80,
+    [EXERCISE_KIND.SHORT]: 180,
+    [EXERCISE_KIND.PAIR]: 180,
+    [EXERCISE_KIND.STATEMENTS]: 180,
+  },
+  /** The most answers in a test, each a point. Each of the six statements of an exercise is one. */
+  MAX_POINTS: 100,
+  /** At first no place in the books is chosen. With a `number` it is only one exercise. */
+  PLACE: { book: '', chapter: '', section: '', number: '' },
+  /** The most random exercises that can be added at once */
+  MAX_RANDOM: 9999,
+};
+
 export const CREATION = {
   /** How many exercises about one topic of the books a test can have. Those of one kind never repeat it. */
   MAX_PER_SKILL: 2,
@@ -44,6 +77,13 @@ export const TEST_CODE = {
   PREFIX: 'SHT',
   /** Every part of an ID is smaller than its number here. Changing them breaks the shared links. */
   LIMITS: { book: 4, chapter: 4, section: 16, number: 64 },
+  /**
+   * At the beginning of the code of a test that has another number of exercises or minutes than the
+   * real ones. Then the number also holds the minutes.
+   */
+  FREE_MARK: '-',
+  /** The minutes are smaller than this. */
+  MINUTES_LIMIT: 10000,
   DIGITS: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
 };
 

@@ -4,6 +4,7 @@ import { MIASNAKAN_ID } from '../../config/exams.js';
 import { ROUTES } from '../../config/routes.js';
 import { useLoaded } from '../../hooks/useLoaded.js';
 import { useTestSession } from '../../hooks/useTestSession.js';
+import { getTestMinutes } from '../../services/created-tests.js';
 import { getFinalAnswers } from '../../services/test-blank.js';
 import { scoreTest } from '../../services/test-score.js';
 import { testLoader } from '../../storage/bank.js';
@@ -18,6 +19,7 @@ export function TestLink({ test, name, children }) {
     <TestRow
       address={generatePath(ROUTES.TEST, { examId: MIASNAKAN_ID, testId: test.id })}
       name={name}
+      minutes={getTestMinutes(test)}
       session={session}
       result={session && <Points test={test} marks={session.marks} />}
     >
@@ -32,7 +34,8 @@ function Points({ test, marks }) {
   const { t } = useTranslation();
   const { data } = useLoaded(testLoader, test.id);
   if (!data) return null;
-  const { scaled, scaledMax, isPassed } = scoreTest(getFinalAnswers(marks), data.answers);
+  const { answers, blank } = data;
+  const { scaled, scaledMax, isPassed } = scoreTest(blank, getFinalAnswers(blank, marks), answers);
   return (
     <span className={isPassed ? 'is-finished' : 'is-finished is-failed'}>
       {t('tests.state.finished', { points: formatScaled(scaled), max: scaledMax })}

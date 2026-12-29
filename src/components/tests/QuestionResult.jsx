@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { EXERCISE } from '../../config/constants.js';
-import { QUESTION_TYPE } from '../../config/tests.js';
-import { findSection, getQuestionKeys } from '../../services/test-blank.js';
+import { BLANK, QUESTION_TYPE } from '../../config/tests.js';
+import { isWrittenWrong } from '../../services/test-blank.js';
 import { getAnswerStatus } from '../../services/test-score.js';
 import { Choices } from '../Choices.jsx';
 import { Markup } from '../Markup.jsx';
@@ -10,9 +10,7 @@ import { formatAnswer } from './formatAnswer.js';
 /** The options of a question and its given and correct answers, which both have the keys of the blank. */
 export function QuestionResult({ question, given, answers }) {
   const { t } = useTranslation();
-  const { number } = question;
-  const { type } = findSection(number);
-  const keys = getQuestionKeys(number);
+  const { type, keys } = question;
 
   if (type === QUESTION_TYPE.STATEMENTS) {
     return question.options.map(({ letter, content }, i) => {
@@ -30,6 +28,12 @@ export function QuestionResult({ question, given, answers }) {
     });
   }
   const [key] = keys;
+  const isWrong = type === QUESTION_TYPE.SHORT && isWrittenWrong(given[key]);
+  const answer = isWrong
+    ? t('tests.writtenWrong', {
+        answer: given[key].replaceAll(BLANK.EMPTY_DIGIT, BLANK.EMPTY_BOX),
+      })
+    : formatAnswer(t, given[key]);
   return (
     <>
       {type === QUESTION_TYPE.CHOICE && (
@@ -41,7 +45,7 @@ export function QuestionResult({ question, given, answers }) {
         />
       )}
       <p className={`answer-result is-${getAnswerStatus(given[key], answers[key])}`}>
-        {t('tests.yourAnswer', { answer: formatAnswer(t, given[key]) })}
+        {t('tests.yourAnswer', { answer })}
         <strong>{t('tests.correctAnswer', { answer: formatAnswer(t, answers[key]) })}</strong>
       </p>
     </>

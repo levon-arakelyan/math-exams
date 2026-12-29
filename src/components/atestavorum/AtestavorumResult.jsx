@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ATESTAVORUM, PAPER_FILTERS } from '../../config/atestavorum.js';
 import { TEST_TIME } from '../../config/tests.js';
-import { getStatus, getTimeSpent, scoreAtestavorum } from '../../services/atestavorum.js';
+import { getStatus, getTimeSpent, MAX_TIME, scoreAtestavorum } from '../../services/atestavorum.js';
 import { BackLink } from '../tests/BackLink.jsx';
 import { formatAnswer } from '../tests/formatAnswer.js';
 import { RestartButton } from '../tests/RestartButton.jsx';
@@ -32,7 +32,7 @@ export function AtestavorumResult({
           <h2>{name}</h2>
         </div>
         <p className="hint paper-time">
-          {spent >= TEST_TIME.DURATION
+          {spent >= MAX_TIME
             ? t('atestavorum.timeOver')
             : t('tests.timeSpent', { minutes: Math.ceil(spent / TEST_TIME.MINUTE) })}
         </p>

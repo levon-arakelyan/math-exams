@@ -4,7 +4,12 @@ import { useNavigate } from 'react-router';
 import { ATESTAVORUM, getSessionId, PAPER_FILTERS, PAPER_STATUS } from '../../config/atestavorum.js';
 import { TEST_TIME, TEST_TOOLS } from '../../config/tests.js';
 import { useBlackboard } from '../../hooks/useBlackboard.js';
-import { changeAnswer, getTimeSpent, scoreAtestavorum } from '../../services/atestavorum.js';
+import {
+  changeAnswer,
+  getTimeSpent,
+  MAX_TIME,
+  scoreAtestavorum,
+} from '../../services/atestavorum.js';
 import { Blackboard } from '../blackboard/Blackboard.jsx';
 import { BoardSplit } from '../blackboard/BoardSplit.jsx';
 import { Modal } from '../Modal.jsx';
@@ -36,9 +41,13 @@ export function AtestavorumRun({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const board = useBlackboard();
   const { startedAt, finishedAt, answers } = session;
-  const endsAt = startedAt + TEST_TIME.DURATION;
+  const timer = {
+    endsAt: startedAt + TEST_TIME.DURATION,
+    overtime: ATESTAVORUM.OVERTIME,
+    stoppedAt: finishedAt,
+  };
 
-  const finish = () => onFinish({ ...session, finishedAt: Math.min(Date.now(), endsAt) });
+  const finish = () => onFinish({ ...session, finishedAt: Math.min(Date.now(), startedAt + MAX_TIME) });
   const change = (number, answer) =>
     save({ ...session, answers: changeAnswer(answers, number, answer) });
 
@@ -52,7 +61,7 @@ export function AtestavorumRun({
       <RunBar
         title={name}
         listAddress={listAddress}
-        timer={{ endsAt, stoppedAt: finishedAt, onEnd: finish }}
+        timer={{ ...timer, onEnd: finish }}
         board={board}
         onSubmit={() => setIsSubmitting(true)}
       />
@@ -67,7 +76,7 @@ export function AtestavorumRun({
                 allowedTools={TEST_TOOLS}
                 drawingKey={`${getSessionId(test.id)}-${startedAt}`}
               >
-                <Timer endsAt={endsAt} stoppedAt={finishedAt} />
+                <Timer {...timer} />
               </Blackboard>
             )
           }

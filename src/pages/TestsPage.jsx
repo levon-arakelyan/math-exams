@@ -55,7 +55,7 @@ function Tests() {
           <h3>{t(`tests.listTitles.${tab}`)}</h3>
           {/* Without tests, the button is below the text that explains them. */}
           {isCreated && creation.tests?.length > 0 && (
-            <CreateTestButton onCreate={creation.create} />
+            <CreateTestButton creation={creation} />
           )}
         </div>
         {isCreated ? (

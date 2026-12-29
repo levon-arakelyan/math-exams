@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ADMIN } from '../../config/admin.js';
+import { MAX_SEARCH_LENGTH } from '../../config/constants.js';
 import { ICONS } from '../../config/icons.js';
 import { useAdmin } from '../../hooks/useAdmin.js';
 import { ADMIN_NAMESPACE } from '../../i18n/admin.js';
@@ -51,6 +52,7 @@ export function QuestionsEditor({ exam }) {
           <input
             type="search"
             className="input"
+            maxLength={MAX_SEARCH_LENGTH}
             placeholder={t('questions.searchPlaceholder')}
             value={search}
             onChange={(event) => {

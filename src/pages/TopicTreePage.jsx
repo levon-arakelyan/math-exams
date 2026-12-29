@@ -7,7 +7,7 @@ import { TopicGroup } from '../components/topics/TopicGroup.jsx';
 import { TopicsFrame, TopicsHead } from '../components/topics/TopicsFrame.jsx';
 import { TopicTree } from '../components/topics/TopicTree.jsx';
 import { findAnyExam } from '../config/all-exams.js';
-import { NARROW_SCREEN, TOPICS_PANEL_ID } from '../config/constants.js';
+import { MAX_SEARCH_LENGTH, NARROW_SCREEN, TOPICS_PANEL_ID } from '../config/constants.js';
 import { ICONS } from '../config/icons.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { usePageState } from '../hooks/usePageState.jsx';
@@ -85,6 +85,7 @@ function Topics({ exam }) {
           <input
             type="search"
             className="input"
+            maxLength={MAX_SEARCH_LENGTH}
             placeholder={t('topicList.searchShort')}
             aria-label={t('topicList.searchShort')}
             value={search}

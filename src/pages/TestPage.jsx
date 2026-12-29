@@ -81,6 +81,7 @@ function Test({ test }) {
         test={test}
         name={name}
         pages={data.pages}
+        blank={data.blank}
         correctAnswers={data.answers}
         session={session}
         save={save}
@@ -99,12 +100,13 @@ function Test({ test }) {
         </>
       )}
       {isReady && !session && (
-        <TestStart test={test} listAddress={TESTS_ADDRESS} onStart={start} />
+        <TestStart test={test} blank={data.blank} listAddress={TESTS_ADDRESS} onStart={start} />
       )}
       {isReady && session && (
         <TestResult
           test={test}
           pages={data.pages}
+          blank={data.blank}
           answers={data.answers}
           session={session}
           listAddress={TESTS_ADDRESS}

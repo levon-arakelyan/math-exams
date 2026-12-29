@@ -24,6 +24,8 @@ export const ATESTAVORUM = {
   DATA_DIR: TESTS_DIR,
   LANGUAGE: LANGUAGE.ARMENIAN,
   QUESTIONS: 60,
+  /** So many minutes after its time ran out, a test is handed in by itself. */
+  OVERTIME: 30,
   MAX_TYPED_LENGTH: 10,
   PERCENT: 100,
   PERCENT_DECIMALS: 2,

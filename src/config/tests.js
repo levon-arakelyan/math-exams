@@ -92,11 +92,14 @@ export const CHOICES = ['1', '2', '3', '4'];
 export const STATEMENT_NUMBERS = ['1', '2', '3', '4', '5', '6'];
 export const STATEMENT_ANSWER = { TRUE: 'true', FALSE: 'false', UNKNOWN: 'unknown' };
 
-/** How many answers can be changed after they were marked, by the type of the question. */
-export const CORRECTIONS = {
-  [QUESTION_TYPE.CHOICE]: 2,
-  [QUESTION_TYPE.STATEMENTS]: 1,
-  [QUESTION_TYPE.SHORT]: 2,
+/**
+ * For how many answers of a type one of them can be changed after it was marked, rounded up. In the
+ * real tests it makes 2, 1 and 2. They are in the order of the blank.
+ */
+export const ANSWERS_PER_CORRECTION = {
+  [QUESTION_TYPE.CHOICE]: 18,
+  [QUESTION_TYPE.STATEMENTS]: 18,
+  [QUESTION_TYPE.SHORT]: 13,
 };
 
 /** What a test page shows where only one of them fits */
@@ -134,16 +137,21 @@ export const FILTER_STATUSES = {
 export const NOT_DIGITS = /\D/g;
 
 export const BLANK = {
+  /** A line separates the exercises with choices, and each of them has so many questions. */
+  CHOICES_IN_EXERCISE: 4,
   /** Short answers are whole numbers from 0 to 999. */
   ANSWER_DIGITS: 3,
+  /** How they are written, from the first digit to the last box: without a zero before them */
+  SHORT_ANSWER: /^(0|[1-9]\d*)$/,
+  /** What stands for an empty box in the result */
+  EMPTY_BOX: '_',
   /** An empty box of a number */
   EMPTY_DIGIT: ' ',
-  /** Boxes for the number of a corrected question. A statement also has its own number: 451 is 45.1. */
-  TARGET_DIGITS: {
-    [QUESTION_TYPE.CHOICE]: 2,
-    [QUESTION_TYPE.STATEMENTS]: 3,
-    [QUESTION_TYPE.SHORT]: 2,
-  },
+  /**
+   * The fewest boxes for the number of a corrected question. A statement also has one for its own
+   * number: 451 is 45.1.
+   */
+  MIN_NUMBER_DIGITS: 2,
 };
 
 /** The answer blank next to the booklet. The smallest widths are in pixels. */
@@ -166,18 +174,31 @@ export const TEST_TIME = {
   DURATION: MINUTES * MINUTE,
   /** When only so much is left, the timer changes its color and a warning appears. */
   WARNING: 10 * MINUTE,
+  /** Shorter tests have no warning, because it would come too early. */
+  MIN_WARNED_DURATION: 20 * MINUTE,
   /** How long the warning stays */
   WARNING_DURATION: 5 * SECOND,
   /** How often the timer looks at the clock */
   TICK: 250,
 };
 
+/** The warnings about the time. Only tests that can go on after their time have the last two. */
+export const TIME_WARNING = {
+  /** Little time is left. */
+  ENDING: 'ending',
+  /** The time ran out, but the test goes on. */
+  OVERTIME: 'overtime',
+  /** The test is handed in soon. */
+  LAST: 'last',
+};
+
 export const SCORE = {
   RIGHT: 1,
   /** Only for statements, and all six together never give less than 0. */
   WRONG_STATEMENT: -1,
-  /** 80 points are 20 on the scale of the universities. */
-  PER_SCALE_POINT: 4,
+  /** All points of a test are 20 on the scale of the universities. */
+  SCALE_MAX: 20,
+  SCALED_DECIMALS: 2,
   /** With less on that scale, the exam is failed. */
   PASSING_SCALED: 7.5,
   DECIMAL_SEPARATOR: ',',

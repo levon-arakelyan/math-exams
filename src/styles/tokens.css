@@ -247,6 +247,10 @@
   /* Size */
   --height-header: 4rem;
   --height-header-narrow: 6.125rem;
+  /* From the header to the exercises for a new test: the title with the spaces around it */
+  --height-new-test-top: calc(
+    var(--space-6) + var(--size-touch) + 2 * var(--space-4) + 2 * var(--border) + var(--space-2)
+  );
   --width-panel: 21.25rem;
   --width-panel-small: 19rem;
   --width-sheet: 67.5rem;
@@ -266,6 +270,7 @@
   --width-test-year: 20rem;
   --width-test-empty: 75%;
   --width-test-side: 21rem;
+  --width-random-count: 4rem;
   --width-test-blank: 62rem;
   --width-timer: 10rem;
   --width-timer-narrow: 6.5rem;

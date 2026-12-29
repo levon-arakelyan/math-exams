@@ -9,7 +9,6 @@ First, reply with a short review:
 4. **Plan** – a short list of the files you'll change and what you'll do.
 5. **Commit** - NEVER commit unless explicitely asked.
 6. **Magic values** - NO MAGIC values anywhere, store them in corresponding files.
-7. **Unnecessary checks** - For simple and straightforward requests, avoid unnecessary verification steps, such as taking screenshots, running visual checks, or performing additional tests. Implement the requested changes directly and keep the workflow lightweight. The user will review and verify the result manually. Only perform additional checks when the task is complex or when verification is genuinely necessary to ensure correctness.
 
 Then wait for my answer before writing code.
 If my request is fully clear and you have nothing to add, say so in one line,

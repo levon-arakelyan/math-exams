@@ -532,6 +532,11 @@
   overscroll-behavior: contain;
 }
 
+/* Without buttons below it */
+.modal-content:not(:has(+ .modal-actions)) {
+  padding-bottom: var(--space-5);
+}
+
 .modal-actions {
   display: flex;
   flex-wrap: wrap;

@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ATESTAVORUM_ID, ATESTAVORUM_TESTS, getSessionId } from '../config/atestavorum.js';
+import {
+  ATESTAVORUM,
+  ATESTAVORUM_ID,
+  ATESTAVORUM_TESTS,
+  getSessionId,
+} from '../config/atestavorum.js';
 import { MIASNAKAN_ID } from '../config/exams.js';
-import { TEST_TIME, TESTS } from '../config/tests.js';
+import { TEST_TIME, TESTS, TIME_WARNING } from '../config/tests.js';
+import { getTestMinutes } from '../services/created-tests.js';
 import { getCreatedTests, subscribeToCreatedTests } from '../storage/created-tests.js';
 import {
   getTestSession,
@@ -10,17 +16,54 @@ import {
   subscribeToSessions,
 } from '../storage/test-sessions.js';
 
-/** The tests of both exams: { id, examId, test }. An attempt is saved under `id`. */
-const fromBooks = (test) => ({ id: test.id, examId: MIASNAKAN_ID, test });
+/** The tests of both exams: { id, examId, test, duration, overtime }. An attempt is saved under `id`. */
+const toItem = (test) => ({
+  id: test.id,
+  examId: MIASNAKAN_ID,
+  test,
+  duration: getTestMinutes(test) * TEST_TIME.MINUTE,
+  overtime: 0,
+});
 const FIXED_TESTS = [
-  ...TESTS.map(fromBooks),
-  ...ATESTAVORUM_TESTS.map((test) => ({ id: getSessionId(test.id), examId: ATESTAVORUM_ID, test })),
+  ...TESTS.map(toItem),
+  ...ATESTAVORUM_TESTS.map((test) => ({
+    id: getSessionId(test.id),
+    examId: ATESTAVORUM_ID,
+    test,
+    duration: TEST_TIME.DURATION,
+    overtime: ATESTAVORUM.OVERTIME * TEST_TIME.MINUTE,
+  })),
 ];
+
+/**
+ * The warnings of an attempt: { type, from, until, end }. Each is shown between `from` and `until`, and
+ * says how much is left until `end`.
+ */
+function getWarnings({ duration, overtime }, startedAt) {
+  const { ENDING, OVERTIME, LAST } = TIME_WARNING;
+  const endsAt = startedAt + duration;
+  const end = endsAt + overtime;
+  const lastFrom = end - TEST_TIME.WARNING;
+  return [
+    ...(duration >= TEST_TIME.MIN_WARNED_DURATION
+      ? [{ type: ENDING, from: endsAt - TEST_TIME.WARNING, until: endsAt, end: endsAt }]
+      : []),
+    ...(overtime > 0
+      ? [
+          { type: OVERTIME, from: endsAt, until: lastFrom, end },
+          { type: LAST, from: lastFrom, until: end, end },
+        ]
+      : []),
+  ];
+}
+
+/** The first warning is saved under the ID of the test, as when there was no other. */
+const getWarningId = (testId, type) => (type === TIME_WARNING.ENDING ? testId : `${testId}-${type}`);
 
 const NOTHING = { tests: [], sessions: {}, warned: {} };
 
 async function load() {
-  const tests = [...FIXED_TESTS, ...(await getCreatedTests()).map(fromBooks)];
+  const tests = [...FIXED_TESTS, ...(await getCreatedTests()).map(toItem)];
   const [warned, ...sessions] = await Promise.all([
     getWarnedTests(),
     ...tests.map(({ id }) => getTestSession(id)),
@@ -29,9 +72,9 @@ async function load() {
 }
 
 /**
- * The running test that ends first, of those whose end wasn't warned about: { id, examId,
- * test, startedAt, endsAt, setWarned }, or null. `id` is the name of the attempt. It is null while the page isn't visible. After that everything is
- * read again, because it could change on another tab.
+ * The next warning about the time of a running test, of those that weren't shown yet: { id, examId, test,
+ * startedAt, type, from, until, end, setWarned }, or null. `id` is that of the warning. It is null while
+ * the page isn't visible. After that everything is read again, because it could change on another tab.
  */
 export function useTestToWarn() {
   const [saved, setSaved] = useState(null);
@@ -73,16 +116,20 @@ export function useTestToWarn() {
   if (!saved) return null;
   const { tests, sessions, warned } = saved;
   const [first] = tests
-    .filter(({ id }) => {
-      const session = sessions[id];
-      return session && !session.finishedAt && warned[id] !== session.startedAt;
-    })
-    .map((item) => {
+    .filter(({ id }) => sessions[id] && !sessions[id].finishedAt)
+    .flatMap((item) => {
       const { startedAt } = sessions[item.id];
-      return { ...item, startedAt, endsAt: startedAt + TEST_TIME.DURATION };
+      const { examId, test } = item;
+      return getWarnings(item, startedAt).map((warning) => ({
+        ...warning,
+        id: getWarningId(item.id, warning.type),
+        examId,
+        test,
+        startedAt,
+      }));
     })
-    .filter(({ endsAt }) => endsAt > Date.now())
-    .toSorted((a, b) => a.endsAt - b.endsAt);
+    .filter(({ id, startedAt, until }) => warned[id] !== startedAt && until > Date.now())
+    .toSorted((a, b) => a.from - b.from);
   if (!first) return null;
 
   const setWarned = () => {

@@ -10,17 +10,17 @@ import { CreateTestButton } from './CreateTestButton.jsx';
 import { TestLink } from './TestLink.jsx';
 
 /** The tests made from the books. `creation` is from useTestCreation. */
-export function CreatedTests({ creation: { tests, create, hasFailed, isUsedUp } }) {
+export function CreatedTests({ creation }) {
   const { t } = useTranslation();
+  const { tests, hasFailed } = creation;
   if (!tests) return <Notice>{t('app.loading')}</Notice>;
   return (
     <>
       {hasFailed && <Notice isError>{t('tests.created.loadError')}</Notice>}
-      {isUsedUp && <Notice>{t('tests.created.usedUp')}</Notice>}
       {tests.length === 0 ? (
         <div className="test-empty">
           <p>{t('tests.created.empty')}</p>
-          <CreateTestButton onCreate={create} />
+          <CreateTestButton creation={creation} />
         </div>
       ) : (
         <div className="test-years">

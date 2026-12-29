@@ -10,6 +10,7 @@ export function AtestavorumStart({ name, listAddress, onStart }) {
   const rules = t('atestavorum.rules', {
     returnObjects: true,
     minutes: TEST_TIME.MINUTES,
+    overtime: ATESTAVORUM.OVERTIME,
     count: ATESTAVORUM.QUESTIONS,
   });
   return (

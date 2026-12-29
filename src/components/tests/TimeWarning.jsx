@@ -2,49 +2,63 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link, useLocation } from 'react-router';
-import { ATESTAVORUM_ID } from '../../config/atestavorum.js';
+import { ATESTAVORUM, ATESTAVORUM_ID } from '../../config/atestavorum.js';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
-import { TEST_LANGUAGE, TEST_TIME } from '../../config/tests.js';
-import { isEndingSoon, useSecondsLeft } from '../../hooks/useSecondsLeft.js';
+import { TEST_LANGUAGE, TEST_TIME, TIME_WARNING } from '../../config/tests.js';
+import { useSecondsLeft } from '../../hooks/useSecondsLeft.js';
 import { useTestToWarn } from '../../hooks/useTestToWarn.js';
 import { getTestDetails } from '../../i18n/getTestName.js';
 import { LanguageScope } from '../../i18n/LanguageScope.jsx';
 
-/** Says on any page that a running test ends soon. */
+/** Says on any page that a running test ends soon, or that its time ran out. */
 export function TimeWarning() {
   const found = useTestToWarn();
   if (!found) return null;
-  const { id, examId, test, startedAt, endsAt, setWarned } = found;
+  const { id, examId, test, startedAt, type, from, until, end, setWarned } = found;
   return (
     <LanguageScope language={TEST_LANGUAGE}>
       <Waiting
         key={`${id}-${startedAt}`}
         examId={examId}
         test={test}
-        endsAt={endsAt}
+        type={type}
+        from={from}
+        until={until}
+        end={end}
         onClose={setWarned}
       />
     </LanguageScope>
   );
 }
 
-/** Nothing until little time is left */
-function Waiting({ endsAt, ...message }) {
-  const seconds = useSecondsLeft(endsAt);
-  if (seconds === 0 || !isEndingSoon(seconds)) return null;
-  const minutes = Math.ceil((seconds * TEST_TIME.SECOND) / TEST_TIME.MINUTE);
+/** Nothing until `from`. At `until` it makes room for the next warning. */
+function Waiting({ from, until, end, ...message }) {
+  const seconds = useSecondsLeft(until, { onEnd: message.onClose });
+  const left = seconds * TEST_TIME.SECOND;
+  if (seconds === 0 || left > until - from) return null;
+  const minutes = Math.ceil((left + end - until) / TEST_TIME.MINUTE);
   return <Message {...message} minutes={minutes} />;
 }
 
 /** Closes by itself, but not while the mouse or the focus is on it. */
-function Message({ examId, test, minutes, onClose }) {
+function Message({ examId, test, type, minutes, onClose }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const address = generatePath(ROUTES.TEST, { examId, testId: test.id });
   // Only the tests of Միասնական have a blank.
   const isAtestavorum = examId === ATESTAVORUM_ID;
   const name = isAtestavorum ? t('atestavorum.name', test) : getTestDetails(t, test);
+  const isEnding = type === TIME_WARNING.ENDING;
+  const texts = isEnding
+    ? { here: 'tests.timeWarning', elsewhere: 'tests.timeWarningElsewhere' }
+    : {
+        here: `atestavorum.timeWarnings.${type}.here`,
+        elsewhere: `atestavorum.timeWarnings.${type}.elsewhere`,
+      };
+  const note = isAtestavorum
+    ? t('atestavorum.timeWarningNote', { minutes: ATESTAVORUM.OVERTIME })
+    : t('tests.timeWarningNote');
   const messageRef = useRef(null);
   const [isHeld, setIsHeld] = useState(false);
 
@@ -76,12 +90,11 @@ function Message({ examId, test, minutes, onClose }) {
       <FontAwesomeIcon icon={ICONS.TIMER} />
       {pathname === address ? (
         <p>
-          <strong>{t('tests.timeWarning', { minutes })}</strong>{' '}
-          {t(isAtestavorum ? 'atestavorum.timeWarningNote' : 'tests.timeWarningNote')}
+          <strong>{t(texts.here, { minutes })}</strong> {isEnding && note}
         </p>
       ) : (
         <p>
-          <strong>{t('tests.timeWarningElsewhere', { test: name, minutes })}</strong>{' '}
+          <strong>{t(texts.elsewhere, { test: name, minutes })}</strong>{' '}
           <Link to={address} onClick={onClose}>
             {t('tests.returnToTest')}
           </Link>

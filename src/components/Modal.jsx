@@ -6,7 +6,8 @@ import { ICONS } from '../config/icons.js';
 /**
  * A window above everything else, open as long as it is rendered. `onClose` is called when it has
  * closed, however that happened, and `onSubmit` before that if its submit button was used.
- * The buttons at the bottom stay visible while `children` scroll.
+ * The buttons at the bottom stay visible while `children` scroll. Without `submitText` and `hasCancel`
+ * there are none, because `children` have their own.
  */
 export function Modal({
   title,
@@ -42,16 +43,20 @@ export function Modal({
       <form method="dialog" onSubmit={onSubmit}>
         <h2 id={titleId}>{title}</h2>
         <div className="modal-content">{children}</div>
-        <div className="modal-actions">
-          {hasCancel && (
-            <button type="button" className="button" onClick={close}>
-              {t('modal.cancel')}
-            </button>
-          )}
-          <button type="submit" className="button is-primary">
-            {submitText}
-          </button>
-        </div>
+        {(submitText || hasCancel) && (
+          <div className="modal-actions">
+            {hasCancel && (
+              <button type="button" className="button" onClick={close}>
+                {t('modal.cancel')}
+              </button>
+            )}
+            {submitText && (
+              <button type="submit" className="button is-primary">
+                {submitText}
+              </button>
+            )}
+          </div>
+        )}
         {/* The last one, so that it isn't what gets the focus first. */}
         <button type="button" className="modal-close" aria-label={t('modal.close')} onClick={close}>
           <FontAwesomeIcon icon={ICONS.REMOVE} />

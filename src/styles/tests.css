@@ -90,6 +90,11 @@
   line-height: 1;
 }
 
+/* The sheets of a long blank */
+.blank-paper + .blank-paper {
+  margin-top: var(--space-4);
+}
+
 .blank-artwork {
   position: absolute;
   inset: 0;

@@ -3,49 +3,44 @@ import { useTranslation } from 'react-i18next';
 import {
   ATTENTION,
   ATTENTION_TEXT,
-  CHOICE_BLOCKS,
-  CORRECTION_BLOCKS,
   DIGIT_LINES,
-  DOTTED_LINES,
   FRAME,
   FULL_LINE_Y,
   LABEL_BAR,
-  LEVEL_TITLES,
   MARK_ROW,
   NOTE_LINES,
   SAMPLE,
   SCANNER_SQUARE,
-  SCANNER_SQUARES,
   SHEET,
   SIDE_LETTERS,
-  SIDE_TITLES,
-  STATEMENT_BLOCKS,
   STATEMENT_COLUMN,
-  TITLES,
 } from '../../config/blank-layout.js';
-import { CHOICES, STATEMENT_ANSWER, STATEMENT_NUMBERS } from '../../config/tests.js';
+import { CHOICES, QUESTION_TYPE, STATEMENT_ANSWER, STATEMENT_NUMBERS } from '../../config/tests.js';
+import { getCorrectionParts } from '../../services/test-blank.js';
 import { DigitBox } from './DigitBox.jsx';
 
 const STATEMENT_ANSWERS = Object.values(STATEMENT_ANSWER);
-const CORRECTED_CHOICES = Object.entries(CORRECTION_BLOCKS).filter(([key]) =>
-  key.startsWith('choice'),
-);
 
 /** A text that is as wide as on the original blank, whatever font the device has. */
 const FittedText = ({ width, ...props }) => (
   <text textLength={width} lengthAdjust="spacingAndGlyphs" {...props} />
 );
 
-/** Everything that is printed on the answer blank. What can be filled in stands above it. */
-export const BlankArtwork = memo(function BlankArtwork() {
+/**
+ * Everything that is printed on a sheet of the answer blank (see REAL_SHEET). What can be filled in
+ * stands above it.
+ */
+export const BlankArtwork = memo(function BlankArtwork({ sheet }) {
   const { t } = useTranslation();
   const hatchId = useId();
-  const { LEFT, TOP, RIGHT, BOTTOM } = FRAME;
+  const { LEFT, TOP, RIGHT } = FRAME;
+  const bottom = sheet.height - FRAME.BOTTOM;
   const margin = (SCANNER_SQUARE.SIZE - SCANNER_SQUARE.INNER) / 2;
-  const { labelX: statementLabelX, y: statementY } = CORRECTION_BLOCKS['statements-1'];
+  // The other corrections use the names of the answers of these.
+  const namedCorrections = Object.entries(sheet.corrections).filter(([, { labelX }]) => labelX);
 
   return (
-    <svg className="blank-artwork" viewBox={`0 0 ${SHEET.WIDTH} ${SHEET.HEIGHT}`} aria-hidden="true">
+    <svg className="blank-artwork" viewBox={`0 0 ${SHEET.WIDTH} ${sheet.height}`} aria-hidden="true">
       <defs>
         <pattern
           id={hatchId}
@@ -59,7 +54,7 @@ export const BlankArtwork = memo(function BlankArtwork() {
         </pattern>
       </defs>
       {SIDE_LETTERS.XS.flatMap((x) =>
-        SIDE_LETTERS.YS.map((y) => (
+        sheet.sideLetterYs.map((y) => (
           <FittedText
             key={`${x} ${y}`}
             className="side-letters"
@@ -71,7 +66,7 @@ export const BlankArtwork = memo(function BlankArtwork() {
           </FittedText>
         )),
       )}
-      {SCANNER_SQUARES.map(({ x, y }) => (
+      {sheet.squares.map(({ x, y }) => (
         <g key={`${x} ${y}`}>
           <rect className="paper" {...{ x, y }} width={SCANNER_SQUARE.SIZE} height={SCANNER_SQUARE.SIZE} />
           <rect
@@ -84,14 +79,78 @@ export const BlankArtwork = memo(function BlankArtwork() {
         </g>
       ))}
 
-      <rect className="panel" x={LEFT} y={TOP} width={RIGHT - LEFT} height={BOTTOM - TOP} />
-      <path className="frame-light" d={`M${LEFT} ${BOTTOM}H${RIGHT}V${TOP}`} />
-      <path className="frame" d={`M${LEFT} ${BOTTOM}V${TOP}H${RIGHT}`} />
-      <path className="frame" d={`M${LEFT} ${FULL_LINE_Y}H${RIGHT}`} />
-      {DOTTED_LINES.map(([x1, y1, x2, y2]) => (
+      <rect className="panel" x={LEFT} y={TOP} width={RIGHT - LEFT} height={bottom - TOP} />
+      <path className="frame-light" d={`M${LEFT} ${bottom}H${RIGHT}V${TOP}`} />
+      <path className="frame" d={`M${LEFT} ${bottom}V${TOP}H${RIGHT}`} />
+      {sheet.lines.map(([x1, y1, x2, y2]) => (
         <path key={`${x1} ${y1} ${x2}`} className="dotted" d={`M${x1} ${y1}L${x2} ${y2}`} />
       ))}
 
+      {sheet.hasHeader && <Header />}
+
+      {sheet.levelTitles.map(({ text, ...place }) => (
+        <FittedText key={text} className="level-title" {...place}>
+          {t(`tests.${text}`)}
+        </FittedText>
+      ))}
+      {sheet.titles.map(({ text, isSmall, ...place }) => (
+        <FittedText
+          key={`${text} ${place.y}`}
+          className={isSmall ? 'title is-small' : 'title'}
+          {...place}
+        >
+          {t(`tests.${text}`)}
+        </FittedText>
+      ))}
+      {sheet.sideTitles.map(({ text, x, y, width }) => (
+        <FittedText
+          key={`${x} ${y}`}
+          className="side-title"
+          transform={`translate(${x} ${y}) rotate(-90)`}
+          width={width}
+        >
+          {t(`tests.${text}`)}
+        </FittedText>
+      ))}
+
+      {sheet.choiceBlocks.flatMap(({ y, labelXs }) =>
+        labelXs.map((x) => (
+          <AnswerNumbers key={`${x} ${y}`} x={x} y={y} step={MARK_ROW.CHOICE} barWidth={LABEL_BAR.WIDTH} />
+        )),
+      )}
+      {namedCorrections.map(([key, { labelX, y }]) =>
+        getCorrectionParts(key).type === QUESTION_TYPE.STATEMENTS ? (
+          <StatementLabels key={key} x={labelX} y={y} />
+        ) : (
+          <AnswerNumbers
+            key={key}
+            x={labelX}
+            y={y}
+            step={MARK_ROW.CORRECTED_CHOICE}
+            barWidth={LABEL_BAR.CORRECTION_WIDTH}
+          />
+        ),
+      )}
+      {sheet.statementBlocks.map(({ number, headerY, labelX, x, y }) => (
+        <g key={number}>
+          {STATEMENT_NUMBERS.map((statement, i) => (
+            <text key={statement} className="number" x={x + i * STATEMENT_COLUMN} y={headerY}>
+              {statement}
+            </text>
+          ))}
+          <StatementLabels x={labelX} y={y} />
+        </g>
+      ))}
+    </svg>
+  );
+});
+
+/** The instructions, and how to write the digits */
+function Header() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <path className="frame" d={`M${FRAME.LEFT} ${FULL_LINE_Y}H${FRAME.RIGHT}`} />
       <rect className="attention" {...ATTENTION} />
       <FittedText className="attention-text" {...ATTENTION_TEXT}>
         {t('tests.attention')}
@@ -105,63 +164,9 @@ export const BlankArtwork = memo(function BlankArtwork() {
       {DIGIT_LINES.map((_, digit) => (
         <DigitBox key={digit} digit={digit} x={SAMPLE.X + digit * SAMPLE.STEP} y={SAMPLE.Y} />
       ))}
-
-      {LEVEL_TITLES.map(({ text, ...place }) => (
-        <FittedText key={text} className="level-title" {...place}>
-          {t(`tests.${text}`)}
-        </FittedText>
-      ))}
-      {TITLES.map(({ text, isSmall, ...place }) => (
-        <FittedText
-          key={`${text} ${place.y}`}
-          className={isSmall ? 'title is-small' : 'title'}
-          {...place}
-        >
-          {t(`tests.${text}`)}
-        </FittedText>
-      ))}
-      {SIDE_TITLES.map(({ text, x, y, width }) => (
-        <FittedText
-          key={`${x} ${y}`}
-          className="side-title"
-          transform={`translate(${x} ${y}) rotate(-90)`}
-          width={width}
-        >
-          {t(`tests.${text}`)}
-        </FittedText>
-      ))}
-
-      {CHOICE_BLOCKS.flatMap(({ y, labelXs }) =>
-        labelXs.map((x) => (
-          <AnswerNumbers key={`${x} ${y}`} x={x} y={y} step={MARK_ROW.CHOICE} barWidth={LABEL_BAR.WIDTH} />
-        )),
-      )}
-      {CORRECTED_CHOICES.map(
-        ([key, { labelX, y }]) =>
-          labelX && (
-            <AnswerNumbers
-              key={key}
-              x={labelX}
-              y={y}
-              step={MARK_ROW.CORRECTED_CHOICE}
-              barWidth={LABEL_BAR.CORRECTION_WIDTH}
-            />
-          ),
-      )}
-      {STATEMENT_BLOCKS.map(({ number, headerY, labelX, x, y }) => (
-        <g key={number}>
-          {STATEMENT_NUMBERS.map((statement, i) => (
-            <text key={statement} className="number" x={x + i * STATEMENT_COLUMN} y={headerY}>
-              {statement}
-            </text>
-          ))}
-          <StatementLabels x={labelX} y={y} />
-        </g>
-      ))}
-      <StatementLabels x={statementLabelX} y={statementY} />
-    </svg>
+    </>
   );
-});
+}
 
 /** 1 to 4, with little bars between them */
 const AnswerNumbers = ({ x, y, step, barWidth }) =>
