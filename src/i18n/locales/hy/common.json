@@ -1,5 +1,6 @@
 {
   "app": {
+    "menu": "Քննություններ",
     "pageTitle": "{{exam}}. հարցերի շտեմարան",
     "loading": "Բեռնվում է…",
     "progress": "Պատասխանված՝ {{answered}} / {{total}}",
@@ -28,9 +29,13 @@
   },
   "tests": {
     "title": "Միասնական քննության թեստեր",
+    "listTitle": "Անցած տարիների թեստեր",
+    "count": "{{count}} թեստ",
     "listHint": "Իրական քննությունների թեստեր՝ քննության պայմաններով",
     "back": "Բոլոր թեստերը",
     "name": "Մաթեմատիկա, {{date}}, թեստ {{variant}}",
+    "details": "{{date}}, թեստ {{variant}}",
+    "variant": "Թեստ {{variant}}",
     "date": "{{year}} թ.",
     "dateWithMonth": "{{year}} թ. {{month}}",
     "months": {
@@ -45,6 +50,12 @@
       "finished": "{{points}} / {{max}} միավոր"
     },
     "start": "Սկսել թեստը",
+    "facts": {
+      "time": "Ժամանակը",
+      "minutes": "{{minutes}} րոպե",
+      "points": "Առավելագույնը",
+      "max": "{{max}} միավոր"
+    },
     "welcome": "Հարգելի՛ դիմորդ",
     "instructions": [
       "Խորհուրդ ենք տալիս առաջադրանքները կատարել ըստ հերթականության։ Ուշադիր կարդացե՛ք յուրաքանչյուր առաջադրանք և պատասխանների առաջարկվող տարբերակները։ Եթե Ձեզ չի հաջողվում որևէ առաջադրանքի անմիջապես պատասխանել, ժամանակը խնայելու նպատակով կարող եք այն բաց թողնել և դրան անդրադառնալ ավելի ուշ։",
@@ -71,14 +82,27 @@
     ],
     "bookletNote": {
       "title": "Պատասխանները գրքույկում",
-      "text": "Պատասխանները կարող եք նշել նաև գրքույկում՝ հարցերի տակ, և ցանկացած պահի փոխել։ Դրանք միայն սևագիր են և չեն ստուգվում. միավոր ստանալու համար պատասխանը պետք է նշել ձևաթղթում։"
+      "text": "Պատասխանները կարող եք նշել նաև գրքույկում՝ հարցերի տակ, և փոխել, քանի դեռ դրանք ձևաթղթում չեք նշել։ Դրանք միայն սևագիր են և չեն ստուգվում. միավոր ստանալու համար պատասխանը պետք է նշել ձևաթղթում։"
     },
     "timer": "Մնացած ժամանակը",
+    "timeWarning": "Մնացել է {{minutes}} րոպե։",
+    "timeWarningNote": "Մի՛ մոռացեք պատասխանները նշել ձևաթղթում։",
+    "timeWarningElsewhere": "{{test}}. մնացել է {{minutes}} րոպե։",
+    "returnToTest": "Վերադառնալ թեստին",
+    "showDetails": "Մանրամասն",
     "views": "Գրքույկ և ձևաթուղթ",
     "booklet": "Թեստ-գրքույկ",
     "blank": "Պատասխանների ձևաթուղթ",
     "blankShort": "Ձևաթուղթ",
     "bookletShort": "Գրքույկ",
+    "questions": "Հարցերը",
+    "numbers": "Հարցերի համարները",
+    "questionStatus": "Հարց {{number}}, {{status}}",
+    "numberStates": {
+      "empty": "չլրացված",
+      "copied": "ձևաթղթում",
+      "noted": "միայն գրքույկում"
+    },
     "levels": {
       "a": "Ա մակարդակ",
       "b": "Բ մակարդակ"
@@ -88,12 +112,8 @@
       "short": "Կարճ պատասխանով առաջադրանքներ",
       "statements": "Պնդումների փունջ"
     },
-    "page": "Առաջադրանք {{number}} / {{total}}",
-    "previous": "Նախորդ առաջադրանքը",
-    "next": "Հաջորդ առաջադրանքը",
     "divider": "Փոխել գրքույկի և ձևաթղթի լայնությունը",
     "showBlank": "Ցույց տալ ձևաթուղթը",
-    "openHint": "Հարցը բացելու համար սեղմեք դրա համարի վրա ձևաթղթում։",
     "openQuestion": "Բացել հարց {{number}}-ը գրքույկում",
     "question": "Հարց {{number}}",
     "note": "Հարց {{number}}-ի պատասխանը գրքույկում",
@@ -133,17 +153,39 @@
     "useless": "Անավարտ կամ սխալ համարով ուղղումներ՝ {{count}}։ Դրանք չեն հաշվվի։",
     "resultTitle": "Արդյունքը",
     "points": "{{points}} / {{max}}",
-    "pointsUnit": "միավոր",
     "scaled": "20 միավորանոց սանդղակով",
     "timeSpent": "Ծախսված ժամանակը՝ {{minutes}} րոպե",
+    "passed": "Քննությունը հաղթահարված է",
+    "failed": "Քննությունը հաղթահարված չէ",
     "timeOver": "Ժամանակն ավարտվեց, և ձևաթուղթն ինքնաբերաբար հանձնվեց։",
-    "section": "Բաժին",
-    "sectionNumbers": "Հարցեր",
-    "sectionPoints": "Միավոր",
+    "scaledUnit": "միավոր",
+    "correctCount": "Ճիշտ պատասխաններ",
+    "ofMax": "/ {{max}}",
+    "spent": "Ժամանակ",
+    "ofMinutes": "րոպե {{minutes}}-ից",
+    "filters": {
+      "label": "Որ հարցերը ցույց տալ",
+      "all": "Բոլորը",
+      "correct": "Ճիշտ",
+      "incorrect": "Սխալ",
+      "unanswered": "Բաց թողնված"
+    },
     "yourAnswer": "Ձեր պատասխանը՝ {{answer}}",
     "correctAnswer": "Ճիշտ պատասխանը՝ {{answer}}",
     "noAnswer": "չկա",
     "or": "կամ",
+    "pdf": {
+      "download": "Ներբեռնել PDF՝ {{name}}",
+      "options": {
+        "blank": "Պատասխանների ձևաթղթով",
+        "answers": "Պատասխաններով"
+      },
+      "answersTitle": "{{name}}. պատասխաններ",
+      "number": "Հարց",
+      "answer": "Պատասխան",
+      "oldNumbers": "Հարցերի համարները գրքույկում → ձևաթղթում և այս էջում",
+      "error": "PDF-ը չհաջողվեց պատրաստել։ Ստուգեք ինտերնետը և փորձեք նորից։"
+    },
     "restart": "Անցնել նորից",
     "restartNote": "Այս արդյունքը կջնջվի, և ժամանակը նորից կսկսի հաշվվել։"
   },
@@ -200,13 +242,8 @@
   "status": {
     "unanswered": "Չպատասխանված",
     "correct": "Ճիշտ պատասխանած",
-    "incorrect": "Սխալ պատասխանած"
-  },
-  "idParts": {
-    "book": "Շտեմարան",
-    "chapter": "Գլուխ",
-    "section": "Բաժին",
-    "number": "Խնդիր"
+    "incorrect": "Սխալ պատասխանած",
+    "partial": "Կիսատ"
   },
   "books": {
     "1": "Շտեմարան 1",
@@ -217,13 +254,49 @@
     "2": "Առաջադրանքներ կարճ պատասխանով",
     "3": "Պնդումների փունջ"
   },
+  "shtemaran": {
+    "contents": "Գլուխներ և բաժիններ",
+    "hideContents": "Թաքցնել գլուխներն ու բաժինները",
+    "book": "Շտեմարան",
+    "chapterName": "Գլուխ {{number}}. {{name}}",
+    "sectionName": "{{number}}. {{name}}",
+    "path": {
+      "book": "Շտեմարան {{number}}",
+      "chapter": "Գլուխ {{number}}",
+      "section": "Բաժին {{number}}",
+      "exercise": "Խնդիր {{number}}"
+    },
+    "shortPath": {
+      "book": "Շ {{number}}",
+      "chapter": "Գ {{number}}",
+      "section": "Բ {{number}}",
+      "exercise": "Խ {{number}}"
+    },
+    "exerciseStatus": "Խնդիր {{number}}, {{status}}",
+    "solved": "{{solved}}/{{total}}",
+    "position": "{{number}} / {{total}}",
+    "answered": "Պատասխանված՝ <b>{{answered}}</b> / {{total}}",
+    "numbers": "Բաժնի խնդիրները",
+    "previousNumbers": "Նախորդ համարները",
+    "nextNumbers": "Հաջորդ համարները",
+    "questions": "Խնդրի հարցերը",
+    "question": "Հարց {{number}}",
+    "questionStatus": "Հարց {{number}}, {{status}}",
+    "topics": "Թեմա՝",
+    "hidden": "Թաքցված է {{count}} հարց։",
+    "showAll": "Ցույց տալ բոլորը",
+    "chosenFilters": "Ընտրված ֆիլտրերը",
+    "removeFilter": "Հեռացնել՝ {{name}}"
+  },
+  "chosenFilters": {
+    "search": "«{{text}}»",
+    "statuses": "{{values}}"
+  },
   "filters": {
     "title": "Ֆիլտրեր",
-    "found": "(Գտնվել է {{count}} հատ)",
-    "foundShort": "({{count}})",
     "clear": "Մաքրել",
-    "topic": "Թեմա",
-    "subtopic": "Ենթաթեմա",
+    "topic": "Կատեգորիա",
+    "subtopic": "Թեմա",
     "download": "Ներբեռնել PDF",
     "downloadBusy": "Պատրաստվում է…",
     "downloadStart": "Ներբեռնել",
@@ -247,10 +320,7 @@
     "search": "Որոնում",
     "searchPlaceholder": "Ցանկացած բառ",
     "status": "Կարգավիճակ",
-    "all": "Բոլորը",
-    "inBook": "Գտնել շտեմարանում",
-    "bookSection": "{{number}}. {{name}}",
-    "numberPlaceholder": "Գրեք խնդրի համարը"
+    "all": "Բոլորը"
   },
   "calculator": {
     "title": "Հաշվիչ",
@@ -276,6 +346,16 @@
       "checkNext": "Հաջորդ քայլը"
     }
   },
+  "answerWindow": {
+    "title": "Հարցեր",
+    "open": "Հարցերն առանձին",
+    "join": "Հարցերը միասին",
+    "close": "Փակել առանձին պատուհանը",
+    "previous": "Նախորդ հարցը",
+    "next": "Հաջորդ հարցը",
+    "position": "Հարց {{number}} / {{total}}",
+    "divider": "Փոխել հարցերի լայնությունը"
+  },
   "blackboard": {
     "title": "Գրատախտակ",
     "undo": "Հետարկել",
@@ -285,7 +365,6 @@
     "question": "Հարցը",
     "close": "Փակել",
     "divider": "Փոխել գրատախտակի լայնությունը",
-    "show": "Ցույց տալ գրատախտակը",
     "draw": "Կառուցել",
     "wrongFunction": "Այս ֆունկցիան հնարավոր չէ կարդալ։",
     "wrongValues": "Այս արժեքները հնարավոր չէ կարդալ։ Ստուգեք բանաձևը և սահմանները։",
@@ -403,9 +482,21 @@
       "region": "Ստվերվում է երկու գրաֆիկների միջև եղած մասը։ Դատարկ դաշտը նշանակում է՝ մինչև նկարի եզրը։"
     },
     "fields": {
-      "point": { "x": "x =", "y": "y =" },
-      "function": { "value": "y =", "from": "x ≥", "to": "x ≤" },
-      "region": { "lower": "Սկսած y =", "upper": "մինչև y =", "from": "x ≥", "to": "x ≤" }
+      "point": {
+        "x": "x =",
+        "y": "y ="
+      },
+      "function": {
+        "value": "y =",
+        "from": "x ≥",
+        "to": "x ≤"
+      },
+      "region": {
+        "lower": "Սկսած y =",
+        "upper": "մինչև y =",
+        "from": "x ≥",
+        "to": "x ≤"
+      }
     },
     "inputs": {
       "regularPolygon": "Կողմեր",
@@ -432,7 +523,7 @@
     "correctAnswerIs": "Ճիշտ պատասխանն է՝ ",
     "explanation": "Համառոտ լուծում",
     "noExplanation": "Այս հարցը բացատրություն չունի։",
-    "reset": "Փակել",
+    "reset": "Նորից լուծել",
     "noMatches": "Ընտրված ֆիլտրերին համապատասխանող հարցեր չկան",
     "noMatchesHint": "Հեռացրեք որևէ ֆիլտր՝ ավելի շատ հարցեր տեսնելու համար։",
     "emptyBank": "Հարցեր դեռ չկան",
@@ -440,6 +531,7 @@
   },
   "print": {
     "fileName": "{{title}} - {{count}} հարց",
+    "description": "{{filters}} · {{count}} հարց",
     "answerBlank": "Պատասխան՝",
     "answersTitle": "Պատասխաններ",
     "solutionsTitle": "Լուծումներ",
@@ -455,9 +547,13 @@
     "pageTitle": "Մաթեմատիկայի թեմաներ | {{exam}}",
     "title": "Թեմաներ",
     "language": "Լեզու",
-    "searchPlaceholder": "Ենթաթեմայի անունը կամ բառեր",
-    "category": "Թեմա",
-    "allCategories": "Բոլոր թեմաները",
+    "size": "{{categories}} կատեգորիա, {{topics}} թեմա",
+    "showPanel": "Ցույց տալ թեմաները",
+    "hidePanel": "Թաքցնել թեմաները",
+    "searchShort": "Որոնել",
+    "searchPlaceholder": "Թեմայի անունը կամ բառեր",
+    "category": "Կատեգորիա",
+    "allCategories": "Բոլոր կատեգորիաները",
     "sort": "Դասավորել",
     "defaultOrder": "Դասերի հերթականությամբ",
     "sortText": {
@@ -468,11 +564,13 @@
       "ascending": "{{title}}՝ սկզբում քիչ",
       "descending": "{{title}}՝ սկզբում շատ"
     },
-    "topic": "Ենթաթեմա",
+    "topic": "Թեմա",
     "questions": "Հարցեր",
     "questionsShort": "հարց",
+    "countAnswered": "{{answered}} / {{number}} հարց",
+    "answered": "Պատասխանված՝ {{answered}} / {{count}}",
     "practiceLabel": "{{topic}}. {{exam}}, {{count}} հարց",
-    "noMatches": "Այս ֆիլտրերին համապատասխանող ենթաթեմաներ չկան։"
+    "noMatches": "Այս ֆիլտրերին համապատասխանող թեմաներ չկան։"
   },
   "lesson": {
     "back": "Բոլոր թեմաները",
@@ -485,6 +583,17 @@
     "solution": "Լուծում",
     "mistakes": "Տարածված սխալներ",
     "neighbors": "Այլ թեմաներ",
+    "parts": "Դասի մասերը",
+    "tabs": {
+      "idea": "Գաղափար",
+      "rules": "Կանոններ",
+      "types": "Խնդիրների տեսակներ",
+      "examples": "Օրինակներ",
+      "mistakes": "Սխալներ"
+    },
+    "previousTopic": "Նախորդ թեմա",
+    "nextTopic": "Հաջորդ թեմա",
+    "showQuestions": "Տեսնել {{number}} հարց այս թեմայով",
     "loadError": "Դասը չհաջողվեց բեռնել։ Վերաբեռնեք էջը և փորձեք նորից։"
   }
 }

@@ -1,3 +1,5 @@
+import { MIN_PAGE_WIDTH } from './constants.js';
+
 /** The tools of the blackboard. The values are also the names of their labels and hints in common.json. */
 export const TOOL = {
   MOVE: 'move',
@@ -287,7 +289,7 @@ export const BOARD_COLOR = {
 
 /** The blackboard next to the questions. The smallest widths are in pixels. */
 export const BOARD_SIDE = {
-  MAIN_MIN: 350,
+  MAIN_MIN: MIN_PAGE_WIDTH,
   /** When it is made much narrower than this, it is hidden. */
   SIDE_MIN: 350,
   /** In percent */

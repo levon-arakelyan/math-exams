@@ -1,5 +1,5 @@
 import { EXERCISE, STATUS } from '../config/constants.js';
-import { getStatus } from './progress.js';
+import { getStatus, joinStatuses } from './progress.js';
 
 /**
  * Some exams group questions into exercises with a shared condition. In questions.json these have
@@ -18,18 +18,35 @@ export function getIdParts(id) {
   return Object.fromEntries(EXERCISE.ID_PARTS.map((part, index) => [part, numbers[index]]));
 }
 
-/** The sections of a chapter of a book in its order: { number, name }. */
-export function getBookSections(exam, questions, { book, chapter }) {
-  const skills = exam.domains.flatMap((domain) => domain.skills);
-  const names = new Map();
-  questions.forEach(({ exercise, skill }) => {
-    const parts = getIdParts(exercise.id);
-    if (parts.book !== book || parts.chapter !== chapter || names.has(parts.section)) return;
-    names.set(parts.section, skills.find(({ id }) => id === skill).name);
+/** If two places in the books are the same section. */
+export const isSameSection = (a, b) =>
+  a.book === b.book && a.chapter === b.chapter && a.section === b.section;
+
+/**
+ * The printed books with their exercises in order:
+ * [{ book, chapters: [{ chapter, sections: [{ place, name, pages }] }] }]. `place` has the numbers
+ * of the book, the chapter and the section, and `pages` are from createPages.
+ */
+export function getBooks({ domains }, questions) {
+  const skills = domains.flatMap((domain) => domain.skills);
+  const sections = new Map();
+  createPages(questions, questions).forEach((page) => {
+    const { book, chapter, section } = getIdParts(page.id);
+    const key = [book, chapter, section].join(EXERCISE.ID_SEPARATOR);
+    if (!sections.has(key)) {
+      const { name } = skills.find(({ id }) => id === page.questions[0].skill);
+      sections.set(key, { place: { book, chapter, section }, name, pages: [] });
+    }
+    sections.get(key).pages.push(page);
   });
-  return [...names]
-    .map(([number, name]) => ({ number, name }))
-    .toSorted((a, b) => a.number - b.number);
+  const inOrder = [...sections.values()].toSorted((a, b) => a.place.section - b.place.section);
+  return EXERCISE.BOOKS.map((book) => ({
+    book,
+    chapters: EXERCISE.CHAPTERS.map((chapter) => ({
+      chapter,
+      sections: inOrder.filter(({ place }) => place.book === book && place.chapter === chapter),
+    })),
+  }));
 }
 
 /**
@@ -51,6 +68,30 @@ export function createPages(matches, allQuestions) {
   });
 }
 
+/**
+ * The page of an exercise with only some of its questions, which keep their numbers. All of them stay
+ * in `allQuestions`.
+ */
+export function hideQuestions(page, isShown) {
+  if (page.questions.every(isShown)) return page;
+  const questions = page.questions
+    .map((question, i) => ({ question, numberInExercise: i + 1 }))
+    .filter(({ question }) => isShown(question))
+    .map(({ question, numberInExercise }) => ({ ...question, numberInExercise }));
+  return { ...page, questions, allQuestions: page.questions };
+}
+
+export const showAllQuestions = ({ allQuestions, ...page }) => ({
+  ...page,
+  questions: allQuestions ?? page.questions,
+});
+
+export const countHidden = ({ questions, allQuestions = questions }) =>
+  allQuestions.length - questions.length;
+
+/** The number of a question in its exercise, also if some of the others are hidden. */
+export const getQuestionNumber = ({ numberInExercise }, index) => numberInExercise ?? index + 1;
+
 /** The first page is shown when the current one doesn't match the filters. */
 export const findPageIndex = (pages, pageId) =>
   Math.max(0, pages.findIndex(({ id }) => id === pageId));
@@ -63,3 +104,14 @@ export function getPageStatus({ questions }, progress) {
     STATUS.CORRECT
   );
 }
+
+/**
+ * Unlike getPageStatus, it doesn't wait until all questions are answered, and hidden questions also
+ * count. See joinStatuses.
+ */
+export const getExerciseStatus = ({ questions, allQuestions = questions }, progress) =>
+  joinStatuses(allQuestions.map(({ id }) => getStatus(progress, id)));
+
+/** If all questions of the page have an answer. */
+export const isPageAnswered = (page, progress) =>
+  getPageStatus(page, progress) !== STATUS.UNANSWERED;

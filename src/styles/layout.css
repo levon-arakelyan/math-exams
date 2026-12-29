@@ -346,9 +346,16 @@
   .practice > .card {
     flex: 1;
     min-height: 0;
+    --card-top: calc(var(--space-6) - var(--radius-lg));
+
     margin-top: var(--radius-lg);
-    padding-top: calc(var(--space-6) - var(--radius-lg));
-    scroll-padding-bottom: var(--space-5);
+    padding-top: var(--card-top);
+    scroll-padding: var(--height-sticky-text, 0px) 0 var(--space-5);
+  }
+
+  /* Without this it would stop below the padding of the card, and the questions would show above it. */
+  .practice > .card > .condition.is-sticky {
+    top: calc(-1 * var(--card-top));
   }
 
   /* What scrolls fades and blurs where it goes under the navigator or the footer of the filters.

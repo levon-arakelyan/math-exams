@@ -1,105 +1,132 @@
-import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { QUESTION_TYPE, SCORE, TEST_TIME } from '../../config/tests.js';
-import { findSection, getFinalAnswers, getStatementKeys } from '../../services/test-blank.js';
-import { getAnswerStatus, scoreTest } from '../../services/test-score.js';
-import { Modal } from '../Modal.jsx';
-import { Notice } from '../Notice.jsx';
-import { formatAnswer } from './formatAnswer.js';
-import { TestSheets } from './TestSheets.jsx';
+import { ICONS } from '../../config/icons.js';
+import { FILTER_STATUSES, RESULT_FILTERS, TEST_VIEW } from '../../config/tests.js';
+import { useAnswerSide } from '../../hooks/useAnswerSide.jsx';
+import { useAnswerWindow } from '../../hooks/useAnswerWindow.js';
+import { useBooklet } from '../../hooks/useBooklet.js';
+import { getTestDetails } from '../../i18n/getTestName.js';
+import { getFinalAnswers, getMarks } from '../../services/test-blank.js';
+import { getQuestionStatus, scoreTest } from '../../services/test-score.js';
+import { BoardSplit } from '../blackboard/BoardSplit.jsx';
+import { AnswerBlank } from './AnswerBlank.jsx';
+import { Booklet } from './Booklet.jsx';
+import { QuestionResult } from './QuestionResult.jsx';
+import { RestartModal } from './RestartModal.jsx';
+import { TestHead } from './TestHead.jsx';
+import { TestScore } from './TestScore.jsx';
+import { Verdict } from './Verdict.jsx';
+import { ViewSwitch } from './ViewSwitch.jsx';
 
 /** The points, the questions with the given and the correct answers, and the blank as it was handed in. */
-export function TestResult({ name, pages, answers, session, onRestart }) {
+export function TestResult({ test, pages, answers, session, listAddress, onRestart }) {
   const { t } = useTranslation();
-  const [pageIndex, setPageIndex] = useState(0);
+  const booklet = useBooklet(pages);
+  const { page, view, setView, openQuestion } = booklet;
+  const answerWindow = useAnswerWindow(page);
+  const answerSide = useAnswerSide(answerWindow, 'booklet');
+  const [filter, setFilter] = useState(RESULT_FILTERS.ALL);
   const [isRestarting, setIsRestarting] = useState(false);
-  const { startedAt, finishedAt, marks } = session;
+  // The page before it could be scrolled down.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const marks = getMarks(session);
   const given = getFinalAnswers(marks);
-  const { sections, points, max, scaled, scaledMax } = scoreTest(given, answers);
-  const scaledText = String(scaled).replace('.', SCORE.DECIMAL_SEPARATOR);
-  const spent = finishedAt - startedAt;
+  const score = scoreTest(given, answers);
+  const spent = session.finishedAt - session.startedAt;
+
+  const allNumbers = pages.flatMap(({ questions }) => questions.map(({ number }) => number));
+  const getStatus = (number) => getQuestionStatus(number, given, answers);
+  const findNumbers = (id) =>
+    allNumbers.filter((number) => FILTER_STATUSES[id].includes(getStatus(number)));
+  const isOpen = (number) => page.questions.some((question) => question.number === number);
+
+  const chooseFilter = (id) => {
+    const found = findNumbers(id);
+    setFilter(id);
+    if (!found.some(isOpen)) openQuestion(found[0]);
+  };
+  /** From the blank, any question can be opened. */
+  const openFromBlank = (number) => {
+    if (!findNumbers(filter).includes(number)) setFilter(RESULT_FILTERS.ALL);
+    openQuestion(number);
+  };
 
   return (
-    <div className="test-result">
-      <h2>{name}</h2>
-      {spent >= TEST_TIME.DURATION && <Notice>{t('tests.timeOver')}</Notice>}
-      <section className="test-summary" aria-label={t('tests.resultTitle')}>
-        <div className="test-points">
-          <p>
-            <strong>{t('tests.points', { points, max })}</strong> {t('tests.pointsUnit')}
-          </p>
-          <p>
-            <strong>
-              {t('tests.points', { points: scaledText, max: scaledMax })}
-            </strong>{' '}
-            {t('tests.scaled')}
-          </p>
-          <p className="hint">
-            {t('tests.timeSpent', { minutes: Math.ceil(spent / TEST_TIME.MINUTE) })}
-          </p>
-          <button type="button" className="button" onClick={() => setIsRestarting(true)}>
-            {t('tests.restart')}
-          </button>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>{t('tests.section')}</th>
-              <th>{t('tests.sectionNumbers')}</th>
-              <th>{t('tests.sectionPoints')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sections.map((section) => (
-              <tr key={section.id}>
-                <td>
-                  {t(`tests.levels.${section.level}`)}. {t(`tests.types.${section.type}`)}
-                </td>
-                <td>{[...new Set([section.from, section.to])].join('–')}</td>
-                <td>{t('tests.points', section)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="hint">{t('tests.openHint')}</p>
-      </section>
-      <TestSheets
-        pages={pages}
-        pageIndex={pageIndex}
-        onOpenPage={setPageIndex}
-        marks={marks}
-        renderAfter={({ number }) => (
-          <QuestionResult number={number} given={given} answers={answers} />
-        )}
-      />
-      {isRestarting && (
-        <Modal
-          title={t('tests.restart')}
-          submitText={t('tests.start')}
-          hasCancel
-          onSubmit={onRestart}
-          onClose={() => setIsRestarting(false)}
+    <>
+      <div className="test-summary">
+        <TestHead
+          title={getTestDetails(t, test)}
+          backTo={listAddress}
+          note={<Verdict isPassed={score.isPassed} />}
         >
-          <p>{t('tests.restartNote')}</p>
-        </Modal>
+          <button
+            type="button"
+            className="button test-restart"
+            aria-label={t('tests.restart')}
+            title={t('tests.restart')}
+            onClick={() => setIsRestarting(true)}
+          >
+            <FontAwesomeIcon icon={ICONS.RESTART} />
+            <span className="long-text">{t('tests.restart')}</span>
+          </button>
+        </TestHead>
+        <TestScore score={score} spent={spent} />
+      </div>
+      <div className="run-card test-review">
+        <div className="test-review-bar">
+          <ViewSwitch
+            label={t('tests.views')}
+            views={[
+              { id: TEST_VIEW.BOOKLET, name: t('tests.questions') },
+              { id: TEST_VIEW.BLANK, name: t('tests.blankShort') },
+            ]}
+            value={view}
+            onChange={setView}
+          />
+          {view === TEST_VIEW.BOOKLET && (
+            <div className="result-filters" role="group" aria-label={t('tests.filters.label')}>
+              {Object.values(RESULT_FILTERS).map((id) => {
+                const { length } = findNumbers(id);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={id === filter}
+                    disabled={length === 0}
+                    onClick={() => chooseFilter(id)}
+                  >
+                    {t(`tests.filters.${id}`)} <b>{length}</b>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        {view === TEST_VIEW.BOOKLET ? (
+          <BoardSplit otherSide={answerSide}>
+            <Booklet
+              pages={pages}
+              booklet={booklet}
+              answerWindow={answerWindow}
+              numbers={findNumbers(filter)}
+              getStatus={getStatus}
+              getStatusName={(status) => t(`status.${status}`)}
+              renderAnswer={(question) => (
+                <QuestionResult question={question} given={given} answers={answers} />
+              )}
+            />
+          </BoardSplit>
+        ) : (
+          <AnswerBlank marks={marks} onOpen={openFromBlank} />
+        )}
+      </div>
+      {isRestarting && (
+        <RestartModal onRestart={onRestart} onClose={() => setIsRestarting(false)} />
       )}
-    </div>
-  );
-}
-
-function QuestionResult({ number, given, answers }) {
-  const { t } = useTranslation();
-  const isStatement = findSection(number).type === QUESTION_TYPE.STATEMENTS;
-  const keys = isStatement ? getStatementKeys(number) : [String(number)];
-  return (
-    <ul className="question-result">
-      {keys.map((key) => (
-        <li key={key} className={`is-${getAnswerStatus(given[key], answers[key])}`}>
-          {isStatement && <span>{key.split('.')[1]})</span>}
-          <span>{t('tests.yourAnswer', { answer: formatAnswer(t, given[key]) })}</span>
-          <strong>{t('tests.correctAnswer', { answer: formatAnswer(t, answers[key]) })}</strong>
-        </li>
-      ))}
-    </ul>
+    </>
   );
 }

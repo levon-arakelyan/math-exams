@@ -43,6 +43,7 @@ export function AnswerArea({ question, optionColumns }) {
       )}
       {attempt && (
         <Result
+          key={question.id}
           question={question}
           isCorrect={attempt.isCorrect}
           resultRef={resultRef}

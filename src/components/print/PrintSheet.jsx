@@ -10,11 +10,13 @@ import { SolutionPages } from './SolutionPages.jsx';
 /**
  * The printed questions. `answers` and `solutions` are placements, or null to leave them out.
  * `borders` is one of PRINT_BORDER, or null, and `pageBreaks` is one of PRINT_PAGE_BREAK.
+ * `description` tells which filters were used, or is empty.
  * `isReady` is false until the answers can be measured. Only the print window shows it.
  */
 export function PrintSheet({
   ref,
   title,
+  description,
   pages,
   answers,
   solutions,
@@ -39,6 +41,7 @@ export function PrintSheet({
       style={{ '--digits': String(pages.length).length }}
     >
       <h1>{title}</h1>
+      {description && <p className="sheet-description">{description}</p>}
       {pages.map((page, i) =>
         page.exercise ? (
           <ExerciseBox

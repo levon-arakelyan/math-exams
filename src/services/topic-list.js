@@ -1,4 +1,4 @@
-import { LANGUAGE, SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
+import { LANGUAGE, LESSON_PART, SORT_DIRECTION, TOPIC_LIST } from '../config/constants.js';
 import { isAboutTopic, splitWords } from './filters.js';
 import { findTopic, getCategoryName, getTopicName, getTopicSummary } from './topic-structure.js';
 
@@ -11,6 +11,26 @@ export const getExamTopics = ({ groups }) =>
 
 export const findExamTopic = (exam, topicId) =>
   getExamTopics(exam).find(({ id }) => id === topicId) ?? null;
+
+/** The topics by category, in the order of the exam. Categories without any of them are left out. */
+export const groupTopics = ({ groups }, topics) =>
+  groups
+    .map(({ category }, i) => ({
+      category,
+      number: i + 1,
+      topics: topics.filter((topic) => topic.category === category),
+    }))
+    .filter((group) => group.topics.length > 0);
+
+/** The ID of the element with the topics of a category */
+export const toGroupId = (category) => `topics-${category}`;
+
+/** The topics before and after one in the list of the exam, if there are any */
+export function getNeighbors(exam, topic) {
+  const topics = getExamTopics(exam);
+  const index = topics.findIndex(({ id }) => id === topic.id);
+  return { previous: topics[index - 1], next: topics[index + 1] };
+}
 
 /** The topics that the filters allow: one, those of a category, or null for all. */
 export function getChosenTopics(exam, { category, topicId }) {
@@ -34,6 +54,14 @@ export function getLessonForExam(lesson, examId) {
     mistakes: select(lesson.mistakes),
   };
 }
+
+/** The parts of a lesson in the order of the page */
+export const getLessonParts = ({ types }) => [
+  LESSON_PART.IDEA,
+  LESSON_PART.RULES,
+  types ? LESSON_PART.TYPES : LESSON_PART.EXAMPLES,
+  LESSON_PART.MISTAKES,
+];
 
 export const countQuestions = (topic, examId, questions) =>
   questions.filter((question) => isAboutTopic(question, topic, examId)).length;

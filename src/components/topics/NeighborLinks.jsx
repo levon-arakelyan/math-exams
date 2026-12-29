@@ -4,15 +4,12 @@ import { generatePath, Link } from 'react-router';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
 import { getTopicName } from '../../services/topic-structure.js';
-import { getExamTopics } from '../../services/topic-list.js';
+import { getNeighbors } from '../../services/topic-list.js';
 
 /** The topics before and after this one in the list of the exam. */
 export function NeighborLinks({ topic, exam }) {
   const { t, i18n } = useTranslation();
-  const topics = getExamTopics(exam);
-  const index = topics.findIndex(({ id }) => id === topic.id);
-  const previous = topics[index - 1];
-  const next = topics[index + 1];
+  const { previous, next } = getNeighbors(exam, topic);
   const addressOf = ({ id }) =>
     generatePath(ROUTES.LESSON, { examId: exam.id, topicId: id });
   return (

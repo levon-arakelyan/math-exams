@@ -4,42 +4,57 @@ import { findSection, getStatementKeys } from '../../services/test-blank.js';
 import { Choices } from '../Choices.jsx';
 import { Markup } from '../Markup.jsx';
 
+const getLook = (isFinal) => (isFinal ? 'is-final' : 'is-chosen');
+
 /**
  * Where the answer of a question can be noted in the booklet. `notes` have the same keys as the
- * marks on the blank, and `onChange(key, value)` changes one of them.
+ * marks on the blank, and `onChange(key, value)` changes one of them. An answer that is already on the
+ * blank is among `answers`: it is shown instead of the note and can't be changed here.
  */
-export function NoteField({ question, notes, onChange }) {
+export function NoteField({ question, notes, answers, onChange }) {
   const { t } = useTranslation();
   const { number } = question;
   const key = String(number);
-  const change = (value) => onChange(key, value);
+  const isFinal = key in answers;
+  const value = answers[key] ?? notes[key] ?? '';
+  const change = (next) => onChange(key, next);
 
   switch (findSection(number).type) {
     case QUESTION_TYPE.CHOICE:
-      return <Choices question={question} answer={notes[key]} onChange={change} />;
+      return (
+        <Choices
+          question={question}
+          answer={value}
+          isFinal={isFinal}
+          onChange={isFinal ? undefined : change}
+        />
+      );
     case QUESTION_TYPE.STATEMENTS:
-      return <Statements question={question} notes={notes} onChange={onChange} />;
+      return <Statements question={question} notes={notes} answers={answers} onChange={onChange} />;
     default:
       return (
         <input
-          className="input test-input"
+          className={`input test-input ${value && getLook(isFinal)}`}
           type="text"
           inputMode="numeric"
           autoComplete="off"
           maxLength={BLANK.ANSWER_DIGITS}
           aria-label={t('tests.note', { number })}
-          value={notes[key] ?? ''}
+          value={value}
+          disabled={isFinal}
           onChange={(event) => change(event.target.value.replace(NOT_DIGITS, ''))}
         />
       );
   }
 }
 
-function Statements({ question, notes, onChange }) {
+function Statements({ question, notes, answers, onChange }) {
   const { t } = useTranslation();
   const keys = getStatementKeys(question.number);
   return question.options.map(({ letter, content }, i) => {
     const key = keys[i];
+    const isFinal = key in answers;
+    const chosen = answers[key] ?? notes[key];
     return (
       <div key={key} className="statement-note">
         <div className="text-option">
@@ -51,9 +66,10 @@ function Statements({ question, notes, onChange }) {
             <button
               key={value}
               type="button"
-              className={notes[key] === value ? 'option is-chosen' : 'option'}
-              aria-pressed={notes[key] === value}
-              onClick={() => onChange(key, notes[key] === value ? '' : value)}
+              className={chosen === value ? `option ${getLook(isFinal)}` : 'option'}
+              aria-pressed={chosen === value}
+              disabled={isFinal}
+              onClick={() => onChange(key, chosen === value ? '' : value)}
             >
               {t(`tests.answers.${value}`)}
             </button>

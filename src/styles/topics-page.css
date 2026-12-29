@@ -1,0 +1,606 @@
+/* The topics and the lessons in the new design. The header, the panel and the card are in
+   shtemaran.css. */
+.shtemaran.is-topics .shtemaran-work {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding-block: var(--space-4);
+}
+
+/* The panel: the categories, and the topics of the open ones */
+.topic-tree {
+  padding-top: var(--space-2);
+}
+
+.topic-branch {
+  margin: var(--space-1) 0 var(--space-2) calc(var(--space-2) + var(--size-tile) / 2);
+  padding: 0 0 0 var(--space-3);
+  border-left: var(--border-strong) solid var(--color-line);
+  list-style: none;
+}
+
+.topic-branch a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-ink-soft);
+  font-size: var(--text-list);
+  line-height: var(--leading-list);
+  text-decoration: none;
+  border-radius: var(--radius-tile);
+}
+
+.topic-branch a:hover {
+  color: var(--color-ink);
+  background: var(--color-hover);
+}
+
+.topic-branch a[aria-current] {
+  position: relative;
+  color: var(--color-accent-dark);
+  font-weight: var(--weight-medium);
+  background: var(--color-accent-soft);
+}
+
+/* On the line of the list */
+.topic-branch a[aria-current]::before {
+  position: absolute;
+  inset: 0 auto 0 calc(-1 * var(--space-3) - var(--border-strong));
+  border-left: var(--border-strong) solid var(--color-accent);
+  content: "";
+}
+
+/* The top of the card */
+.topics-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.topics-top-text {
+  flex: 1 1 var(--width-topic-title);
+  min-width: 0;
+}
+
+.topics-top h2 {
+  font-size: var(--text-title-narrow);
+}
+
+.topics-top p {
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.topics-top > .panel-button {
+  min-width: var(--size-compact);
+  min-height: var(--size-compact);
+  border-color: var(--color-line-control);
+}
+
+.topic-search {
+  position: relative;
+  flex: 0 1 var(--width-topic-search);
+}
+
+.topic-search > .input {
+  min-height: var(--size-compact);
+  padding-left: var(--size-compact);
+  font-size: var(--text-compact);
+  border-color: var(--color-line-control);
+}
+
+.topic-search > svg {
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  translate: 0 -50%;
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.topics-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.topics-scroll > .notice {
+  margin: var(--space-5);
+}
+
+/* A category. Its name stays at the top while its topics are read. */
+.topic-group {
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.topic-group > h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin-inline: calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--text-reading);
+  background: var(--color-hover);
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.topic-group > h3 > b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-tile);
+  height: var(--size-tile);
+  color: var(--color-accent-dark);
+  font-size: var(--text-sm);
+  background: var(--color-chosen);
+  border-radius: var(--radius-tile);
+}
+
+.topic-group > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--width-topic-card)), 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+/* The cards in a row are equally high, and their numbers are at the bottom. */
+.topic-group li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-option);
+}
+
+.topic-group li:hover {
+  background: var(--color-hover);
+  border-color: var(--color-picked-line);
+}
+
+.topic-text > a {
+  color: var(--color-ink);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+/* The whole row opens the lesson, except the number of questions. */
+.topic-text > a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-option);
+  content: "";
+}
+
+.topic-text > a:focus-visible {
+  outline: none;
+}
+
+.topic-text > a:focus-visible::after {
+  outline: var(--border-strong) solid var(--color-accent);
+}
+
+.topic-group li:hover .topic-text > a {
+  color: var(--color-accent);
+}
+
+.topic-text > p {
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.topic-progress {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.topic-progress > progress {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-part-line);
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-part);
+  border: 0;
+  border-radius: var(--radius-full);
+}
+
+.topic-progress > progress::-webkit-progress-bar {
+  background: none;
+}
+
+.topic-progress > progress::-webkit-progress-value {
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+.topic-progress > progress::-moz-progress-bar {
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+.topic-count {
+  position: relative;
+  flex: none;
+  min-width: var(--width-topic-count);
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-accent-dark);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-full);
+}
+
+.topic-count:hover {
+  background: var(--color-chosen-hover);
+}
+
+/* The parts of a lesson are below its title, and have a border of their own. */
+.topics-top:has(+ .lesson-tabs) {
+  padding-bottom: var(--space-3);
+  border: 0;
+}
+
+.lesson-tabs {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+  /* `safe`: where they don't all fit, they scroll from the first one. */
+  justify-content: safe center;
+  min-height: calc(var(--size-touch) + 2 * var(--border));
+  padding-inline: var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-block: var(--border) solid var(--color-line);
+}
+
+.lesson-tabs > button {
+  position: relative;
+  flex: none;
+  padding: 0 var(--space-3);
+  color: var(--color-ink-soft);
+  font-size: var(--text-compact);
+  font-weight: var(--weight-medium);
+  background: none;
+  border: 0;
+}
+
+.lesson-tabs > button:hover {
+  color: var(--color-ink);
+}
+
+.lesson-tabs > [aria-current] {
+  color: var(--color-accent-dark);
+}
+
+.lesson-tabs > [aria-current]::after {
+  position: absolute;
+  inset: auto var(--space-3) 0;
+  height: var(--size-section-mark);
+  background: var(--color-accent);
+  border-radius: var(--size-section-mark) var(--size-section-mark) 0 0;
+  content: "";
+}
+
+/* The other topics at both ends */
+.lesson-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border) solid var(--color-line);
+}
+
+.neighbor-link {
+  display: inline-flex;
+  grid-row: 1;
+  grid-column: 1;
+  gap: var(--space-2);
+  align-items: center;
+  justify-self: start;
+  max-width: 100%;
+  min-height: var(--size-compact);
+  padding-inline: var(--space-3);
+  color: var(--color-accent);
+  font-size: var(--text-compact);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.neighbor-link:hover {
+  background: var(--color-hover);
+}
+
+.neighbor-link.is-next {
+  flex-direction: row-reverse;
+  grid-column: 2;
+  justify-self: end;
+}
+
+.neighbor-link > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topic-questions-link {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-compact);
+  padding: 0 var(--space-4);
+  color: var(--color-surface);
+  font-size: var(--text-compact);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  background: var(--color-accent);
+  border-radius: var(--radius-sm);
+}
+
+.topic-questions-link:hover {
+  background: var(--color-accent-dark);
+}
+
+/* On its page, each part of the lesson is a card, so what is left on the sides is a background. */
+.topics-scroll:has(> .lesson) {
+  background: var(--color-hover);
+  /* The bar with the other topics is below it. */
+  border-radius: 0;
+}
+
+.topics-scroll > .lesson {
+  max-width: var(--width-lesson-cards);
+  margin-inline: auto;
+  padding: var(--space-4);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The lesson, also in the panel next to an exercise */
+.shtemaran .lesson-body {
+  gap: var(--space-7);
+}
+
+.shtemaran .topics-scroll .lesson-body {
+  gap: var(--space-4);
+}
+
+.topics-scroll .lesson-section {
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.shtemaran .lesson-section {
+  counter-reset: type;
+  scroll-margin-top: var(--space-4);
+}
+
+.shtemaran .lesson-section > h3 {
+  font-size: var(--text-title-narrow);
+}
+
+.shtemaran .lesson-rule {
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line-control);
+  border-radius: var(--radius-option);
+}
+
+.shtemaran .lesson-body thead th {
+  background: var(--color-chosen);
+}
+
+.shtemaran .question-type {
+  gap: var(--space-4);
+  counter-increment: type;
+}
+
+.shtemaran .question-type + .question-type {
+  margin-top: var(--space-3);
+  padding-top: var(--space-6);
+}
+
+.shtemaran .question-type > h4 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  font-size: var(--text-reading);
+}
+
+.shtemaran .question-type > h4::before {
+  display: grid;
+  place-items: center;
+  width: var(--size-question-number);
+  height: var(--size-question-number);
+  color: var(--color-accent-dark);
+  font-size: var(--text-sm);
+  background: var(--color-chosen);
+  border-radius: var(--radius-tile);
+  content: counter(type);
+}
+
+.shtemaran .example {
+  padding: var(--space-4) var(--space-5);
+  border-color: var(--color-line-control);
+  border-radius: var(--radius-option);
+}
+
+.shtemaran .example-head > h4 {
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+/* Like the button of an explanation */
+.shtemaran .solution > summary {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--size-result-button);
+  padding: 0 var(--space-4);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  list-style: none;
+  border: var(--border) solid var(--color-line-control);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.shtemaran .solution > summary::-webkit-details-marker {
+  display: none;
+}
+
+.shtemaran .solution > summary:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.shtemaran .solution > summary::after {
+  width: var(--size-chevron);
+  height: var(--size-chevron);
+  border: solid;
+  border-width: 0 var(--border-strong) var(--border-strong) 0;
+  translate: 0 -25%;
+  rotate: 45deg;
+  content: "";
+}
+
+.shtemaran .solution[open] > summary::after {
+  translate: 0 25%;
+  rotate: 225deg;
+}
+
+.shtemaran .solution > .content {
+  margin-top: var(--space-3);
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--text-explanation);
+  border-left: var(--border-result) solid var(--color-correct-line);
+}
+
+.shtemaran .mistakes {
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.shtemaran .mistakes > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-incorrect-soft);
+  border-radius: var(--radius-option);
+}
+
+.shtemaran .mistakes > li::before {
+  color: var(--color-incorrect);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-reading);
+  content: "✕";
+}
+
+/* The card reaches the edges of the screen, as in the question bank. */
+@media (max-width: 48rem) {
+  .shtemaran.is-topics .shtemaran-work {
+    padding: var(--space-2) 0 0;
+  }
+
+  .topics-top {
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .topic-search {
+    flex: 1 1 100%;
+  }
+
+  /* The title of a lesson stays on the screen, so it is only its name. */
+  .topics-top:has(+ .lesson-tabs) p {
+    display: none;
+  }
+
+  .topics-top:has(+ .lesson-tabs) > .topics-top-text {
+    flex-basis: 0;
+  }
+
+  /* The longest words fit next to the button. */
+  .topics-top:has(+ .lesson-tabs) h2 {
+    font-size: var(--text-reading);
+    overflow-wrap: anywhere;
+  }
+
+  .topics-scroll {
+    border-radius: 0;
+  }
+
+  .topic-group {
+    padding-inline: var(--space-4);
+  }
+
+  .topic-group > h3 {
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+
+  .topic-count {
+    min-width: 0;
+  }
+
+  .lesson-tabs {
+    padding-inline: var(--space-1);
+  }
+
+  .topics-scroll > .lesson {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .shtemaran .topics-scroll .lesson-body {
+    gap: var(--space-2);
+  }
+
+  .topics-scroll .lesson-section {
+    padding: var(--space-4) var(--space-3) var(--space-5);
+  }
+
+  .shtemaran .lesson-rule,
+  .shtemaran .example {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .lesson-pager {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .neighbor-link {
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+}

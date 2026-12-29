@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { PRINT } from '../../config/constants.js';
+import { getQuestionNumber } from '../../services/exercises.js';
 import { Markup } from '../Markup.jsx';
 import { QuestionBody } from './QuestionBody.jsx';
 
@@ -14,7 +15,7 @@ export function ExerciseBox({ number, exercise, questions, children }) {
         </div>
         {questions.map((question, i) => (
           <div key={question.id} className="sheet-exercise-question">
-            <span className="exercise-number">{i + 1}.</span>
+            <span className="exercise-number">{getQuestionNumber(question, i)}.</span>
             <FittedQuestion question={question} />
           </div>
         ))}

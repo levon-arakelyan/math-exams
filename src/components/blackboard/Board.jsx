@@ -69,7 +69,7 @@ export default function Board({
   const { history, commit, undo, redo } = useHistory(saved?.history ?? NO_ITEMS);
   const { past, present: items, future } = history;
   const [hasGrid, setHasGrid] = useState(saved?.hasGrid ?? false);
-  const [isQuestionOpen, setIsQuestionOpen] = useState(saved?.isQuestionOpen ?? true);
+  const [isQuestionOpen, setIsQuestionOpen] = useState(saved?.isQuestionOpen ?? false);
   const [tool, setTool] = useState(TOOL.PENCIL);
   const [values, setValues] = useState(START_VALUES);
   /** The items while something is erased, before the pointer is released */

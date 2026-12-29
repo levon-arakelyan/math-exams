@@ -6,37 +6,35 @@ export const MIASNAKAN_ID = 'miasnakan';
 /**
  * The exams with a question bank, in menu order. `id` is also the address (/act), `dataDir` holds the
  * exam's questions.json, `printTitle` is the heading and file name of its PDF, and `language` is
- * the language of its page. Questions are never translated. With `hasExercises`,
- * questions are grouped into exercises: these are counted instead of questions and found by the
- * parts of their ID, and their difficulty is not shown.
+ * the language of its page. Questions are never translated. In an exam
+ * with a `startPlace`, questions are grouped into exercises of printed books. Its page is
+ * ShtemaranPage, which opens this place of the books first.
  */
 export const EXAMS = [
   {
     id: 'sat',
     name: 'SAT',
-    dataDir: 'data/sat',
+    dataDir: 'data/sat/questions',
     domains: SAT_DOMAINS,
     printTitle: 'SAT Math',
     language: LANGUAGE.ENGLISH,
-    hasExercises: false,
   },
   {
     id: 'act',
     name: 'ACT',
-    dataDir: 'data/act',
+    dataDir: 'data/act/questions',
     domains: ACT_DOMAINS,
     printTitle: 'ACT Math',
     language: LANGUAGE.ENGLISH,
-    hasExercises: false,
   },
   {
     id: MIASNAKAN_ID,
     name: 'Միասնական',
-    dataDir: 'data/miasnakan',
+    dataDir: 'data/miasnakan/questions',
     domains: MIASNAKAN_DOMAINS,
     printTitle: 'Միասնական քննություն',
     language: LANGUAGE.ARMENIAN,
-    hasExercises: true,
+    startPlace: { book: '1', chapter: '1', section: '1' },
   },
 ];
 

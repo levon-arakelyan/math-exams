@@ -1,5 +1,5 @@
 import { ANSWER_TYPE, EXERCISE } from '../config/constants.js';
-import { getIdParts } from './exercises.js';
+import { createPages, getExerciseStatus, getIdParts, hideQuestions } from './exercises.js';
 import { toPlainText } from './markup.js';
 import { getStatus } from './progress.js';
 
@@ -50,18 +50,6 @@ function getSearchText(question) {
   return searchTexts.get(question);
 }
 
-/** A part of an ID has a meaning only after the parts before it, so these must be chosen first. */
-export function isIdPartOpen(id, part) {
-  const index = EXERCISE.ID_PARTS.indexOf(part);
-  return EXERCISE.ID_PARTS.slice(0, index).every((previous) => id[previous]);
-}
-
-/** Changes a part of an ID and empties the parts after it, which were chosen for the old value. */
-export function changeIdPart(id, part, value) {
-  const later = EXERCISE.ID_PARTS.slice(EXERCISE.ID_PARTS.indexOf(part) + 1);
-  return { ...id, [part]: value, ...Object.fromEntries(later.map((name) => [name, ''])) };
-}
-
 /** Compares whole numbers, so 1 doesn't find 10. */
 function matchesId({ exercise }, wanted) {
   const filled = EXERCISE.ID_PARTS.filter((part) => wanted[part]);
@@ -92,4 +80,16 @@ export function filterQuestions(questions, filters, { examId, topics, progress }
       matchesId(question, filters.id) &&
       words.every((word) => getSearchText(question).includes(word)),
   );
+}
+
+/**
+ * The exercises with a question that the filters allow, as pages with only these questions. Their
+ * status is that of all their questions.
+ */
+export function findExercises(questions, filters, options) {
+  const matches = filterQuestions(questions, { ...filters, statuses: [] }, options);
+  const matching = new Set(matches);
+  return createPages(matches, questions)
+    .filter((page) => allows(filters.statuses, getExerciseStatus(page, options.progress)))
+    .map((page) => hideQuestions(page, (question) => matching.has(question)));
 }

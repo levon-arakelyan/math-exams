@@ -5,22 +5,21 @@ import { Blackboard } from '../components/blackboard/Blackboard.jsx';
 import { BoardSplit } from '../components/blackboard/BoardSplit.jsx';
 import { FilterBar } from '../components/filters/FilterBar.jsx';
 import { FilterPanel } from '../components/filters/FilterPanel.jsx';
-import { Modal } from '../components/Modal.jsx';
 import { Notice } from '../components/Notice.jsx';
 import { Practice } from '../components/practice/Practice.jsx';
-import { PrintSheet } from '../components/print/PrintSheet.jsx';
+import { DownloadSheet } from '../components/print/DownloadSheet.jsx';
 import { findAnyExam } from '../config/all-exams.js';
 import { NARROW_SCREEN } from '../config/constants.js';
 import { findExam } from '../config/exams.js';
 import { useBlackboard } from '../hooks/useBlackboard.js';
+import { useDownload } from '../hooks/useDownload.js';
 import { useExamSession } from '../hooks/useExamSession.js';
+import { useFilterNames } from '../hooks/useFilterNames.js';
 import { useLoaded } from '../hooks/useLoaded.js';
 import { usePageState } from '../hooks/usePageState.jsx';
-import { usePrint } from '../hooks/usePrint.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 import { createPages, findPageIndex } from '../services/exercises.js';
 import { filterQuestions } from '../services/filters.js';
-import { shuffle, shuffleAnswers } from '../services/shuffle.js';
 import { getChosenTopics } from '../services/topic-list.js';
 import { questionLoader } from '../storage/bank.js';
 import { DefaultPage } from './DefaultPage.jsx';
@@ -38,7 +37,7 @@ export function ExamPage() {
   );
 }
 
-/** The filters and questions of one exam. */
+/** The filters and questions of one exam. Those with printed books have ShtemaranPage. */
 function Exam({ exam }) {
   const { t } = useTranslation();
   const { data, error } = useLoaded(questionLoader, exam.dataDir);
@@ -53,8 +52,6 @@ function Exam({ exam }) {
   // There is little room beside the blackboard, so the filters are closed until they are asked for.
   const [areOpenBesideBoard, setAreOpenBesideBoard] = useState(false);
   const areFiltersVisible = board.isBeside ? areOpenBesideBoard : areFiltersOpen;
-  const { sheet, isPreparing, print } = usePrint();
-  const [hasPrintFailed, setHasPrintFailed] = useState(false);
 
   const toggleFilters = () => {
     if (board.isBeside) setAreOpenBesideBoard(!areFiltersVisible);
@@ -76,37 +73,18 @@ function Exam({ exam }) {
   );
   const pages = useMemo(() => createPages(matches, questions), [matches, questions]);
   const pageIndex = findPageIndex(pages, pageId);
-  const matchCount = exam.hasExercises ? pages.length : matches.length;
-
-  // Exercises are printed whole, so there can be more questions than matches.
-  const printCount = (sheet?.pages ?? pages).flatMap((page) => page.questions).length;
-  const download = async (options) => {
-    try {
-      const ordered = options.shuffle ? shuffle(pages) : pages;
-      await print(options.shuffleAnswers ? shuffleAnswers(ordered) : ordered, options);
-    } catch (reason) {
-      console.error(reason);
-      setHasPrintFailed(true);
-    }
-  };
+  const download = useDownload(pages, useFilterNames(exam, filters));
 
   return (
     <div className={areFiltersVisible ? 'layout is-exam has-filters' : 'layout is-exam'}>
-      {/* While printing, the browser suggests the title as the name of the PDF. */}
-      <title>
-        {sheet
-          ? t('print.fileName', { title: exam.printTitle, count: printCount })
-          : t('app.pageTitle', { exam: exam.name })}
-      </title>
+      <DownloadSheet exam={exam} download={download} />
       <FilterBar
         panelId={FILTERS_ID}
         isOpen={areFiltersVisible}
         onToggle={toggleFilters}
-        matchCount={matchCount}
+        matchCount={matches.length}
         board={{ ...board, toggle: toggleBoard }}
-        questionCount={printCount}
-        isPreparing={isPreparing}
-        onDownload={download}
+        download={download}
       />
       <div className="filter-slot">
         <div>
@@ -121,6 +99,7 @@ function Exam({ exam }) {
       </div>
       <BoardSplit
         blackboard={board.isOpen && <Blackboard board={board} page={pages[pageIndex]} />}
+        onClose={board.close}
       >
         {data ? (
           <Practice
@@ -135,16 +114,6 @@ function Exam({ exam }) {
           </main>
         )}
       </BoardSplit>
-      {hasPrintFailed && (
-        <Modal
-          title={t('filters.download')}
-          submitText={t('modal.close')}
-          onClose={() => setHasPrintFailed(false)}
-        >
-          <p>{t('print.error')}</p>
-        </Modal>
-      )}
-      {sheet && <PrintSheet title={exam.printTitle} {...sheet} />}
     </div>
   );
 }

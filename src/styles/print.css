@@ -19,6 +19,19 @@
   text-align: center;
 }
 
+.sheet h1:has(+ .sheet-description) {
+  margin-bottom: var(--space-1);
+}
+
+/* The filters that were used */
+.sheet-description {
+  margin-bottom: var(--space-4);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-wrap: balance;
+}
+
 /* As large as the printed part of a page, to find out how many answers fit. */
 .sheet.is-measuring {
   position: absolute;

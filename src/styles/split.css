@@ -71,7 +71,7 @@ button.split-handle {
 
 /* These pages are as tall as the window, and their parts scroll inside. */
 @media screen and (width > 64rem) {
-  :is(.is-running, .is-exam) .split-panel > * {
+  :is(.is-running, .is-exam, .test-run) .split-panel > * {
     height: 100%;
   }
 }

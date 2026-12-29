@@ -2,6 +2,13 @@
   /* Color */
   --color-paper: #f3f6fb;
   --color-grid: #e3eaf5;
+  --color-page-grid: #e8eef7;
+
+  /* The background of the pages */
+  --color-glow: rgb(76 124 255 / 20%);
+  --size-glow: 40rem 27rem;
+  --opacity-figure: 0.28;
+
   --color-surface: #ffffff;
   --color-ink: #17233f;
   --color-ink-soft: #55617d;
@@ -37,8 +44,7 @@
   --brightness-hover: 1.15;
 
   /* Type */
-  --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Noto Sans Armenian", "Segoe UI", system-ui, sans-serif;
   /* As similar as possible to those of the original answer blank */
   --font-blank-title: Sylfaen, "Noto Serif Armenian", Mshtakan, serif;
   --font-blank-number: Verdana, "Noto Sans Armenian", "Segoe UI", sans-serif;
@@ -46,6 +52,7 @@
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
+  --text-explanation: 0.9375rem;
   --text-reading: 1.0625rem;
   --text-lg: 1.25rem;
   --text-xl: 1.625rem;
@@ -67,12 +74,17 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
+  /* Below this width of the text, the buttons of a result go to the next line. */
+  --size-result-text: 14rem;
+  --size-result-button: 2.25rem;
+
   /* Shape */
   --radius-sm: 0.5rem;
   --radius-lg: 1rem;
   --radius-full: 999px;
   --border: 1px;
   --border-strong: 2px;
+  --border-result: 3px;
   --blur-edge: 3px;
   --shadow-card: 0 1px 2px rgb(23 35 63 / 6%), 0 12px 32px rgb(23 35 63 / 7%);
   --shadow-calculator: 0 8px 32px rgb(23 35 63 / 35%);
@@ -84,7 +96,7 @@
   --size-chip: 2.25rem;
   --size-checkbox: 1.125rem;
   --size-letter: 2rem;
-  /* How far KaTeX formulas that end with a root or an index stick out of their box. */
+  /* How far KaTeX formulas, such as fractions and those that end with a root, stick out of their box. */
   --size-formula-overhang: 2px;
   --size-exercise-number: 1.25rem;
   --size-section-icon: 1.75rem;
@@ -119,12 +131,9 @@
   --height-blackboard-corner: calc(var(--size-control) + 2 * var(--space-2));
   /* On narrower screens the answer blank scrolls: otherwise its boxes would be too small. */
   --width-blank-min: 42rem;
-  /* The bar at the top, with the space below it */
-  --height-test-bar: calc(var(--size-control) + 2 * var(--space-3) + var(--space-4));
   --width-split-line: 0.25rem;
   --width-split-handle: 0.5rem;
   --height-split-handle: 2.5rem;
-  --width-test-sections: 20rem;
   --width-gate: 26rem;
   --width-lesson: 52rem;
   --width-topic-filter: 14rem;
@@ -146,4 +155,137 @@
 
   --duration: 140ms;
   --duration-panel: 300ms;
+  --duration-blink: 1s;
+  --duration-figures: 1s;
+}
+
+/* The new design. Pages get it one by one: now the question bank of the printed books, its topics,
+   and the pages with real tests. */
+.shtemaran,
+.tests-page,
+.time-warning {
+  /* Changed for this design */
+  --color-paper: #f4f6fb;
+  --color-grid: #e6ebf5;
+  --color-line: #dfe5f0;
+  --color-line-strong: #a3aec4;
+  --color-accent-soft: #edf1fd;
+  --radius-sm: 0.625rem;
+  --radius-lg: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(23 35 63 / 5%), 0 14px 36px -12px rgb(23 35 63 / 14%);
+
+  /* Color */
+  --color-line-control: #cbd3e3;
+  --color-control-disabled: #e4e9f2;
+  --color-hover: #f1f4fa;
+  --color-accent-hover: #dfe7fc;
+  --color-chosen: #e4eafa;
+  --color-chosen-hover: #ccd7f6;
+  --color-picked: #d3e2ff;
+  --color-picked-line: #7ea6f4;
+  --color-disabled: #b9c2d3;
+  --color-part: #dfe5f0;
+  --color-part-correct: #22a372;
+  --color-part-incorrect: #dc5148;
+  /* The numbers of the exercises. The open one has a border in the `-strong` color. */
+  --color-number-line: #dcdfe6;
+  --color-number-edge: #bcc3d0;
+  --color-number-strong: #4a5876;
+  --color-number-correct: #d3f1d9;
+  --color-number-correct-line: #93cfa2;
+  --color-number-correct-ink: #0a4d21;
+  --color-number-correct-strong: #1d8a4b;
+  --color-number-incorrect: #fbd5d8;
+  --color-number-incorrect-line: #e39aa0;
+  --color-number-incorrect-ink: #7d0d15;
+  --color-number-incorrect-strong: #c22f3a;
+  --color-number-partial: #ffe7b0;
+  --color-number-partial-line: #e6b454;
+  --color-number-partial-ink: #6b4300;
+  --color-number-partial-strong: #c07a00;
+
+  /* Type */
+  --text-icon-xs: 0.5625rem;
+  --text-icon-sm: 0.6875rem;
+  --text-caption: 0.8125rem;
+  --text-number: 0.84375rem;
+  --text-list: 0.90625rem;
+  --text-compact: 0.9375rem;
+  --text-title: 1.75rem;
+  --text-ring: 2.5rem;
+  --text-title-narrow: 1.375rem;
+  --leading-list: 1.3;
+  --lines-name: 2;
+
+  /* The most that a tall condition takes where the questions are shown one at a time */
+  --height-step-text: 55%;
+  /* So that a graph is visible as a whole */
+  --height-step-picture: 24dvh;
+
+  /* Shape */
+  --radius-number: 0.3125rem;
+  --radius-tile: 0.5rem;
+  --radius-option: 0.75rem;
+  --shadow-switch: 0 1px 3px rgb(23 35 63 / 16%);
+  --size-edge: 1.5rem;
+
+  /* Size */
+  --height-header: 4rem;
+  --height-header-narrow: 6.125rem;
+  --width-panel: 21.25rem;
+  --width-panel-small: 19rem;
+  --width-sheet: 67.5rem;
+  --width-pager-count: 7rem;
+  --height-answers-button: 2rem;
+  --width-lesson-panel: 45rem;
+  --width-exam-menu: 15rem;
+  --width-topic-search: 21rem;
+  --width-topic-title: 14rem;
+  --width-topic-count: 5.25rem;
+  /* The least. There are as many columns as fit. */
+  --width-topic-card: 24rem;
+  --width-lesson: 58rem;
+  --width-lesson-cards: 65rem;
+  --width-tests: 75rem;
+  --width-test-year: 20rem;
+  --width-test-side: 21rem;
+  --width-test-blank: 62rem;
+  --width-timer: 10rem;
+  --width-timer-narrow: 6.5rem;
+  --width-time-warning: 44rem;
+  --width-result-modal: 70rem;
+  --height-blank-head: 3.5rem;
+  --size-part-bar: 0.25rem;
+  --size-legend: 0.625rem;
+  --size-ring: 9.5rem;
+  --size-ring-line: 0.75rem;
+  --size-ring-narrow: 7rem;
+  --size-ring-line-narrow: 0.625rem;
+  --size-compact: 2.625rem;
+  --size-compact-narrow: 2.375rem;
+  --size-touch: 3rem;
+  --size-tile: 1.875rem;
+  --size-chosen: 1.75rem;
+  --size-chosen-scrollbar: 0.25rem;
+  --size-number: 2.25rem;
+  --size-number-narrow: 2.625rem;
+  --size-question-number: 2rem;
+  --size-question-number-narrow: 1.75rem;
+  --size-part: 1.25rem;
+  --size-part-line: 0.3125rem;
+  --size-part-line-hover: 0.5625rem;
+  --size-section-mark: 0.1875rem;
+  --size-chevron: 0.45em;
+  --size-result-mark: 1.375rem;
+  --space-sheet: 2.75rem;
+  --space-sheet-small: 1.75rem;
+  --distance-appear: 0.375rem;
+  /* In a lower window the page scrolls, so that some of the exercise is always visible. */
+  --height-min-shtemaran: 28rem;
+
+  /* Only inside the page: the blackboard is above both. */
+  --layer-panel: 2;
+  --layer-header: 3;
+
+  --duration-appear: 220ms;
 }

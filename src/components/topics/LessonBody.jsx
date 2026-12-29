@@ -1,33 +1,33 @@
 import { useTranslation } from 'react-i18next';
+import { LESSON_PART } from '../../config/constants.js';
 import { DifficultyMeter } from '../DifficultyMeter.jsx';
 import { InlineMarkup, Markup } from '../Markup.jsx';
 import { LessonSection } from './LessonSection.jsx';
 
 /** A lesson has either `types`, the kinds of questions with their steps and examples, or `examples`. */
 export function LessonBody({ lesson: { idea, rules, types, examples, mistakes, figures } }) {
-  const { t } = useTranslation();
   return (
     <div className="lesson-body">
-      <LessonSection title={t('lesson.idea')}>
+      <LessonSection part={LESSON_PART.IDEA}>
         <Markup source={idea} figures={figures} />
       </LessonSection>
-      <LessonSection title={t('lesson.rules')}>
+      <LessonSection part={LESSON_PART.RULES}>
         {rules.map((rule, i) => (
           <Rule key={i} {...rule} figures={figures} />
         ))}
       </LessonSection>
       {types ? (
-        <LessonSection title={t('lesson.types')}>
+        <LessonSection part={LESSON_PART.TYPES}>
           {types.map((type, i) => (
             <QuestionType key={i} {...type} figures={figures} />
           ))}
         </LessonSection>
       ) : (
-        <LessonSection title={t('lesson.examples')}>
+        <LessonSection part={LESSON_PART.EXAMPLES}>
           <Examples examples={examples} figures={figures} />
         </LessonSection>
       )}
-      <LessonSection title={t('lesson.mistakes')}>
+      <LessonSection part={LESSON_PART.MISTAKES}>
         <ul className="mistakes">
           {mistakes.map((mistake, i) => (
             <li key={i}>

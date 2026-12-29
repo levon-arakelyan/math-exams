@@ -18,6 +18,15 @@ export const ROUTES = {
   ADMIN_LESSON: '/admin/:adminExamId/topics/:topicId',
 };
 
+/** The pages with the new design, which has a header of its own, in the exams with a `startPlace` */
+export const OWN_HEADER_ROUTES = [
+  ROUTES.QUESTIONS,
+  ROUTES.TESTS,
+  ROUTES.TEST,
+  ROUTES.TOPICS,
+  ROUTES.LESSON,
+];
+
 /** Addresses from before the parts of an exam had their own. They open the new ones. */
 export const OLD_ROUTES = {
   TESTS: '/tests',

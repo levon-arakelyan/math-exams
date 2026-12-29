@@ -18,8 +18,9 @@ const OPTIONS_KEY = 'download-options';
 /**
  * The download button and its modal, where students choose how the PDF looks. `onDownload` gets
  * the choice of each option, true for a checked one without choices, and null for the others.
+ * `description` tells which filters are used, or is empty.
  */
-export function DownloadModal({ questionCount, isPreparing, onDownload }) {
+export function DownloadModal({ questionCount, description, isPreparing, onDownload }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = usePageState(OPTIONS_KEY, DEFAULT_PRINT_OPTIONS);
@@ -64,6 +65,7 @@ export function DownloadModal({ questionCount, isPreparing, onDownload }) {
           onSubmit={submit}
           onClose={() => setIsOpen(false)}
         >
+          {description && <p className="download-note">{description}</p>}
           {Object.values(PRINT_OPTION).map((id) => (
             <DownloadOption
               key={id}

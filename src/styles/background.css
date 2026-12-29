@@ -1,0 +1,87 @@
+/* Behind the pages: the body has the grid, above it is a soft light in two corners of every page, and
+   then the geometric figures. */
+body::before,
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The figures appear little by little, also after a test. */
+.background {
+  transition:
+    opacity var(--duration-figures),
+    visibility var(--duration-figures);
+}
+
+@starting-style {
+  .background {
+    opacity: 0;
+  }
+}
+
+.background-figures {
+  position: absolute;
+  inset: 0;
+}
+
+body::before {
+  content: "";
+  background:
+    radial-gradient(var(--size-glow) at 0% 0%, var(--color-glow), transparent),
+    radial-gradient(var(--size-glow) at 100% 100%, var(--color-glow), transparent);
+}
+
+.background-figures > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  opacity: var(--opacity-figure);
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1;
+  will-change: transform;
+}
+
+.background-figures :is(path, circle, ellipse) {
+  vector-effect: non-scaling-stroke;
+}
+
+.background-figures .main {
+  stroke-width: 1.75;
+}
+
+.background-figures .dash {
+  stroke-dasharray: 5 5;
+}
+
+.background-figures .dot {
+  fill: var(--color-accent);
+  stroke: none;
+}
+
+/* Nothing distracts during a test. */
+:root:has(.is-exam) .background {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.can-drag-figure {
+  cursor: grab;
+}
+
+.is-dragging-figure,
+.is-dragging-figure * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+@media print {
+  body::before,
+  .background {
+    display: none;
+  }
+}

@@ -2,6 +2,7 @@ import {
   BLANK,
   BLANK_SECTIONS,
   CORRECTIONS,
+  NUMBER_STATE,
   QUESTION_TYPE,
   STATEMENT_ANSWER,
   STATEMENT_NUMBERS,
@@ -31,6 +32,12 @@ export const ANSWER_KEYS = [...SECTION_BY_KEY.keys()];
 
 export const findSection = (number) =>
   BLANK_SECTIONS.find(({ from, to }) => number >= from && number <= to);
+
+/** The keys of all answers of a question: one, or one for each of its statements. */
+export const getQuestionKeys = (number) =>
+  findSection(number).type === QUESTION_TYPE.STATEMENTS
+    ? getStatementKeys(number)
+    : [String(number)];
 
 export const getCorrectionKeys = (type) => range(1, CORRECTIONS[type]).map((i) => `${type}-${i}`);
 const CORRECTION_KEYS = Object.keys(CORRECTIONS).flatMap(getCorrectionKeys);
@@ -115,6 +122,13 @@ export function getFinalAnswers(marks) {
     answers[target] = readNumber(marks[key].value);
   });
   return answers;
+}
+
+/** What the number of a question shows. `answers` are from getFinalAnswers. */
+export function getNumberState(number, answers, notes) {
+  const keys = getQuestionKeys(number);
+  if (keys.every((key) => key in answers)) return NUMBER_STATE.COPIED;
+  return keys.some((key) => key in notes) ? NUMBER_STATE.NOTED : NUMBER_STATE.EMPTY;
 }
 
 /** For a statement of a test. Null means that the exam accepted any answer. */

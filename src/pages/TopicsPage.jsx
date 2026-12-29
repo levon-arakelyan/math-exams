@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Notice } from '../components/Notice.jsx';
@@ -7,17 +6,15 @@ import { TopicFilters } from '../components/topics/TopicFilters.jsx';
 import { TopicTable } from '../components/topics/TopicTable.jsx';
 import { findAnyExam } from '../config/all-exams.js';
 import { TOPIC_LIST } from '../config/constants.js';
-import { useLoaded } from '../hooks/useLoaded.js';
 import { usePageState } from '../hooks/usePageState.jsx';
+import { useTopicCounts } from '../hooks/useTopicCounts.js';
 import { TopicLanguage } from '../i18n/TopicLanguage.jsx';
 import {
-  countByTopic,
   filterTopics,
   getExamTopics,
   NO_TOPIC_FILTERS,
   sortTopics,
 } from '../services/topic-list.js';
-import { questionLoader } from '../storage/bank.js';
 import { DefaultPage } from './DefaultPage.jsx';
 
 export function TopicsPage() {
@@ -35,8 +32,7 @@ function Topics({ exam }) {
   const { t, i18n } = useTranslation();
   const [filters, setFilters] = usePageState(`topicFilters-${exam.id}`, NO_TOPIC_FILTERS);
   const [sort, setSort] = usePageState(`topicSort-${exam.id}`, null);
-  const { data: questions } = useLoaded(questionLoader, exam.dataDir);
-  const counts = useMemo(() => questions && countByTopic(exam, questions), [exam, questions]);
+  const counts = useTopicCounts(exam);
 
   const matches = filterTopics(getExamTopics(exam), filters);
   const topics = sortTopics(matches, sort, counts, i18n.language);

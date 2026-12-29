@@ -12,8 +12,9 @@ body {
   font: var(--text-md) / var(--leading) var(--font-body);
   background-color: var(--color-paper);
   background-image:
-    linear-gradient(var(--color-grid) var(--border), transparent var(--border)),
-    linear-gradient(90deg, var(--color-grid) var(--border), transparent var(--border));
+    linear-gradient(var(--color-page-grid) var(--border), transparent var(--border)),
+    linear-gradient(90deg, var(--color-page-grid) var(--border), transparent var(--border));
+  background-attachment: fixed;
   background-size: var(--size-grid) var(--size-grid);
 }
 
@@ -27,7 +28,6 @@ p {
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
   text-wrap: balance;

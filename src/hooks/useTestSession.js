@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BROWSER_DB } from '../config/constants.js';
-import { getValue, setValue } from '../storage/browser-db.js';
+import { getTestSession, saveTestSession } from '../storage/test-sessions.js';
 
 /**
  * The attempt at a test that is saved in this browser: { startedAt, finishedAt, marks, notes }.
@@ -10,11 +9,10 @@ import { getValue, setValue } from '../storage/browser-db.js';
  */
 export function useTestSession(testId) {
   const [session, setSession] = useState();
-  const key = `${BROWSER_DB.KEYS.TEST}-${testId}`;
 
   useEffect(() => {
     let isCurrent = true;
-    getValue(key)
+    getTestSession(testId)
       .catch((error) => {
         // The test still works if the browser blocks storage; it just isn't saved.
         console.error(error);
@@ -24,12 +22,12 @@ export function useTestSession(testId) {
     return () => {
       isCurrent = false;
     };
-  }, [key]);
+  }, [testId]);
 
   /** The result can be awaited, before a page that reads the saved attempt is opened. */
   const save = (next) => {
     setSession(next);
-    return setValue(key, next).catch((error) => {
+    return saveTestSession(testId, next).catch((error) => {
       console.error('The test could not be saved in this browser.', error);
     });
   };

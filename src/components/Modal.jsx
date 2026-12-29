@@ -8,7 +8,15 @@ import { ICONS } from '../config/icons.js';
  * closed, however that happened, and `onSubmit` before that if its submit button was used.
  * The buttons at the bottom stay visible while `children` scroll.
  */
-export function Modal({ title, submitText, hasCancel = false, onSubmit, onClose, children }) {
+export function Modal({
+  title,
+  submitText,
+  hasCancel = false,
+  className = '',
+  onSubmit,
+  onClose,
+  children,
+}) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
   const titleId = useId();
@@ -26,7 +34,7 @@ export function Modal({ title, submitText, hasCancel = false, onSubmit, onClose,
   return (
     <dialog
       ref={dialogRef}
-      className="modal"
+      className={`modal ${className}`}
       aria-labelledby={titleId}
       onClick={closeOutside}
       onClose={onClose}

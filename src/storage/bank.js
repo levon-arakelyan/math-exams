@@ -6,7 +6,7 @@ import { linkExercises } from '../services/exercises.js';
 import { readTest } from '../services/test-blank.js';
 import { setTopicStructure } from '../services/topic-structure.js';
 import { createLoader } from './loader.js';
-import { loadJson, loadPictureUrl, unlock, unlockWithSaved } from './vault.js';
+import { loadFile, loadJson, loadPictureUrl, unlock, unlockWithSaved } from './vault.js';
 
 /** The pages need the topics from the start, so they are loaded together with unlocking. */
 async function prepare(isUnlocked) {
@@ -45,6 +45,9 @@ export const questionLoader = createLoader(async (dataDir) =>
 export const lessonLoader = createLoader(
   async (language) => (await loadJson(BANK.TOPICS_FILES[language])).lessons,
 );
+
+/** Original PDFs by their path. */
+export const pdfLoader = createLoader(loadFile);
 
 /** Addresses for <img> by the path of the picture. They work until the page is closed. */
 export const pictureLoader = createLoader(loadPictureUrl);

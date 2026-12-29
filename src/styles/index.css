@@ -1,6 +1,8 @@
 @import "katex/dist/katex.min.css";
+@import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";
+@import "./background.css";
 @import "./layout.css";
 @import "./content.css";
 @import "./components.css";
@@ -10,5 +12,8 @@
 @import "./topics.css";
 @import "./tests.css";
 @import "./atestavorum.css";
+@import "./shtemaran.css";
+@import "./tests-page.css";
+@import "./topics-page.css";
 @import "./gate.css";
 @import "./print.css";

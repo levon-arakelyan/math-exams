@@ -1,8 +1,19 @@
+import { EXAMS } from '../config/exams.js';
 import { NO_FILTERS } from '../services/filters.js';
 import { usePageState } from './usePageState.jsx';
 import { useProgress } from './useProgress.jsx';
 
-const NEW_SESSION = { filters: NO_FILTERS, progress: {}, pageId: null };
+/** By exam. Those with printed books open at their first section. */
+const NEW_SESSIONS = Object.fromEntries(
+  EXAMS.map(({ id, startPlace }) => [
+    id,
+    {
+      filters: { ...NO_FILTERS, id: { ...NO_FILTERS.id, ...startPlace } },
+      progress: {},
+      pageId: null,
+    },
+  ]),
+);
 
 /**
  * The filters and the current page of an exam. `progress` holds the answers from when the filters
@@ -11,7 +22,7 @@ const NEW_SESSION = { filters: NO_FILTERS, progress: {}, pageId: null };
  */
 export function useExamSession(examId) {
   const { progress } = useProgress();
-  const [session, setSession] = usePageState(examId, NEW_SESSION);
+  const [session, setSession] = usePageState(examId, NEW_SESSIONS[examId]);
   return {
     ...session,
     setFilters: (filters) => setSession({ ...session, filters, progress }),

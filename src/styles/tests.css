@@ -1,4 +1,5 @@
-/* Pages with real tests: the list, the instructions, the exam and its result */
+/* The pages of Ատեստավորում, and the answers and the answer blank of the tests of Միասնական. The pages
+   of those are in tests-page.css. */
 .layout.is-test {
   gap: var(--space-4);
   align-content: start;
@@ -7,11 +8,6 @@
 .test-list-head {
   display: grid;
   gap: var(--space-1);
-}
-
-.test-year {
-  display: grid;
-  gap: var(--space-2);
 }
 
 .test-list {
@@ -65,26 +61,6 @@
   padding-left: var(--space-5);
 }
 
-.test-wish {
-  font-weight: var(--weight-medium);
-  text-align: right;
-}
-
-/* What is easy to overlook */
-.test-note {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-3);
-  padding: var(--space-4);
-  background: var(--color-accent-soft);
-  border: var(--border) solid var(--color-accent);
-  border-radius: var(--radius-sm);
-}
-
-.test-note > h3 {
-  margin: 0;
-}
-
 .test-start > .button {
   justify-self: center;
   margin-top: var(--space-3);
@@ -122,28 +98,6 @@
 
 .timer.is-ending {
   color: var(--color-incorrect);
-}
-
-.test-views {
-  display: none;
-}
-
-.test-sheets {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.booklet > .navigator {
-  border-bottom: var(--border) solid var(--color-line);
-}
-
-.booklet-page {
-  display: grid;
-  place-items: center;
-  min-height: var(--size-control);
-  padding: 0 var(--space-4);
-  font-variant-numeric: tabular-nums;
-  border: var(--border) solid var(--color-line-strong);
 }
 
 /* Answers in the booklet and in the tests for teachers */
@@ -468,86 +422,22 @@
 .digit > input:focus {
   outline: var(--border-strong) solid var(--color-accent);
   outline-offset: var(--border);
+  animation: digit-blink var(--duration-blink) step-end infinite;
 }
 
-/* After the test */
-.test-result {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+@keyframes digit-blink {
+  50% {
+    outline-color: transparent;
+  }
 }
 
-.test-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5) var(--space-7);
-  align-items: center;
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: var(--border) solid var(--color-line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+@media (prefers-reduced-motion: reduce) {
+  .digit > input:focus {
+    animation: none;
+  }
 }
 
-.test-points {
-  display: grid;
-  gap: var(--space-2);
-  justify-items: start;
-}
-
-.test-points strong {
-  font-size: var(--text-xl);
-}
-
-.test-summary table {
-  flex: 1 1 var(--width-test-sections);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-  border-collapse: collapse;
-}
-
-.test-summary th,
-.test-summary td {
-  padding: var(--space-2);
-  text-align: left;
-  border-bottom: var(--border) solid var(--color-line);
-}
-
-.test-summary :is(th, td):not(:first-child) {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.test-summary > .hint {
-  flex-basis: 100%;
-}
-
-.question-result {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-sm);
-  list-style: none;
-  border: var(--border) solid var(--color-line);
-  border-radius: var(--radius-sm);
-}
-
-.question-result li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
-}
-
-.question-result .is-correct {
-  color: var(--color-correct);
-}
-
-.question-result .is-incorrect {
-  color: var(--color-incorrect);
-}
-
-/* The exam is as tall as the window: the booklet and the blank scroll inside. */
+/* The test is as tall as the window: its parts scroll inside. */
 #root:has(> .is-running) {
   display: flex;
   flex-direction: column;
@@ -562,69 +452,10 @@
   min-height: 0;
 }
 
-.is-running > .test-sheets {
-  grid-template-rows: minmax(0, 1fr);
-  min-height: 0;
-}
-
-.is-running .booklet {
-  min-height: 0;
-}
-
-.is-running .booklet > .card {
-  flex: 1;
-  min-height: 0;
-}
-
-.is-running .blank {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  min-height: 0;
-}
-
-.is-running .blank-scroll {
-  overflow: auto;
-}
-
-/* The pages are above the card here, so its scrollbar ends before the rounded corner below. */
-@media (width > 64rem) {
-  .practice.booklet > .card {
-    margin-block: 0 var(--radius-lg);
-    padding-block: var(--space-5) calc(var(--space-6) - var(--radius-lg));
-  }
-}
-
 @media (max-width: 64rem) {
   .test-bar {
     margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
     padding-inline: var(--space-4);
-  }
-
-  .test-views {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
-  }
-
-  /* The bar, the buttons for the two views, and what they show */
-  .layout.is-running {
-    grid-template-rows: auto auto minmax(0, 1fr);
-  }
-
-  .test-views > [aria-pressed="true"],
-  .test-views > [aria-pressed="true"]:hover:enabled {
-    color: var(--color-surface);
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
-  .test-sheets {
-    scroll-margin-top: var(--height-test-bar);
-  }
-
-  .test-sheets[data-view="booklet"] > .blank,
-  .test-sheets[data-view="blank"] > .booklet {
-    display: none;
   }
 }
 

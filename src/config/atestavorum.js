@@ -3,7 +3,7 @@ import { LANGUAGE, STATUS } from './constants.js';
 /** A part of addresses, and of the names under which answers are saved. */
 export const ATESTAVORUM_ID = 'atestavorum';
 
-const TESTS_DIR = 'data/atestavorum';
+const TESTS_DIR = 'data/atestavorum/tests';
 const YEARS = [2026, 2025, 2024, 2023, 2022];
 
 /** Tests for the qualification of teachers, the newest first. `id` is also the address. */

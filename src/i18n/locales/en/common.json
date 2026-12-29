@@ -60,20 +60,11 @@
     "choice": "Multiple choice",
     "typed": "Typed answer"
   },
-  "idParts": {
-    "book": "Book",
-    "chapter": "Chapter",
-    "section": "Topic",
-    "number": "Question"
-  },
-  "books": {
-    "1": "Book 1",
-    "2": "Book 2"
-  },
-  "chapters": {
-    "1": "Multiple choice",
-    "2": "Short answer",
-    "3": "True or false statements"
+  "chosenFilters": {
+    "search": "“{{text}}”",
+    "difficulties": "Difficulty: {{values}}",
+    "statuses": "Status: {{values}}",
+    "answerTypes": "Answer type: {{values}}"
   },
   "filters": {
     "title": "Filters",
@@ -108,10 +99,7 @@
     "status": "Status",
     "answerType": "Answer type",
     "topics": "Domains and skills",
-    "all": "All",
-    "inBook": "Find in the book",
-    "bookSection": "{{number}}. {{name}}",
-    "numberPlaceholder": "Type the number of the question"
+    "all": "All"
   },
   "calculator": {
     "title": "Calculator",
@@ -137,6 +125,16 @@
       "checkNext": "Next step"
     }
   },
+  "answerWindow": {
+    "title": "Questions",
+    "open": "Questions separately",
+    "join": "Questions together",
+    "close": "Close the separate window",
+    "previous": "Previous question",
+    "next": "Next question",
+    "position": "Question {{number}} / {{total}}",
+    "divider": "Change the width of the questions"
+  },
   "blackboard": {
     "title": "Blackboard",
     "undo": "Undo",
@@ -146,7 +144,6 @@
     "question": "Question",
     "close": "Close",
     "divider": "Change the width of the blackboard",
-    "show": "Show the blackboard",
     "draw": "Draw",
     "wrongFunction": "This function could not be read.",
     "wrongValues": "These values could not be read. Check the formula and the limits.",
@@ -293,13 +290,15 @@
     "correctAnswerIs": "The correct answer is ",
     "explanation": "Explanation",
     "noExplanation": "This question has no explanation.",
-    "reset": "Reset question",
+    "reset": "Try again",
     "noMatches": "No questions match these filters",
     "noMatchesHint": "Remove a filter to see more questions.",
     "emptyBank": "Your question bank is empty",
     "emptyBankHint": "Add questions to its questions.json file and encrypt them to get started."
   },
   "print": {
+    "description_one": "{{filters}} · {{count}} question",
+    "description_other": "{{filters}} · {{count}} questions",
     "fileName_one": "{{title}} - {{count}} question",
     "fileName_other": "{{title}} - {{count}} questions",
     "answerBlank": "Answer:",

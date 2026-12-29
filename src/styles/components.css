@@ -238,22 +238,6 @@
   background: var(--color-paper);
 }
 
-/* The place of an exercise in the book, framed to set it apart from the other filters */
-.book-filters {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-  margin: 0;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  border: var(--border) solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
-}
-
-.book-filters legend {
-  padding-inline: var(--space-2);
-  font-weight: var(--weight-bold);
-}
-
 .filters .field:has(:disabled) {
   color: var(--color-ink-soft);
 }
@@ -417,6 +401,24 @@
   font-weight: var(--weight-medium);
 }
 
+/* It stays while the questions scroll. It is wider than its text, to cover the marks on options.
+   Its size must not depend on is-sticky, which depends on the size. */
+.condition.is-card-condition {
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3);
+}
+
+.condition.is-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface);
+}
+
+.condition.is-stuck {
+  box-shadow: 0 var(--border) var(--color-line-strong);
+}
+
 .exercise-question {
   display: flex;
   gap: var(--space-2);
@@ -486,11 +488,6 @@
   background: none;
 }
 
-.exercise-body .result {
-  gap: var(--space-2);
-  padding: var(--space-3);
-}
-
 /* An option that is only text, on the blackboard and in the booklet of a test */
 .text-option {
   display: flex;
@@ -525,33 +522,88 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--border) solid var(--color-line);
-  border-radius: var(--radius-sm);
 }
 
+/* A strip with the result and its buttons, which go below the text where there is little room */
 .result-head {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
 }
 
 .result-text {
+  flex: 1 1 var(--size-result-text);
+  min-width: 0;
   outline: none;
+}
+
+.result-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.result-buttons > .button {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--size-result-button);
+  padding-block: var(--space-1);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  border-color: transparent;
+}
+
+@media (max-width: 48rem) {
+  .result-head {
+    padding: var(--space-2);
+  }
+
+  .result-buttons {
+    flex: 1 1 100%;
+  }
+
+  .result-buttons > .button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: var(--space-2);
+  }
 }
 
 .is-correct > .result-head {
   color: var(--color-correct);
+  background: var(--color-correct-soft);
 }
 
 .is-incorrect > .result-head {
   color: var(--color-incorrect);
+  background: var(--color-incorrect-soft);
 }
 
-.result-head .button {
-  color: var(--color-ink);
+.result-note {
+  padding-left: var(--space-4);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.result-explanation {
+  padding: var(--space-1) var(--space-4);
+  border-left: var(--border-result) solid var(--color-line);
+}
+
+.result-explanation > .content {
+  font-size: var(--text-explanation);
+}
+
+.is-correct > .result-explanation {
+  border-color: var(--color-correct-line);
+}
+
+.is-incorrect > .result-explanation {
+  border-color: var(--color-incorrect-line);
 }
 
 /* Question navigator: always one row, QuestionNavigator.jsx shows as many squares as fit */

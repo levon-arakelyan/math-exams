@@ -8,6 +8,8 @@ export const SITE_LANGUAGE = LANGUAGE.ENGLISH;
 export const TOPIC_LANGUAGE = { DEFAULT: LANGUAGE.ENGLISH, STORAGE_KEY: 'topics-language' };
 
 export const STATUS = { UNANSWERED: 'unanswered', CORRECT: 'correct', INCORRECT: 'incorrect' };
+/** An exercise can also have only some of its answers, all of them right. See joinStatuses. */
+export const EXERCISE_STATUS = { ...STATUS, PARTIAL: 'partial' };
 export const ANSWER_TYPE = { CHOICE: 'choice', TYPED: 'typed' };
 
 /** The question bank on disk. Paths are relative to the project folder. */
@@ -60,11 +62,33 @@ export const BROWSER_DB = {
   VERSION: 2,
   STORE: 'keyval',
   /** The attempt at a test is saved as test-2026-june-1. */
-  KEYS: { PROGRESS: 'progress', TEST: 'test' },
+  KEYS: { PROGRESS: 'progress', TEST: 'test', WARNED_TESTS: 'warned-tests' },
 };
+
+/** The condition of an exercise stays at the top while its questions scroll. */
+export const STICKY_TEXT = {
+  /** A text taller than this part of what scrolls would cover too much, so it scrolls away. */
+  MAX_SHARE: 0.3,
+  /** Set on what scrolls: how much of its top the text covers. Styles use it too. */
+  HEIGHT_VARIABLE: '--height-sticky-text',
+};
+
+/** The questions of an exercise, next to its condition. The widths are as in BOARD_SIDE. */
+export const ANSWER_SIDE = {
+  ID: 'answers',
+  MAIN_MIN: 350,
+  SIDE_MIN: 350,
+  SIDE_DEFAULT: 50,
+  STORAGE_KEY: 'answers-width',
+};
+
+/** The page is not made narrower than this, in pixels. The same as --width-min-page in tokens.css. */
+export const MIN_PAGE_WIDTH = 350;
 
 /** Where the page has one column, as in styles/layout.css. */
 export const NARROW_SCREEN = '(max-width: 64rem)';
+/** Phones, as in styles/topics-page.css */
+export const PHONE_SCREEN = '(max-width: 48rem)';
 
 /** Also the values of aria-sort. */
 export const SORT_DIRECTION = { ASCENDING: 'ascending', DESCENDING: 'descending' };
@@ -102,6 +126,8 @@ export const PRINT = {
   /** Rows of exercises are wider: they hold the answers of several questions. */
   MAX_EXERCISE_ANSWER_COLUMNS: 2,
   MIN_ANSWERS_PER_COLUMN: 10,
+  /** Between the names of the filters, in the PDF and in the modal */
+  FILTER_SEPARATOR: ' · ',
   /** Pixels left free below the answers, because printed heights are rounded differently. */
   ANSWER_PAGE_RESERVE: 8,
 };
@@ -157,4 +183,35 @@ export const NAVIGATOR = {
   MAX_SQUARES: 15,
   /** With fewer squares, dots at both ends would leave almost no numbers. */
   MIN_SQUARES_WITH_DOTS: 5,
+};
+
+/** The row with the numbers of a section above an exercise, in pixels. */
+export const NUMBER_ROW = {
+  /** The smallest width of a number. It is wider where it is pressed with a finger. */
+  MIN_WIDTH: 33,
+  MIN_WIDTH_NARROW: 40,
+  GAP: 5,
+  /** The width of the buttons at both ends */
+  ARROW: 30,
+};
+
+/** How long a downloaded file is kept in memory, in milliseconds. Large ones take a while to save. */
+export const REVOKE_DELAY = 60 * 1000;
+
+/** Space left around a section when the list of the sections scrolls to it, in pixels. */
+export const SECTION_SCROLL_SPACE = 12;
+
+/** A part is being read once its start is this near to the top of what scrolls, in pixels. */
+export const SCROLL_SPY_SPACE = 40;
+
+/** The panel of the pages with topics. It is also the key under which they remember it. */
+export const TOPICS_PANEL_ID = 'topics-panel';
+
+/** The parts of a lesson. They are also the IDs of their elements. */
+export const LESSON_PART = {
+  IDEA: 'idea',
+  RULES: 'rules',
+  TYPES: 'types',
+  EXAMPLES: 'examples',
+  MISTAKES: 'mistakes',
 };

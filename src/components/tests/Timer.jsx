@@ -1,11 +1,10 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
+import { ICONS } from '../../config/icons.js';
 import { TEST_TIME } from '../../config/tests.js';
+import { isEndingSoon, useSecondsLeft } from '../../hooks/useSecondsLeft.js';
 
-const SECOND = 1000;
 const SECONDS = 60;
-
-const getSecondsLeft = (endsAt) => Math.max(0, Math.ceil((endsAt - Date.now()) / SECOND));
 
 /** 2:59:07 */
 function formatTime(seconds) {
@@ -14,31 +13,28 @@ function formatTime(seconds) {
   return [Math.floor(minutes / SECONDS), ...parts].join(':');
 }
 
-/** The time that is left. It reads the clock, so it is right even after the page was closed. */
-export function Timer({ endsAt, onEnd }) {
+/**
+ * The time that is left, or was left at `stoppedAt`. With `hasIcon` it has a stopwatch, and with `hasLine` a line that shows how
+ * much of the whole time it is.
+ */
+export function Timer({ endsAt, stoppedAt, onEnd, hasIcon = false, hasLine = false }) {
   const { t } = useTranslation();
-  const [seconds, setSeconds] = useState(() => getSecondsLeft(endsAt));
-
-  const tick = useEffectEvent(() => {
-    const left = getSecondsLeft(endsAt);
-    setSeconds(left);
-    if (left === 0) onEnd?.();
-  });
-  useEffect(() => {
-    tick();
-    const timer = setInterval(() => tick(), TEST_TIME.TICK);
-    return () => clearInterval(timer);
-  }, [endsAt]);
-
-  const isEnding = seconds * SECOND <= TEST_TIME.WARNING;
+  const seconds = useSecondsLeft(endsAt, { onEnd, stoppedAt });
   return (
     <span
       role="timer"
-      className={isEnding ? 'timer is-ending' : 'timer'}
+      className={isEndingSoon(seconds) ? 'timer is-ending' : 'timer'}
       aria-label={t('tests.timer')}
       title={t('tests.timer')}
     >
+      {hasIcon && <FontAwesomeIcon icon={ICONS.TIMER} />}
       {formatTime(seconds)}
+      {hasLine && (
+        <span
+          className="part-line"
+          style={{ '--part': (seconds * TEST_TIME.SECOND) / TEST_TIME.DURATION }}
+        />
+      )}
     </span>
   );
 }

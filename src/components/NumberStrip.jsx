@@ -1,0 +1,94 @@
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NARROW_SCREEN, NUMBER_ROW } from '../config/constants.js';
+import { ICONS } from '../config/icons.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
+
+const { GAP, ARROW, MIN_WIDTH, MIN_WIDTH_NARROW } = NUMBER_ROW;
+
+/** The width of an element, also after it changes. */
+function useWidth(ref) {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const measure = () => setWidth(ref.current.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+}
+
+/**
+ * Numbers in one row, or in up to `rows`: `items` are { id, number, status, name, title, isOpen }. If
+ * they don't fit, arrows turn the row, which shows the item `openId` again when another one is opened. `children`
+ * stand below the row.
+ */
+export function NumberStrip({ items, openId, label, onOpen, rows = 1, children }) {
+  const { t } = useTranslation();
+  const isNarrow = useMediaQuery(NARROW_SCREEN);
+  const rowRef = useRef(null);
+  const width = useWidth(rowRef);
+
+  const minWidth = isNarrow ? MIN_WIDTH_NARROW : MIN_WIDTH;
+  const countIn = (space) => Math.max(1, Math.floor((space + GAP) / (minWidth + GAP)));
+  const hasArrows = items.length > countIn(width) * rows;
+  const columns = countIn(hasArrows ? width - 2 * (ARROW + GAP) : width);
+  const size = columns * rows;
+  // All parts have the same height, also the last one.
+  const isGrid = rows > 1 && items.length > columns;
+  const lastPart = Math.ceil(items.length / size) - 1;
+
+  const openIndex = Math.max(0, items.findIndex(({ id }) => id === openId));
+  const ownPart = Math.floor(openIndex / size);
+  const rowKey = [openId, openIndex, items.length, size].join(' ');
+  const [turned, setTurned] = useState({ rowKey, part: ownPart });
+  if (turned.rowKey !== rowKey) setTurned({ rowKey, part: ownPart });
+  const part = turned.rowKey === rowKey ? turned.part : ownPart;
+
+  const arrow = (icon, title, target) =>
+    hasArrows && (
+      <button
+        type="button"
+        className="number-turn"
+        title={title}
+        aria-label={title}
+        disabled={target < 0 || target > lastPart}
+        onClick={() => setTurned({ rowKey, part: target })}
+      >
+        <FontAwesomeIcon icon={icon} />
+      </button>
+    );
+
+  return (
+    <div className="number-area">
+      <div
+        ref={rowRef}
+        className="number-row"
+        role="group"
+        aria-label={label}
+        style={{ '--gap': `${GAP}px`, '--arrow': `${ARROW}px`, '--columns': columns, '--rows': rows }}
+      >
+        {arrow(ICONS.TURN_BACK, t('shtemaran.previousNumbers'), part - 1)}
+        <div className={isGrid ? 'number-squares is-grid' : 'number-squares'}>
+          {items.slice(part * size, (part + 1) * size).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`number-square is-${item.status}`}
+              title={item.title}
+              aria-label={item.name}
+              aria-current={item.isOpen ? 'true' : undefined}
+              onClick={() => onOpen(item.id)}
+            >
+              {item.number}
+            </button>
+          ))}
+        </div>
+        {arrow(ICONS.TURN_FORWARD, t('shtemaran.nextNumbers'), part + 1)}
+      </div>
+      {children}
+    </div>
+  );
+}

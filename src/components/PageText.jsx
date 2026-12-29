@@ -1,3 +1,4 @@
+import { getQuestionNumber } from '../services/exercises.js';
 import { Markup } from './Markup.jsx';
 
 /**
@@ -15,7 +16,7 @@ export const PageText = ({ page: { exercise, questions }, renderAfter, renderAns
     {questions.map((question, i) => (
       <div key={question.id} className="exercise-question">
         {(exercise || question.number) && (
-          <span className="exercise-number">{question.number ?? i + 1}.</span>
+          <span className="exercise-number">{question.number ?? getQuestionNumber(question, i)}.</span>
         )}
         <div className="exercise-body">
           <Markup source={question.question} figures={question.figures} />

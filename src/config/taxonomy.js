@@ -1,4 +1,4 @@
-/** SAT Math domains and skills. IDs are stored in data/sat/questions.json, so never rename them. */
+/** SAT Math domains and skills. IDs are stored in data/sat/questions/questions.json, so never rename them. */
 export const SAT_DOMAINS = [
   {
     id: 'algebra',
@@ -60,7 +60,7 @@ export const SAT_DOMAINS = [
   },
 ];
 
-/** ACT Math domains follow the ACT score report. IDs are stored in data/act/questions.json. */
+/** ACT Math domains follow the ACT score report. IDs are stored in data/act/questions/questions.json. */
 export const ACT_DOMAINS = [
   {
     id: 'act-number-quantity',

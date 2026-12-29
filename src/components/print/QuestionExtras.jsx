@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { getQuestionNumber } from '../../services/exercises.js';
 import { CorrectAnswer } from '../CorrectAnswer.jsx';
 import { Solutions } from './Solutions.jsx';
 
@@ -15,7 +16,7 @@ export function QuestionExtras({ page: { exercise, questions }, hasAnswers, hasS
           <strong>{t('print.correctAnswer', { count })}</strong>
           {questions.map((question, i) => (
             <span key={question.id}>
-              {isExercise && <strong>{i + 1}. </strong>}
+              {isExercise && <strong>{getQuestionNumber(question, i)}. </strong>}
               <CorrectAnswer question={question} separator={t('print.answerSeparator')} />
             </span>
           ))}

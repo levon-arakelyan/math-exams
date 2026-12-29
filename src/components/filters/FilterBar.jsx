@@ -8,7 +8,7 @@ import { DownloadModal } from './DownloadModal.jsx';
 
 /**
  * The row above the filters and the question. `panelId` is the ID of the filter panel, and `board`
- * is from useBlackboard. `questionCount` is how many questions the PDF would have.
+ * is from useBlackboard. `download` is from useDownload.
  */
 export function FilterBar({
   panelId,
@@ -16,9 +16,7 @@ export function FilterBar({
   onToggle,
   matchCount,
   board,
-  questionCount,
-  isPreparing,
-  onDownload,
+  download,
 }) {
   const { t, i18n } = useTranslation();
   return (
@@ -44,9 +42,10 @@ export function FilterBar({
       <BlackboardButton board={board} />
       <Calculator />
       <DownloadModal
-        questionCount={questionCount}
-        isPreparing={isPreparing}
-        onDownload={onDownload}
+        questionCount={download.questionCount}
+        description={download.description}
+        isPreparing={download.isPreparing}
+        onDownload={download.start}
       />
     </div>
   );

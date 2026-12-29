@@ -1,7 +1,11 @@
 import { TOOL } from './blackboard.js';
-import { LANGUAGE } from './constants.js';
+import { EXERCISE_STATUS, LANGUAGE } from './constants.js';
 
-const TESTS_DIR = 'data/tests';
+const TESTS_DIR = 'data/miasnakan/tests';
+/** The original booklets, as 2026/june/1_2026.pdf, or 2023/1_2023.pdf in years with one exam */
+const PDF_DIR = `${TESTS_DIR}/original-pdf`;
+/** The answer blank from the guide of the exam */
+export const BLANK_PDF = `${PDF_DIR}/blank.pdf`;
 
 /** Numbers of the questions in the booklets of 2013, and the numbers that they have on the blank */
 const OLD_NUMBERS = [
@@ -40,16 +44,34 @@ const PAST_EXAMS = [
   { year: 2013, month: null, variants: [1, 2], oldNumbers: OLD_NUMBERS },
 ];
 
-/** `id` is also the address (/miasnakan/tests/2026-june-1). */
-export const TESTS = PAST_EXAMS.flatMap(({ year, month, variants, oldNumbers }) =>
-  variants.map((variant) => {
-    const id = [year, month, variant].filter(Boolean).join('-');
-    return { id, year, month, variant, oldNumbers, file: `${TESTS_DIR}/${id}.json` };
-  }),
-);
+const joinId = (...parts) => parts.filter(Boolean).join('-');
 
-/** The years that have tests, in the same order */
-export const TEST_YEARS = [...new Set(TESTS.map(({ year }) => year))];
+/** The exams with their tests. The `id` of a test is also its address (/miasnakan/tests/2026-june-1). */
+const TEST_DATES = PAST_EXAMS.map(({ year, month, variants, oldNumbers }) => ({
+  id: joinId(year, month),
+  year,
+  month,
+  tests: variants.map((variant) => {
+    const id = joinId(year, month, variant);
+    return {
+      id,
+      year,
+      month,
+      variant,
+      oldNumbers,
+      file: `${TESTS_DIR}/${id}.json`,
+      pdf: [PDF_DIR, year, month, `${variant}_${year}.pdf`].filter(Boolean).join('/'),
+    };
+  }),
+}));
+
+/** The same exams by their years: [{ year, dates }]. In a year, the first exam is first. */
+export const TEST_YEARS = [...new Set(TEST_DATES.map(({ year }) => year))].map((year) => ({
+  year,
+  dates: TEST_DATES.filter((date) => date.year === year).toReversed(),
+}));
+
+export const TESTS = TEST_DATES.flatMap(({ tests }) => tests);
 
 export const findTest = (id) => TESTS.find((test) => test.id === id) ?? null;
 
@@ -75,6 +97,34 @@ export const CORRECTIONS = {
   [QUESTION_TYPE.CHOICE]: 2,
   [QUESTION_TYPE.STATEMENTS]: 1,
   [QUESTION_TYPE.SHORT]: 2,
+};
+
+/** What a test page shows where only one of them fits */
+export const TEST_VIEW = { BOOKLET: 'booklet', BLANK: 'blank' };
+
+/**
+ * What the number of a question tells during the test. `COPIED`: all its answers are on the blank, even
+ * if those in the booklet are different. `NOTED`: not all are, but the booklet has at least one.
+ */
+export const NUMBER_STATE = { EMPTY: 'empty', COPIED: 'copied', NOTED: 'noted' };
+
+/** In how many rows the numbers of the questions are */
+export const BOOKLET_NUMBER_ROWS = 2;
+
+/** Which questions the result shows, in the order of the buttons */
+export const RESULT_FILTERS = {
+  ALL: 'all',
+  CORRECT: EXERCISE_STATUS.CORRECT,
+  INCORRECT: EXERCISE_STATUS.INCORRECT,
+  UNANSWERED: EXERCISE_STATUS.UNANSWERED,
+};
+
+/** The statuses that each filter finds. Statements that are only partly answered are unanswered. */
+export const FILTER_STATUSES = {
+  [RESULT_FILTERS.ALL]: Object.values(EXERCISE_STATUS),
+  [RESULT_FILTERS.CORRECT]: [EXERCISE_STATUS.CORRECT],
+  [RESULT_FILTERS.INCORRECT]: [EXERCISE_STATUS.INCORRECT],
+  [RESULT_FILTERS.UNANSWERED]: [EXERCISE_STATUS.UNANSWERED, EXERCISE_STATUS.PARTIAL],
 };
 
 /** What can't be in a short answer */
@@ -103,14 +153,18 @@ export const BLANK_SIDE = {
   STORAGE_KEY: 'test-blank-width',
 };
 
-const MINUTE = 60 * 1000;
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
 const MINUTES = 180;
 export const TEST_TIME = {
+  SECOND,
   MINUTE,
   MINUTES,
   DURATION: MINUTES * MINUTE,
-  /** The timer changes its color when only so much is left. */
+  /** When only so much is left, the timer changes its color and a warning appears. */
   WARNING: 10 * MINUTE,
+  /** How long the warning stays */
+  WARNING_DURATION: 5 * SECOND,
   /** How often the timer looks at the clock */
   TICK: 250,
 };
@@ -121,6 +175,8 @@ export const SCORE = {
   WRONG_STATEMENT: -1,
   /** 80 points are 20 on the scale of the universities. */
   PER_SCALE_POINT: 4,
+  /** With less on that scale, the exam is failed. */
+  PASSING_SCALED: 7.5,
   DECIMAL_SEPARATOR: ',',
 };
 

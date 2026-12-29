@@ -1,9 +1,12 @@
 import katex from 'katex';
 import { memo } from 'react';
 
+/** The numbers of a fraction are as large as the others. Without it, they are smaller within a text. */
+const FULL_SIZE = '\\displaystyle ';
+
 /** `tex` is LaTeX. KaTeX returns safe HTML. */
 export const Formula = memo(function Formula({ tex }) {
-  const html = katex.renderToString(tex, { throwOnError: false });
+  const html = katex.renderToString(FULL_SIZE + tex, { throwOnError: false });
   return <span className="formula" dangerouslySetInnerHTML={{ __html: html }} />;
 });
 

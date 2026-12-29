@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { splitIntoPages } from '../../services/answer-columns.js';
-import { AnswerRow } from './AnswerRow.jsx';
+import { AnswerRow, getAnswerCount } from './AnswerRow.jsx';
 
 const heightOf = (node) => node.getBoundingClientRect().height;
 
@@ -43,7 +43,7 @@ export function ExerciseAnswers({ rows, title, columnCount, style }) {
         <AnswerTable
           key={column[0].id}
           rows={column}
-          answerCount={Math.max(...column.map(({ questions }) => questions.length))}
+          answerCount={Math.max(...column.map(({ questions }) => getAnswerCount(questions)))}
         />
       ))}
     </div>

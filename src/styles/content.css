@@ -7,9 +7,11 @@
   line-height: var(--leading-reading);
 }
 
-/* Long formulas scroll inside their paragraph instead of widening the page. */
+/* Long formulas scroll inside their paragraph instead of widening the page. What is outside of it is cut
+   off, so there is space for the edges of formulas. The margin keeps the paragraph as tall as before. */
 .content p {
-  padding-right: var(--size-formula-overhang);
+  margin-block: calc(-1 * var(--size-formula-overhang));
+  padding: var(--size-formula-overhang) var(--size-formula-overhang) var(--size-formula-overhang) 0;
   overflow-x: auto;
   overflow-y: hidden;
 }

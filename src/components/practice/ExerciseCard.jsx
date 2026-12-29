@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { EXERCISE } from '../../config/constants.js';
 import { getSkill } from '../../config/taxonomy.js';
-import { Markup } from '../Markup.jsx';
-import { AnswerArea } from './AnswerArea.jsx';
+import { Condition } from './Condition.jsx';
+import { ExerciseQuestion } from './ExerciseQuestion.jsx';
 
 /**
  * An exercise: its shared condition, if any, then its questions, each with its own answer. Questions
@@ -19,19 +18,13 @@ export function ExerciseCard({ exercise, questions }) {
           <span className="card-id">{t('practice.idLabel', { id: exercise.id })}</span>
         )}
       </header>
-      {exercise.condition && (
-        <div className="condition">
-          <Markup source={exercise.condition} figures={exercise.figures} />
-        </div>
-      )}
+      {exercise.condition && <Condition exercise={exercise} />}
       {questions.map((question, i) => (
-        <section key={question.id} className="exercise-question">
-          <span className="exercise-number">{question.number ?? i + 1}.</span>
-          <div className="exercise-body">
-            <Markup source={question.question} figures={question.figures} />
-            <AnswerArea question={question} optionColumns={EXERCISE.OPTION_COLUMNS} />
-          </div>
-        </section>
+        <ExerciseQuestion
+          key={question.id}
+          question={question}
+          label={`${question.number ?? i + 1}.`}
+        />
       ))}
     </article>
   );

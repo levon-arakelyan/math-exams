@@ -8,8 +8,9 @@ import { SplitPanels } from '../SplitPanels.jsx';
 /**
  * The questions (`children`) with the blackboard next to them. `blackboard` is a Blackboard, or
  * falsy while it is closed, and then `otherSide` (see SplitPanels) is there instead, if given.
+ * `onClose` is called when the blackboard is made so narrow that it is hidden.
  */
-export function BoardSplit({ blackboard, otherSide = null, children }) {
+export function BoardSplit({ blackboard, onClose, otherSide = null, children }) {
   const { t } = useTranslation();
   const isNarrow = useMediaQuery(NARROW_SCREEN);
   if (isNarrow) {
@@ -26,7 +27,7 @@ export function BoardSplit({ blackboard, otherSide = null, children }) {
     content: blackboard,
     sizes: BOARD_SIDE,
     dividerLabel: t('blackboard.divider'),
-    showLabel: t('blackboard.show'),
+    onHide: onClose,
   };
   return (
     <BesideContext value={true}>

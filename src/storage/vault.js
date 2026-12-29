@@ -54,6 +54,9 @@ function readSaved() {
 export const encryptFile = (bytes) => encrypt(key, bytes);
 export const decryptFile = (bytes) => decrypt(key, bytes);
 
+/** A file as it is, such as a PDF. */
+export const loadFile = fetchDecrypted;
+
 export const loadJson = async (path) =>
   JSON.parse(new TextDecoder().decode(await fetchDecrypted(path)));
 

@@ -29,7 +29,8 @@ Paper size and look are set in `src/styles/print.css`.
 
 ## Add questions
 
-Questions are in `data/sat/`, `data/act/`, and `data/miasnakan/`. These files are readable, so git ignores them.
+Each exam has a folder in `data/`, such as `data/miasnakan/`, with its question bank in `questions/` and its real tests
+in `tests/`. These files are readable, so git ignores them.
 The site shows the encrypted copies in `public/encrypted/`, and only those go to GitHub. After every change, run
 
 ```
@@ -50,8 +51,10 @@ have `data/`, you can make a new one. The page needs https or `localhost` to unl
 In Միասնական, questions come in exercises that share a condition, and all questions of an exercise are shown
 together. The `exercises` list of its `questions.json` holds the conditions, and the `exercise` of a question is
 the ID of its exercise. `SHT-1-1-1-7-3` is book 1, chapter 1, section 1, exercise 7, question 3, and
-`SHT-2-1-1-7-3` is the same place in book 2. The filters Շտեմարան, Գլուխ,
-Բաժին, and Խնդիր find an exercise by these places.
+`SHT-2-1-1-7-3` is the same place in book 2. The list on the left of the page has all books, chapters, and
+sections, and the row above an exercise has the numbers of its section. This page has its own design, in
+`src/pages/ShtemaranPage.jsx` and `src/styles/shtemaran.css`. The pages with real tests share it, with
+`src/styles/tests-page.css`.
 The sections are its skills, in `src/config/taxonomy.js`; it has no domains. The chapter sets the difficulty: 1 is easy, 2 is medium,
 3 is hard. The site doesn't show it for this exam. In other exams, questions without an `exercise` are shown one at a time.
 
@@ -78,7 +81,7 @@ points as (2; 3). The buttons and titles of all pages are in
 The `topics` list of a question holds the IDs of its topics: the main one first, and a second one only if the
 question needs it as much. Questions without this list belong to the topics that name their skill in `structure.json`.
 Add it when a skill covers several topics. The numbers and the practice links of the Topics page use this.
-The questions in `data/atestavorum/` have these lists too.
+The questions in `data/atestavorum/tests/` have these lists too.
 
 ## The admin page
 
@@ -104,8 +107,10 @@ encrypt` never overwrites their work: if a file was changed in both places, it s
 
 | Path | Contents |
 |---|---|
-| `data/<exam>/questions.json` | All questions of an exam |
-| `data/sat/images/` | Graphs and other pictures, one folder per question |
+| `data/<exam>/questions/questions.json` | The question bank of an exam |
+| `data/<exam>/questions/images/` | Graphs and other pictures, one folder per question |
+| `data/<exam>/tests/` | Real tests, one file per test, and their pictures |
+| `data/miasnakan/tests/original-pdf/` | The booklets and the answer blank that students download. The PDFs with the answers of whole exams are never published. |
 | `data/topics/` | Topics of each exam, lessons, and their drawings |
 | `public/encrypted/` | Encrypted copy of `data/`, the only one the site reads |
 | `tools/vault.mjs` | Encrypts and restores questions, changes the password |

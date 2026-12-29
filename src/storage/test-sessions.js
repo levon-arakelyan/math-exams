@@ -1,0 +1,30 @@
+import { BROWSER_DB } from '../config/constants.js';
+import { getValue, setValue } from './browser-db.js';
+
+const { TEST, WARNED_TESTS } = BROWSER_DB.KEYS;
+const getKey = (testId) => `${TEST}-${testId}`;
+const listeners = new Set();
+
+/** The saved attempt at a test (see useTestSession), or undefined. */
+export const getTestSession = (testId) => getValue(getKey(testId));
+
+/** Saves an attempt and tells everyone who has subscribed, even if the browser blocks storage. */
+export async function saveTestSession(testId, session) {
+  try {
+    await setValue(getKey(testId), session);
+  } finally {
+    listeners.forEach((listener) => listener(testId, session));
+  }
+}
+
+/** Calls `listener(testId, session)` after each change on this page. Returns how to stop that. */
+export function subscribeToSessions(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** The attempts that were already warned about their end: { [id of the test]: startedAt }. */
+export const getWarnedTests = async () => (await getValue(WARNED_TESTS)) ?? {};
+
+export const saveWarnedTest = async (testId, startedAt) =>
+  setValue(WARNED_TESTS, { ...(await getWarnedTests()), [testId]: startedAt });

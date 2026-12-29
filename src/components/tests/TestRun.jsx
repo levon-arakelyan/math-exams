@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { TEST_LANGUAGE, TEST_TIME, TEST_TOOLS } from '../../config/tests.js';
+import { useAnswerWindow } from '../../hooks/useAnswerWindow.js';
 import { useBlackboard } from '../../hooks/useBlackboard.js';
+import { useBooklet } from '../../hooks/useBooklet.js';
+import { getTestDetails } from '../../i18n/getTestName.js';
 import {
   ANSWER_KEYS,
   changeMark,
@@ -10,28 +14,50 @@ import {
   getFinalAnswers,
   getMarks,
 } from '../../services/test-blank.js';
+import { scoreTest } from '../../services/test-score.js';
 import { Blackboard } from '../blackboard/Blackboard.jsx';
 import { BlackboardButton } from '../blackboard/BlackboardButton.jsx';
 import { Calculator } from '../Calculator.jsx';
 import { Modal } from '../Modal.jsx';
-import { NoteField } from './NoteField.jsx';
+import { BackLink } from './BackLink.jsx';
+import { ResultModal } from './ResultModal.jsx';
 import { TestSheets } from './TestSheets.jsx';
 import { Timer } from './Timer.jsx';
 
-/** The exam itself. `save` gets the changed session. */
-export function TestRun({ test, name, pages, session, save }) {
+/**
+ * The exam itself. `save` gets the changed session, and `onFinish` the one that is handed in. After
+ * that the result is shown in a window above the test, and its button calls `onShowDetails`.
+ */
+export function TestRun({
+  test,
+  name,
+  pages,
+  correctAnswers,
+  session,
+  save,
+  onFinish,
+  onShowDetails,
+  listAddress,
+}) {
   const { t } = useTranslation();
-  const [pageIndex, setPageIndex] = useState(0);
+  const navigate = useNavigate();
+  const booklet = useBooklet(pages);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const board = useBlackboard();
+  const answerWindow = useAnswerWindow(booklet.page, board);
+  // The page before it could be scrolled down.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   // A test that was started before there were notes has none.
-  const { startedAt, notes = {} } = session;
+  const { startedAt, finishedAt, notes = {} } = session;
   const marks = getMarks(session);
   const endsAt = startedAt + TEST_TIME.DURATION;
 
   /** The drafts of an older test are among the marks now. */
-  const update = (changes) => save({ ...session, marks, drafts: undefined, ...changes });
-  const finish = () => update({ finishedAt: Math.min(Date.now(), endsAt) });
+  const merge = (changes) => ({ ...session, marks, drafts: undefined, ...changes });
+  const update = (changes) => save(merge(changes));
+  const finish = () => onFinish(merge({ finishedAt: Math.min(Date.now(), endsAt) }));
   const change = (place, value) => update({ marks: changeMark(marks, place, value) });
   const note = (key, value) => update({ notes: changeNote(notes, key, value) });
 
@@ -41,40 +67,57 @@ export function TestRun({ test, name, pages, session, save }) {
   const uselessCount = countUselessCorrections(marks);
 
   return (
-    <main className="layout is-test is-running" lang={TEST_LANGUAGE}>
+    <div className="tests-page test-run is-exam" lang={TEST_LANGUAGE}>
       <title>{name}</title>
-      <div className="test-bar">
-        <h2>{name}</h2>
-        <Timer endsAt={endsAt} onEnd={finish} />
-        <BlackboardButton board={board} />
-        <Calculator />
-        <button type="button" className="button is-primary" onClick={() => setIsSubmitting(true)}>
-          {t('tests.submit')}
-        </button>
-      </div>
+      <header className="run-bar">
+        <div>
+          <BackLink to={listAddress} />
+          <h2>{getTestDetails(t, test)}</h2>
+        </div>
+        <Timer endsAt={endsAt} stoppedAt={finishedAt} onEnd={finish} hasIcon hasLine />
+        <div>
+          <div className="shtemaran-tools">
+            <BlackboardButton board={board} />
+            <Calculator />
+          </div>
+          <button type="button" className="button is-primary" onClick={() => setIsSubmitting(true)}>
+            {t('tests.submit')}
+          </button>
+        </div>
+      </header>
       <TestSheets
         pages={pages}
-        pageIndex={pageIndex}
-        onOpenPage={setPageIndex}
+        booklet={booklet}
+        answerWindow={answerWindow}
         marks={marks}
-        onChange={change}
-        renderAnswer={(question) => (
-          <NoteField question={question} notes={notes} onChange={note} />
-        )}
+        answers={answers}
+        notes={notes}
+        onMark={change}
+        onNote={note}
+        onCloseBlackboard={board.close}
         blackboard={
           board.isOpen && (
             <Blackboard
               board={board}
-              page={pages[pageIndex]}
+              page={booklet.page}
               allowedTools={TEST_TOOLS}
               drawingKey={`${test.id}-${startedAt}`}
             >
-              <Timer endsAt={endsAt} />
+              <Timer endsAt={endsAt} stoppedAt={finishedAt} />
             </Blackboard>
           )
         }
       />
-      {isSubmitting && (
+      {finishedAt && (
+        <ResultModal
+          title={getTestDetails(t, test)}
+          score={scoreTest(answers, correctAnswers)}
+          spent={finishedAt - startedAt}
+          onShowDetails={onShowDetails}
+          onLeave={() => navigate(listAddress)}
+        />
+      )}
+      {isSubmitting && !finishedAt && (
         <Modal
           title={t('tests.submitTitle')}
           submitText={t('tests.submit')}
@@ -92,6 +135,6 @@ export function TestRun({ test, name, pages, session, save }) {
           <p>{t('tests.submitNote')}</p>
         </Modal>
       )}
-    </main>
+    </div>
   );
 }

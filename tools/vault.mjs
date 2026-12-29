@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { ATESTAVORUM_TESTS } from '../src/config/atestavorum.js';
 import { BANK, VAULT } from '../src/config/constants.js';
 import { EXAMS } from '../src/config/exams.js';
-import { TESTS } from '../src/config/tests.js';
+import { PDF_EXTENSION } from '../src/config/test-pdf.js';
+import { BLANK_PDF, TESTS } from '../src/config/tests.js';
 import { createKeyFile, decrypt, encrypt, openKeyFile } from '../src/services/encryption.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -28,7 +29,7 @@ const inRoot = (file) =>
   file.split('/')[0] === VAULT.DIR ? path.join(ROOT, VAULT.PUBLIC_DIR, file) : path.join(ROOT, file);
 const exists = (file) => stat(inRoot(file)).then(() => true, () => false);
 
-/** All files of a folder as paths like data/sat/questions.json. */
+/** All files of a folder as paths like data/sat/questions/questions.json. */
 async function listFiles(folder) {
   if (!(await exists(folder))) return [];
   const entries = await readdir(inRoot(folder), { recursive: true, withFileTypes: true });
@@ -36,6 +37,10 @@ async function listFiles(folder) {
     .filter((entry) => entry.isFile())
     .map((entry) => path.join(folder, path.relative(inRoot(folder), entry.parentPath), entry.name).replaceAll('\\', '/'));
 }
+
+/** The PDFs that the site offers. Others, such as those with the answers, stay on this computer. */
+const PDFS = new Set([...TESTS.map(({ pdf }) => pdf), BLANK_PDF]);
+const isPublished = (file) => !file.endsWith(PDF_EXTENSION) || PDFS.has(file);
 
 async function save(file, content) {
   await mkdir(path.dirname(inRoot(file)), { recursive: true });
@@ -78,6 +83,9 @@ async function checkSources() {
   for (const file of [...files, ...testFiles, BANK.STRUCTURE_FILE, ...Object.values(BANK.TOPICS_FILES)]) {
     if (!(await exists(file))) throw new Error(`${file} is missing. Run "decrypt" first. Nothing was changed.`);
     JSON.parse(await readFile(inRoot(file), 'utf8'));
+  }
+  for (const file of PDFS) {
+    if (!(await exists(file))) throw new Error(`${file} is missing. Nothing was changed.`);
   }
 }
 
@@ -153,7 +161,7 @@ async function pullChanges(key) {
 
 /** Unchanged files are left alone, so git only sees real changes. */
 async function encryptAll(key) {
-  const sources = await listFiles(BANK.DATA_DIR);
+  const sources = (await listFiles(BANK.DATA_DIR)).filter(isPublished);
   let written = 0;
   for (const source of sources) {
     if (await hasSameContent(key, source)) continue;
