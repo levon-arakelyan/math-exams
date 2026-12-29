@@ -1,5 +1,5 @@
-/* Behind the pages: the body has the grid, above it is a soft light in two corners of every page, and
-   then the geometric figures. */
+/* Behind the pages: the body has the grid, above it is a soft light in the lower right corner of every
+   page, and then the geometric figures. */
 body::before,
 .background {
   position: fixed;
@@ -29,9 +29,7 @@ body::before,
 
 body::before {
   content: "";
-  background:
-    radial-gradient(var(--size-glow) at 0% 0%, var(--color-glow), transparent),
-    radial-gradient(var(--size-glow) at 100% 100%, var(--color-glow), transparent);
+  background: radial-gradient(var(--size-glow) at 100% 100%, var(--color-glow), transparent);
 }
 
 .background-figures > svg {
@@ -64,7 +62,7 @@ body::before {
 }
 
 /* Nothing distracts during a test. */
-:root:has(.is-exam) .background {
+:root:has(.is-live-test) .background {
   visibility: hidden;
   opacity: 0;
 }

@@ -31,7 +31,7 @@ export function AtestavorumRun({ test, name, pages, session, save }) {
   const unansweredCount = pages.length - Object.keys(answers).length;
 
   return (
-    <main className="layout is-test is-running is-exam" lang={ATESTAVORUM.LANGUAGE}>
+    <main className="layout is-test is-running is-exam is-live-test" lang={ATESTAVORUM.LANGUAGE}>
       <title>{name}</title>
       <div className="test-bar">
         <h2>{name}</h2>

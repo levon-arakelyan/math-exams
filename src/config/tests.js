@@ -108,8 +108,11 @@ export const TEST_VIEW = { BOOKLET: 'booklet', BLANK: 'blank' };
  */
 export const NUMBER_STATE = { EMPTY: 'empty', COPIED: 'copied', NOTED: 'noted' };
 
-/** In how many rows the numbers of the questions are */
-export const BOOKLET_NUMBER_ROWS = 2;
+/**
+ * How many numbers of questions can be in a row: the first that fits, or else the last. All 65 are in
+ * 2, 3, 4 or 5 rows. The smallest width of a number is in pixels.
+ */
+export const BOOKLET_NUMBERS = { COLUMNS: [33, 22, 17, 13], MIN_WIDTH: 24 };
 
 /** Which questions the result shows, in the order of the buttons */
 export const RESULT_FILTERS = {

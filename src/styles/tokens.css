@@ -269,6 +269,12 @@
   --size-chosen-scrollbar: 0.25rem;
   --size-number: 2.25rem;
   --size-number-narrow: 2.625rem;
+  /* Where all of them are shown, in several rows */
+  --size-number-grid: 1.75rem;
+  --size-number-grid-narrow: 2rem;
+  /* The button that hides them. Half of it is below their border. */
+  --width-number-fold: 3rem;
+  --height-number-fold: 1.5rem;
   --size-question-number: 2rem;
   --size-question-number-narrow: 1.75rem;
   --size-part: 1.25rem;

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Background } from '../components/background/Background.jsx';
 import { Header } from '../components/Header.jsx';
 import { Notice } from '../components/Notice.jsx';
 import { PasswordForm } from '../components/PasswordForm.jsx';
@@ -12,6 +13,7 @@ import { canUnlock } from '../storage/vault.js';
 export function PasswordPage({ onUnlock }) {
   return (
     <LanguageScope language={SITE_LANGUAGE}>
+      <Background />
       <Header />
       <div className="layout">
         <Gate onUnlock={onUnlock} />

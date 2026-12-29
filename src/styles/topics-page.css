@@ -364,7 +364,7 @@
 
 /* On its page, each part of the lesson is a card, so what is left on the sides is a background. */
 .topics-scroll:has(> .lesson) {
-  background: var(--color-hover);
+  background: var(--color-hover) url("../assets/patterns/lesson.svg") center / cover no-repeat;
   /* The bar with the other topics is below it. */
   border-radius: 0;
 }

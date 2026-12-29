@@ -67,7 +67,7 @@ export function TestRun({
   const uselessCount = countUselessCorrections(marks);
 
   return (
-    <div className="tests-page test-run is-exam" lang={TEST_LANGUAGE}>
+    <div className="tests-page test-run is-exam is-live-test" lang={TEST_LANGUAGE}>
       <title>{name}</title>
       <header className="run-bar">
         <div>

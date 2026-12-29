@@ -556,6 +556,12 @@
   padding: var(--space-3) var(--space-4);
 }
 
+.booklet .number-row {
+  --number-height: var(--size-number-grid);
+
+  max-width: none;
+}
+
 .booklet .exercise-sheet {
   padding-inline: var(--space-4);
 }
@@ -680,6 +686,70 @@
 
 .number-legend > .is-noted::before {
   background: var(--color-number-partial-line);
+}
+
+/* The numbers with the button that hides them. Closed, only a narrow strip is left for the button. */
+.number-fold {
+  position: relative;
+  z-index: var(--layer-panel);
+  display: grid;
+  flex: none;
+  grid-template: 1fr / minmax(0, 1fr);
+  border-bottom: var(--border) solid var(--color-line);
+  transition: grid-template-rows var(--duration-panel);
+}
+
+.number-fold.is-closed {
+  grid-template-rows: 0fr;
+}
+
+.number-fold-content {
+  min-height: var(--space-5);
+  overflow: hidden;
+  transition:
+    opacity var(--duration-panel),
+    visibility var(--duration-panel);
+}
+
+.number-fold.is-closed > .number-fold-content {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.booklet .number-fold .number-area {
+  padding-bottom: var(--space-4);
+  border: 0;
+}
+
+/* In the middle of the lower border */
+.number-fold-button {
+  position: absolute;
+  bottom: calc(var(--height-number-fold) / -2);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--width-number-fold);
+  height: var(--height-number-fold);
+  padding: 0;
+  color: var(--color-accent);
+  font-size: var(--text-caption);
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line-control);
+  border-radius: var(--radius-full);
+  translate: -50% 0;
+}
+
+.number-fold-button > svg {
+  transition: rotate var(--duration-panel);
+}
+
+.number-fold.is-closed > .number-fold-button > svg {
+  rotate: 180deg;
+}
+
+.number-fold-button:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
 }
 
 /* The result */
@@ -981,6 +1051,10 @@
 }
 
 @media (max-width: 48rem) {
+  .booklet .number-row {
+    --number-height: var(--size-number-grid-narrow);
+  }
+
   .test-bank {
     --year-space: var(--space-3);
   }

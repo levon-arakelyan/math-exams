@@ -1,8 +1,3 @@
-import { ROUTES } from './routes.js';
-
-/** Pages with moving figures in the background, which can be dragged. The others have none. */
-export const FIGURES_ROUTES = [ROUTES.EXAM, ROUTES.TESTS, ROUTES.TEST, ROUTES.TOPICS];
-
 /** Where there is no room for the figures */
 export const NO_FIGURES_SCREEN = '(max-width: 48rem)';
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';

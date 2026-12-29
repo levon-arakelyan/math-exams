@@ -97,6 +97,8 @@
     "bookletShort": "Գրքույկ",
     "questions": "Հարցերը",
     "numbers": "Հարցերի համարները",
+    "closeNumbers": "Ծալել համարները",
+    "openNumbers": "Բացել համարները",
     "questionStatus": "Հարց {{number}}, {{status}}",
     "numberStates": {
       "empty": "չլրացված",

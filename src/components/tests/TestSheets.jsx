@@ -76,6 +76,7 @@ export function TestSheets({
               numbers={pages.flatMap(({ questions }) => questions.map(({ number }) => number))}
               getStatus={(number) => getNumberState(number, answers, notes)}
               getStatusName={(state) => t(`tests.numberStates.${state}`)}
+              canCloseNumbers
               legend={
                 <p className="number-legend">
                   {LEGEND.map((state) => (

@@ -593,7 +593,7 @@
 /* Several rows */
 .number-squares.is-grid {
   display: grid;
-  grid-template: repeat(var(--rows), var(--number-height)) / repeat(var(--columns), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
 }
 
 .number-square {

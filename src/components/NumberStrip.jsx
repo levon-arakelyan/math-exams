@@ -20,12 +20,15 @@ function useWidth(ref) {
   return width;
 }
 
+const findColumns = ({ COLUMNS, MIN_WIDTH: min }, width) =>
+  COLUMNS.find((count) => count * (min + GAP) - GAP <= width) ?? COLUMNS.at(-1);
+
 /**
- * Numbers in one row, or in up to `rows`: `items` are { id, number, status, name, title, isOpen }. If
- * they don't fit, arrows turn the row, which shows the item `openId` again when another one is opened. `children`
- * stand below the row.
+ * Numbers in one row: `items` are { id, number, status, name, title, isOpen }. If they don't fit,
+ * arrows turn the row, which shows the item `openId` again when another one is opened. With a `grid`,
+ * { COLUMNS, MIN_WIDTH }, all of them are shown, in as many rows as they need. `children` stand below.
  */
-export function NumberStrip({ items, openId, label, onOpen, rows = 1, children }) {
+export function NumberStrip({ items, openId, label, onOpen, grid, children }) {
   const { t } = useTranslation();
   const isNarrow = useMediaQuery(NARROW_SCREEN);
   const rowRef = useRef(null);
@@ -33,11 +36,12 @@ export function NumberStrip({ items, openId, label, onOpen, rows = 1, children }
 
   const minWidth = isNarrow ? MIN_WIDTH_NARROW : MIN_WIDTH;
   const countIn = (space) => Math.max(1, Math.floor((space + GAP) / (minWidth + GAP)));
-  const hasArrows = items.length > countIn(width) * rows;
-  const columns = countIn(hasArrows ? width - 2 * (ARROW + GAP) : width);
-  const size = columns * rows;
-  // All parts have the same height, also the last one.
-  const isGrid = rows > 1 && items.length > columns;
+  const hasArrows = !grid && items.length > countIn(width);
+  const columns = grid
+    ? findColumns(grid, width)
+    : countIn(hasArrows ? width - 2 * (ARROW + GAP) : width);
+  const size = grid ? Math.max(1, items.length) : columns;
+  const isGrid = Boolean(grid) && items.length > columns;
   const lastPart = Math.ceil(items.length / size) - 1;
 
   const openIndex = Math.max(0, items.findIndex(({ id }) => id === openId));
@@ -68,7 +72,7 @@ export function NumberStrip({ items, openId, label, onOpen, rows = 1, children }
         className="number-row"
         role="group"
         aria-label={label}
-        style={{ '--gap': `${GAP}px`, '--arrow': `${ARROW}px`, '--columns': columns, '--rows': rows }}
+        style={{ '--gap': `${GAP}px`, '--arrow': `${ARROW}px`, '--columns': columns }}
       >
         {arrow(ICONS.TURN_BACK, t('shtemaran.previousNumbers'), part - 1)}
         <div className={isGrid ? 'number-squares is-grid' : 'number-squares'}>

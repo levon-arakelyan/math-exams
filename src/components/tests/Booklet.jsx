@@ -1,19 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BOOKLET_NUMBER_ROWS } from '../../config/tests.js';
+import { BOOKLET_NUMBERS } from '../../config/tests.js';
 import { getStickyHeight } from '../../hooks/useStickyText.js';
 import { Markup } from '../Markup.jsx';
 import { NumberStrip } from '../NumberStrip.jsx';
 import { AnswerWindowButton } from '../practice/AnswerWindowButton.jsx';
 import { ExerciseParts } from '../practice/ExerciseParts.jsx';
 import { ExercisePager } from '../shtemaran/ExercisePager.jsx';
+import { NumberFold } from './NumberFold.jsx';
 
 /**
  * The questions of the test, one task with all its questions at a time. `booklet` is from useBooklet,
  * and `answerWindow` from useAnswerWindow.
  * `numbers` are the questions in the row above, and only their tasks can be opened. `getStatus`
  * returns the look of a number and `getStatusName` its name. `renderAnswer` returns what is below a
- * question, and `legend` is below the numbers.
+ * question, and `legend` is below the numbers. With `canCloseNumbers`,
+ * a button hides both.
  */
 export function Booklet({
   pages,
@@ -24,6 +26,7 @@ export function Booklet({
   getStatusName,
   renderAnswer,
   legend,
+  canCloseNumbers = false,
 }) {
   const { t } = useTranslation();
   const { page, open, openQuestion } = booklet;
@@ -60,17 +63,21 @@ export function Booklet({
     };
   });
 
+  const strip = (
+    <NumberStrip
+      items={items}
+      openId={open.number}
+      label={t('tests.numbers')}
+      onOpen={openQuestion}
+      grid={BOOKLET_NUMBERS}
+    >
+      {legend}
+    </NumberStrip>
+  );
+
   return (
     <section ref={cardRef} className="booklet" aria-label={t('tests.booklet')}>
-      <NumberStrip
-        items={items}
-        openId={open.number}
-        label={t('tests.numbers')}
-        onOpen={openQuestion}
-        rows={BOOKLET_NUMBER_ROWS}
-      >
-        {legend}
-      </NumberStrip>
+      {canCloseNumbers ? <NumberFold>{strip}</NumberFold> : strip}
       <ExerciseParts
         page={page}
         scrollRef={scrollRef}

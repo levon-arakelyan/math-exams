@@ -5,7 +5,7 @@ import { useMediaQuery } from './useMediaQuery.js';
 
 const SECOND = 1000;
 /** What can be pressed is never a background, even if it is transparent. */
-const CONTROLS = 'a, button, input, select, textarea, label, summary, header';
+const CONTROLS = 'a, button, input, select, textarea, label, summary, header, [role="separator"]';
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
 const getArea = (layer) => ({ width: layer.clientWidth, height: layer.clientHeight });
