@@ -14,13 +14,15 @@ import { usePageState } from '../../hooks/usePageState.jsx';
 import { Modal } from '../Modal.jsx';
 
 const OPTIONS_KEY = 'download-options';
+const SCOPE_NAME = 'download-scope';
 
 /**
  * The download button and its modal, where students choose how the PDF looks. `onDownload` gets
  * the choice of each option, true for a checked one without choices, and null for the others.
- * `description` tells which filters are used, or is empty.
+ * `description` tells which filters are used, or is empty. Banks without filters have a `scope`
+ * instead: which questions to print, as { label, value, choices: [{ value, label }], onChange }.
  */
-export function DownloadModal({ questionCount, description, isPreparing, onDownload }) {
+export function DownloadModal({ questionCount, description, scope, isPreparing, onDownload }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = usePageState(OPTIONS_KEY, DEFAULT_PRINT_OPTIONS);
@@ -65,7 +67,11 @@ export function DownloadModal({ questionCount, description, isPreparing, onDownl
           onSubmit={submit}
           onClose={() => setIsOpen(false)}
         >
-          {description && <p className="download-note">{description}</p>}
+          {scope ? (
+            <DownloadScope {...scope} />
+          ) : (
+            description && <p className="download-note">{description}</p>
+          )}
           {Object.values(PRINT_OPTION).map((id) => (
             <DownloadOption
               key={id}
@@ -81,6 +87,28 @@ export function DownloadModal({ questionCount, description, isPreparing, onDownl
         </Modal>
       )}
     </>
+  );
+}
+
+/** Which questions will be in the PDF */
+function DownloadScope({ label, value: chosen, choices, onChange }) {
+  return (
+    <div className="download-option">
+      <p className="download-title">{label}</p>
+      <div role="radiogroup" aria-label={label} className="download-choices">
+        {choices.map(({ value, label: text }) => (
+          <label key={value} className="check-row">
+            <input
+              type="radio"
+              name={SCOPE_NAME}
+              checked={value === chosen}
+              onChange={() => onChange(value)}
+            />
+            {text}
+          </label>
+        ))}
+      </div>
+    </div>
   );
 }
 

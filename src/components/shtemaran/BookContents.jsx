@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EXERCISE } from '../../config/constants.js';
+import { useBookItems } from '../../hooks/useBookItems.js';
 import { useKeepVisible } from '../../hooks/useKeepVisible.js';
 import { useProgress } from '../../hooks/useProgress.jsx';
 import { isPageAnswered, isSameSection } from '../../services/exercises.js';
@@ -8,11 +9,12 @@ import { Field } from '../Field.jsx';
 import { Select } from '../Select.jsx';
 
 /**
- * The chapters of the chosen book, or of all books, with their sections. `place` is what is chosen,
+ * The chapters of the chosen book, or of the merged one, with their sections. `place` is what is chosen,
  * and `onChoose` gets the new choice, or nothing for all books.
  */
 export function BookContents({ books, place, onChoose }) {
   const { t } = useTranslation();
+  const bookItems = useBookItems(EXERCISE.BOOKS);
   const listRef = useRef(null);
   const chosenRef = useRef(null);
 
@@ -22,7 +24,7 @@ export function BookContents({ books, place, onChoose }) {
     [books.length, place.book, place.chapter, place.section].join(),
   );
 
-  const shownBooks = books.filter(({ book }) => !place.book || book === place.book);
+  const shownBooks = books.filter(({ book }) => book === place.book);
   return (
     <div className="book-contents">
       <div className="book-choice">
@@ -30,7 +32,7 @@ export function BookContents({ books, place, onChoose }) {
           <Select
             value={place.book}
             allLabel={t('filters.all')}
-            items={EXERCISE.BOOKS.map((book) => ({ id: book, name: t(`books.${book}`) }))}
+            items={bookItems}
             onChange={(book) => (book ? onChoose({ book }) : onChoose())}
           />
         </Field>
@@ -38,7 +40,6 @@ export function BookContents({ books, place, onChoose }) {
       <div ref={listRef} className="book-list">
         {shownBooks.map(({ book, chapters }) => (
           <div key={book}>
-            {!place.book && <h2>{t(`books.${book}`)}</h2>}
             {chapters.map(({ chapter, sections }) => (
               <section key={chapter}>
                 <button

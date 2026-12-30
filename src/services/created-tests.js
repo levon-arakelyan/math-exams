@@ -24,7 +24,7 @@ const FORMATS = TEST_CODE.FORMATS.map(({ MARK, LIMITS }) => {
 const MINUTES_LIMIT = BigInt(TEST_CODE.MINUTES_LIMIT);
 const BASE = BigInt(TEST_CODE.DIGITS.length);
 
-function encodeNumber(number) {
+export function encodeNumber(number) {
   let code = '';
   for (let rest = number; rest > 0n; rest /= BASE) {
     code = TEST_CODE.DIGITS[Number(rest % BASE)] + code;

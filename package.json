@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "encrypt": "node tools/vault.mjs encrypt",
     "decrypt": "node tools/vault.mjs decrypt",
-    "new-password": "node tools/vault.mjs new-password"
+    "new-password": "node tools/vault.mjs new-password",
+    "encrypt-library": "node tools/library.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",

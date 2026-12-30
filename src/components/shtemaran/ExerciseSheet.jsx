@@ -37,7 +37,12 @@ export function ExerciseSheet({ exam, bank, answerWindow, clear, onOpenTopic }) 
   const hiddenCount = countHidden(page);
   return (
     <>
-      <NumberRow page={page} pages={bank.sectionPages} onOpen={bank.openPage} />
+      <NumberRow
+        page={page}
+        pages={bank.sectionPages}
+        hasPlaces={bank.isMerged}
+        onOpen={bank.openPage}
+      />
       <ExerciseParts
         page={page}
         scrollRef={scrollRef}

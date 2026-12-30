@@ -10,7 +10,9 @@ import { ExamPage } from './pages/ExamPage.jsx';
 import { ExamStartPage } from './pages/ExamStartPage.jsx';
 import { ExamSwitch } from './pages/ExamSwitch.jsx';
 import { ExamTopicPage } from './pages/ExamTopicPage.jsx';
+import { LibraryPage } from './pages/LibraryPage.jsx';
 import { Layout } from './pages/Layout.jsx';
+import { NewAtestavorumPage } from './pages/NewAtestavorumPage.jsx';
 import { NewTestPage } from './pages/NewTestPage.jsx';
 import { OldAddressPage } from './pages/OldAddressPage.jsx';
 import { ShtemaranPage } from './pages/ShtemaranPage.jsx';
@@ -24,7 +26,10 @@ const questionsPages = {
   [ATESTAVORUM_ID]: <AtestavorumQuestionsPage />,
 };
 const testsPages = { [MIASNAKAN_ID]: <TestsPage />, [ATESTAVORUM_ID]: <AtestavorumPage /> };
-const newTestPages = { [MIASNAKAN_ID]: <NewTestPage /> };
+const newTestPages = {
+  [MIASNAKAN_ID]: <NewTestPage />,
+  [ATESTAVORUM_ID]: <NewAtestavorumPage />,
+};
 const testPages = { [MIASNAKAN_ID]: <TestPage />, [ATESTAVORUM_ID]: <AtestavorumTestPage /> };
 const topicQuestionsPages = { [ATESTAVORUM_ID]: <AtestavorumTopicPage /> };
 
@@ -34,6 +39,7 @@ export const router = createBrowserRouter(
     {
       element: <Layout />,
       children: [
+        { path: ROUTES.LIBRARY, element: <LibraryPage /> },
         { path: ROUTES.EXAM, element: <ExamStartPage /> },
         {
           path: ROUTES.QUESTIONS,

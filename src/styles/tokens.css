@@ -259,6 +259,7 @@
   --width-lesson-panel: 45rem;
   --width-exam-menu: 15rem;
   --width-topic-search: 21rem;
+  --width-topic-filters: 36rem;
   --width-topic-title: 14rem;
   --width-topic-count: 5.25rem;
   /* The least. There are as many columns as fit. */
@@ -267,9 +268,12 @@
   --width-lesson-cards: 65rem;
   --width-tests: 75rem;
   --width-test-year: 20rem;
+  --width-library-download: 9rem;
   --width-test-empty: 75%;
   --width-test-side: 21rem;
   --width-random-count: 4rem;
+  /* So that the name of the field fits above it */
+  --width-split-field: 8rem;
   --width-test-blank: 62rem;
   --width-timer: 10rem;
   --width-timer-narrow: 6.5rem;

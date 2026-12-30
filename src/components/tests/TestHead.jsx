@@ -8,9 +8,15 @@ import { BackLink } from './BackLink.jsx';
 /**
  * The title of a page with tests, in a container of its own or at the top of another one. Before it is
  * the way back to the list (on phones it is in ExamHeader), or without `backTo` the picture of the
- * section. `note` stands next to the title, and `children` at the end.
+ * section, or `icon`. `note` stands next to the title, and `children` at the end.
  */
-export function TestHead({ title, note, backTo, children }) {
+export function TestHead({
+  title,
+  icon = ICONS.SECTIONS[SECTION.TESTS],
+  note,
+  backTo,
+  children,
+}) {
   const isPhone = useMediaQuery(PHONE_SCREEN);
   return (
     <header className="test-head">
@@ -18,7 +24,7 @@ export function TestHead({ title, note, backTo, children }) {
         !isPhone && <BackLink to={backTo} />
       ) : (
         <span className="test-head-icon">
-          <FontAwesomeIcon icon={ICONS.SECTIONS[SECTION.TESTS]} />
+          <FontAwesomeIcon icon={icon} />
         </span>
       )}
       <div className="test-head-text">

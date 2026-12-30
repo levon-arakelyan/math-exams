@@ -87,35 +87,6 @@ section.paper {
   border-radius: var(--radius-sm);
 }
 
-.paper-score {
-  display: flex;
-  margin: 0;
-  color: var(--color-ink-soft);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.paper-score > div {
-  display: flex;
-  gap: var(--space-2);
-  align-items: baseline;
-}
-
-.paper-score > div + div {
-  margin-left: var(--space-4);
-  padding-left: var(--space-4);
-  border-left: var(--border) solid var(--color-line);
-}
-
-.paper-score dd {
-  margin: 0;
-}
-
-.paper-score strong {
-  color: var(--color-ink);
-  font-size: var(--text-md);
-}
-
 .question-numbers {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -361,6 +332,15 @@ section.paper {
   font-weight: var(--weight-bold);
 }
 
+.paper-explanation {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.paper-explanation > h3 {
+  font-size: var(--text-reading);
+}
+
 /* Always at the bottom */
 .paper-steps {
   display: flex;
@@ -384,11 +364,6 @@ section.paper {
   gap: var(--space-2);
   align-items: center;
   justify-content: center;
-}
-
-.paper-time {
-  margin: 0;
-  text-align: center;
 }
 
 /* Container queries can't read custom properties. */
@@ -463,15 +438,6 @@ section.paper {
 }
 
 @media (max-width: 48rem) {
-  .paper-time {
-    font-size: var(--text-xs);
-  }
-
-  /* The time takes the room between the buttons: there is no title. */
-  .test-run.is-result > .run-bar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
   .paper-filter,
   .paper-badge {
     gap: var(--space-1);
@@ -500,3 +466,56 @@ section.paper {
   }
 }
 
+/* In the result: one container with the numbers, the open question and the buttons, below the points. It is
+   as tall as the window, like that of the other tests (.test-review in tests-page.css). Inside it only the
+   question scrolls, or on phones the question with the numbers. */
+.paper-review > .paper {
+  flex: 1;
+  max-width: none;
+}
+
+.paper-review .paper-scroll {
+  gap: 0;
+  scrollbar-width: thin;
+}
+
+.paper-review :is(.paper-panel, .paper-card, .paper-steps) {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.paper-review .paper-panel {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.paper-review .paper-steps {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border) solid var(--color-line);
+}
+
+@container paper (width >= 52rem) {
+  .paper-review .paper-card {
+    flex: 1 1 0;
+    overflow-y: auto;
+    contain: none;
+    scrollbar-width: thin;
+  }
+
+  .paper-review .paper-card-body {
+    flex: none;
+  }
+
+  .paper-review :is(.paper-text, .paper-answer) {
+    overflow: visible;
+  }
+}
+
+/* Two rows of numbers leave more room for the question. */
+@container paper (width >= 70rem) {
+  .paper-review .question-numbers {
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+  }
+}

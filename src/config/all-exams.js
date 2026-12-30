@@ -17,11 +17,12 @@ export const SECTION_ROUTES = {
 /** By the ID of the exam. The others have no tests. */
 const TESTS_OF_EXAMS = { [MIASNAKAN_ID]: TESTS, [ATESTAVORUM_ID]: ATESTAVORUM_TESTS };
 
-const addParts = ({ id, name, language, dataDir }) => {
+const addParts = ({ id, name, printTitle, language, dataDir }) => {
   const tests = TESTS_OF_EXAMS[id] ?? [];
   return {
     id,
     name,
+    printTitle,
     language,
     /** Only the topics of exams in English can also be read in Armenian. */
     hasLanguageChoice: language !== LANGUAGE.ARMENIAN,
@@ -48,6 +49,7 @@ export const ALL_EXAMS = [
   addParts({
     id: ATESTAVORUM_ID,
     name: ATESTAVORUM.NAME,
+    printTitle: ATESTAVORUM.PRINT_TITLE,
     language: ATESTAVORUM.LANGUAGE,
     dataDir: ATESTAVORUM.DATA_DIR,
   }),

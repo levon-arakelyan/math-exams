@@ -1,14 +1,13 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { IconSearch } from '../components/filters/IconSearch.jsx';
 import { Notice } from '../components/Notice.jsx';
 import { TopicGroup } from '../components/topics/TopicGroup.jsx';
 import { TopicsFrame, TopicsHead } from '../components/topics/TopicsFrame.jsx';
 import { TopicTree } from '../components/topics/TopicTree.jsx';
 import { findAnyExam } from '../config/all-exams.js';
-import { MAX_SEARCH_LENGTH, NARROW_SCREEN, TOPICS_PANEL_ID } from '../config/constants.js';
-import { ICONS } from '../config/icons.js';
+import { NARROW_SCREEN, TOPICS_PANEL_ID } from '../config/constants.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { usePageState } from '../hooks/usePageState.jsx';
 import { usePanel } from '../hooks/usePanel.js';
@@ -52,8 +51,8 @@ function Topics({ exam }) {
     groups.map(({ category }) => toGroupId(category)),
   );
 
-  const changeSearch = (event) => {
-    setSearch(event.target.value);
+  const changeSearch = (text) => {
+    setSearch(text);
     scrollRef.current.scrollTop = 0;
   };
   const tree = (
@@ -80,18 +79,7 @@ function Topics({ exam }) {
         title={t('topicList.title')}
         hint={t('topicList.size', { categories: exam.groups.length, topics: allTopics.length })}
       >
-        <label className="topic-search">
-          <FontAwesomeIcon icon={ICONS.SEARCH} />
-          <input
-            type="search"
-            className="input"
-            maxLength={MAX_SEARCH_LENGTH}
-            placeholder={t('topicList.searchShort')}
-            aria-label={t('topicList.searchShort')}
-            value={search}
-            onChange={changeSearch}
-          />
-        </label>
+        <IconSearch label={t('topicList.searchShort')} value={search} onChange={changeSearch} />
       </TopicsHead>
       <div ref={scrollRef} className="topics-scroll">
         {groups.map((group) => (

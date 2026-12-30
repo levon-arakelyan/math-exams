@@ -109,28 +109,6 @@
   font-size: var(--text-compact);
 }
 
-.topic-search {
-  position: relative;
-  flex: 0 1 var(--width-topic-search);
-}
-
-.topic-search > .input {
-  min-height: var(--size-compact);
-  padding-left: var(--size-compact);
-  font-size: var(--text-compact);
-  border-color: var(--color-line-control);
-}
-
-.topic-search > svg {
-  position: absolute;
-  top: 50%;
-  left: var(--space-4);
-  translate: 0 -50%;
-  color: var(--color-ink-soft);
-  font-size: var(--text-sm);
-  pointer-events: none;
-}
-
 .topics-scroll {
   flex: 1;
   min-height: 0;
@@ -567,7 +545,7 @@
     padding: var(--space-3) var(--space-4);
   }
 
-  .topic-search {
+  .topics-top .icon-search {
     flex: 1 1 100%;
   }
 

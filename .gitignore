@@ -2,6 +2,7 @@
 /data/
 /.vault-state.json
 /questions-pdf/
+/library-encrypted/
 node_modules/
 dist/
 .env

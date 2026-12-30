@@ -8,15 +8,16 @@ import { ROUTES } from '../../config/routes.js';
 
 const MENU_ID = 'exam-menu';
 
-/** The name of the open exam, which opens the links to all exams. */
+/** The name of the open exam, which opens the links to all exams and the library. The library has no exam. */
 export function ExamMenu() {
   const { t } = useTranslation();
   const menuRef = useRef(null);
-  const { name } = findAnyExam(useParams().examId);
+  const exam = findAnyExam(useParams().examId);
+  const close = () => menuRef.current.hidePopover();
   return (
     <>
       <button type="button" className="exam-menu-button" popoverTarget={MENU_ID}>
-        {name}
+        {exam?.name ?? t('library.title')}
         <FontAwesomeIcon icon={ICONS.OPEN} />
       </button>
       <nav
@@ -30,11 +31,14 @@ export function ExamMenu() {
           <NavLink
             key={exam.id}
             to={generatePath(ROUTES.EXAM, { examId: exam.id })}
-            onClick={() => menuRef.current.hidePopover()}
+            onClick={close}
           >
             {exam.name}
           </NavLink>
         ))}
+        <NavLink className="exam-menu-library" to={ROUTES.LIBRARY} onClick={close}>
+          {t('library.title')}
+        </NavLink>
       </nav>
     </>
   );

@@ -1,18 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { ATESTAVORUM } from '../../config/atestavorum.js';
-import { SCORE, TEST_TIME } from '../../config/tests.js';
+import { SCORE } from '../../config/tests.js';
 import { TestFacts } from '../tests/TestFacts.jsx';
 import { TestHead } from '../tests/TestHead.jsx';
 
-/** What to know before the time starts */
-export function AtestavorumStart({ name, listAddress, onStart }) {
+/** What to know before the time starts. `timing` is from getPaperTiming. */
+export function AtestavorumStart({ name, timing, listAddress, onStart }) {
   const { t } = useTranslation();
-  const rules = t('atestavorum.rules', {
-    returnObjects: true,
-    minutes: TEST_TIME.MINUTES,
-    overtime: ATESTAVORUM.OVERTIME,
-    count: ATESTAVORUM.QUESTIONS,
-  });
+  const rules = [
+    t(timing.overtime > 0 ? 'atestavorum.timeRule' : 'atestavorum.timeRuleWithoutOvertime', timing),
+    ...t('atestavorum.rules', { returnObjects: true }),
+  ];
   return (
     <article className="test-intro">
       <div className="test-intro-main">
@@ -27,7 +24,7 @@ export function AtestavorumStart({ name, listAddress, onStart }) {
         </div>
       </div>
       <aside className="test-intro-side">
-        <TestFacts max={ATESTAVORUM.QUESTIONS * SCORE.RIGHT} />
+        <TestFacts max={timing.count * SCORE.RIGHT} minutes={timing.minutes} />
         <button type="button" className="button is-primary" onClick={onStart}>
           {t('tests.start')}
         </button>

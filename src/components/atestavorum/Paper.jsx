@@ -13,10 +13,11 @@ import { QuestionNumbers } from './QuestionNumbers.jsx';
 /**
  * The numbers of all questions, and below them one question at a time. `pages` have one question
  * each. `getStatus` returns the status of a number, and `filters` are the statuses that can be
- * chosen. `score` is only there after the test.
+ * chosen. After the test, `isFinished` is true and the questions have their points.
  */
-export function Paper({ pages, index, getStatus, filters, score, onOpenPage, renderAnswer }) {
+export function Paper({ pages, index, getStatus, filters, isFinished = false, onOpenPage, renderAnswer }) {
   const { t } = useTranslation();
+  const scrollRef = useRef(null);
   const cardRef = useRef(null);
   const [filter, setFilter] = useState(ALL_QUESTIONS);
 
@@ -30,10 +31,12 @@ export function Paper({ pages, index, getStatus, filters, score, onOpenPage, ren
   const shown = items.filter((item) => item.index === index || isMatching(item, filter));
   const position = shown.findIndex((item) => item.index === index);
 
-  const open = (target) => {
-    flushSync(() => onOpenPage(target));
-    // Where the numbers and the question scroll together, the question could be out of sight.
-    cardRef.current.scrollIntoView({ block: 'start' });
+  const open = (pageIndex) => {
+    flushSync(() => onOpenPage(pageIndex));
+    // Where the numbers and the question scroll together, the question could be out of sight. Only they
+    // scroll, not the page around them.
+    const [scroll, card] = [scrollRef.current, cardRef.current];
+    scroll.scrollTop += card.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
   };
   const changeFilter = (one) => {
     setFilter(one);
@@ -46,7 +49,7 @@ export function Paper({ pages, index, getStatus, filters, score, onOpenPage, ren
 
   return (
     <section className="paper" aria-label={t('atestavorum.questions')}>
-      <div className="paper-scroll">
+      <div ref={scrollRef} className="paper-scroll">
         <div className="paper-panel">
           <div className="paper-panel-head">
             <QuestionFilters
@@ -55,19 +58,18 @@ export function Paper({ pages, index, getStatus, filters, score, onOpenPage, ren
               statuses={items.map(({ status }) => status)}
               onChange={changeFilter}
             />
-            {score && <Score score={score} />}
           </div>
           <QuestionNumbers
             items={shown}
             index={index}
-            isFinished={Boolean(score)}
+            isFinished={isFinished}
             onOpen={open}
           />
         </div>
         <article key={id} ref={cardRef} className="paper-card">
           <header className="paper-card-head">
             <h2>{t('atestavorum.question', question)}</h2>
-            {score && <QuestionPoints status={items[index].status} />}
+            {isFinished && <QuestionPoints status={items[index].status} />}
           </header>
           <div className="paper-card-body">
             <div className="paper-text">
@@ -102,26 +104,6 @@ export function Paper({ pages, index, getStatus, filters, score, onOpenPage, ren
         </button>
       </div>
     </section>
-  );
-}
-
-function Score({ score: { points, max, percent } }) {
-  const { t } = useTranslation();
-  return (
-    <dl className="paper-score">
-      <div>
-        <dt>{t('atestavorum.pointsTitle')}</dt>
-        <dd>
-          <strong>{points}</strong> / {max}
-        </dd>
-      </div>
-      <div>
-        <dt>{t('tests.resultTitle')}</dt>
-        <dd>
-          <strong>{percent}</strong>%
-        </dd>
-      </div>
-    </dl>
   );
 }
 

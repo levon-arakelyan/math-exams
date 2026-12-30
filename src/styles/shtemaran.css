@@ -273,11 +273,6 @@
   scrollbar-width: thin;
 }
 
-.book-list h2 {
-  padding: var(--space-3) var(--space-2) 0;
-  font-size: var(--text-reading);
-}
-
 .book-chapter {
   display: block;
   width: 100%;
@@ -437,16 +432,35 @@
   font-size: var(--text-compact);
 }
 
-/* Instead of the filters: the lesson of the topic */
-.shtemaran-bar > .bank-lesson {
-  display: inline-flex;
-  flex: none;
-  gap: var(--space-2);
-  align-items: center;
+/* The search and the status in a bank by topic */
+.shtemaran-filters.is-by-topic {
+  flex: 0 1 var(--width-topic-filters);
+  grid-template-columns: 1.5fr 1fr;
+}
+
+/* A search with an icon in it: that of the topics, and of a bank by topic */
+.icon-search {
+  position: relative;
+  flex: 0 1 var(--width-topic-search);
+  min-width: 0;
+}
+
+.icon-search > .input {
   min-height: var(--size-compact);
-  margin-left: auto;
+  padding-left: var(--size-compact);
+  text-overflow: ellipsis;
   font-size: var(--text-compact);
   border-color: var(--color-line-control);
+}
+
+.icon-search > svg {
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  translate: 0 -50%;
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  pointer-events: none;
 }
 
 .shtemaran-bar > .panel-button {
@@ -1290,6 +1304,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .shtemaran-panel .shtemaran-filters.is-by-topic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .book-section {
     min-height: var(--size-touch);
   }
@@ -1451,6 +1469,18 @@
   .exercise-head h2 {
     overflow-wrap: anywhere;
     hyphens: auto;
+  }
+}
+
+/* The longest name of an exam beside three tools */
+@media (max-width: 23rem) {
+  .exam-menu-button {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+
+  .shtemaran-tools > .download {
+    min-width: var(--size-compact-narrow);
   }
 }
 

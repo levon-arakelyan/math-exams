@@ -14,8 +14,7 @@ import { ShtemaranHeader } from './ShtemaranHeader.jsx';
  * are in the panel on the left, and `filters` above the card. On narrower ones they are all in the
  * panel, which covers the page. `panel` is from usePanel, `panelTexts` are its { title, hide }, and
  * `clear` is the button that removes the filters. `chosen` and `onChange` are for ChosenFilters, and
- * `otherSide` for BoardSplit. A bank without filters has a `heading` above the card instead, and one
- * without `download` needs a `title`.
+ * `otherSide` for BoardSplit. `title` is the title of the page, if it isn't only the name of the exam.
  */
 export function BankFrame({
   exam,
@@ -25,7 +24,6 @@ export function BankFrame({
   panel,
   panelTexts,
   contents,
-  heading,
   filters,
   clear,
   chosen,
@@ -45,7 +43,7 @@ export function BankFrame({
 
   return (
     <div className={panel.isOpen ? 'shtemaran has-panel' : 'shtemaran'} lang={i18n.language}>
-      {download ? <DownloadSheet exam={exam} download={download} /> : <title>{title}</title>}
+      <DownloadSheet exam={exam} title={title} download={download} />
       <ShtemaranHeader
         questions={questions}
         board={{ ...board, toggle: toggleBoard }}
@@ -102,7 +100,6 @@ export function BankFrame({
                 isIcon
               />
             )}
-            {heading}
             {filters}
             {clear}
           </div>

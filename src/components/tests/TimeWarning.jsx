@@ -2,14 +2,16 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link, useLocation } from 'react-router';
-import { ATESTAVORUM, ATESTAVORUM_ID } from '../../config/atestavorum.js';
+import { ATESTAVORUM_ID } from '../../config/atestavorum.js';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
 import { TEST_LANGUAGE, TEST_TIME, TIME_WARNING } from '../../config/tests.js';
 import { useSecondsLeft } from '../../hooks/useSecondsLeft.js';
 import { useTestToWarn } from '../../hooks/useTestToWarn.js';
+import { getPaperName } from '../../i18n/getPaperName.js';
 import { getTestDetails } from '../../i18n/getTestName.js';
 import { LanguageScope } from '../../i18n/LanguageScope.jsx';
+import { getPaperTiming } from '../../services/atestavorum-created.js';
 
 /** Says on any page that a running test ends soon, or that its time ran out. */
 export function TimeWarning() {
@@ -48,7 +50,7 @@ function Message({ examId, test, type, minutes, onClose }) {
   const address = generatePath(ROUTES.TEST, { examId, testId: test.id });
   // Only the tests of Միասնական have a blank.
   const isAtestavorum = examId === ATESTAVORUM_ID;
-  const name = isAtestavorum ? t('atestavorum.name', test) : getTestDetails(t, test);
+  const name = isAtestavorum ? getPaperName(t, test) : getTestDetails(t, test);
   const isEnding = type === TIME_WARNING.ENDING;
   const texts = isEnding
     ? { here: 'tests.timeWarning', elsewhere: 'tests.timeWarningElsewhere' }
@@ -56,9 +58,9 @@ function Message({ examId, test, type, minutes, onClose }) {
         here: `atestavorum.timeWarnings.${type}.here`,
         elsewhere: `atestavorum.timeWarnings.${type}.elsewhere`,
       };
-  const note = isAtestavorum
-    ? t('atestavorum.timeWarningNote', { minutes: ATESTAVORUM.OVERTIME })
-    : t('tests.timeWarningNote');
+  const overtime = isAtestavorum ? getPaperTiming(test).overtime : 0;
+  const paperNote = overtime > 0 && t('atestavorum.timeWarningNote', { minutes: overtime });
+  const note = isAtestavorum ? paperNote : t('tests.timeWarningNote');
   const messageRef = useRef(null);
   const [isHeld, setIsHeld] = useState(false);
 

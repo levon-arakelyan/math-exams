@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { TEST_TIME } from '../../config/tests.js';
 import { Notice } from '../Notice.jsx';
 import { formatScaled } from './formatScaled.js';
+import { ScoreParts } from './ScoreParts.jsx';
 import { SpentTime } from './SpentTime.jsx';
 
 /** The points of the whole test and of its parts. `score` is from scoreTest, `spent` the time, of `minutes`. */
@@ -31,19 +32,7 @@ export function TestScore({ score, spent, minutes }) {
           </div>
           <SpentTime spent={spent} minutes={minutes} />
         </dl>
-        <ul>
-          {sections.map((section) => (
-            <li key={section.id}>
-              <span>
-                {section.level && <b>{t(`tests.levels.${section.level}`)} </b>}
-                {t(`tests.types.${section.type}`)}{' '}
-                <small>{[...new Set([section.from, section.to])].join('–')}</small>
-              </span>
-              <b>{t('tests.points', section)}</b>
-              <span className="part-line" style={{ '--part': section.points / section.max }} />
-            </li>
-          ))}
-        </ul>
+        <ScoreParts sections={sections} />
       </section>
     </>
   );

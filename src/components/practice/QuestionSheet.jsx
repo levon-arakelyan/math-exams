@@ -56,7 +56,9 @@ export function QuestionSheet({
         openId={page.id}
         label={t('practice.navigator')}
         onOpen={onOpenPage}
-        isWide={pages.length > NUMBER_ROW.MAX_SHORT_NUMBER}
+        minWidth={
+          pages.length > NUMBER_ROW.MAX_SHORT_NUMBER ? NUMBER_ROW.MIN_WIDTH_WIDE : undefined
+        }
       />
       <ExerciseParts
         page={page}

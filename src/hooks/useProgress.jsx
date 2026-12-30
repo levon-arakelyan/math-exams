@@ -1,6 +1,7 @@
-import { createContext, use, useEffect, useState } from 'react';
+import { createContext, use, useEffect, useMemo, useState } from 'react';
 import { BROWSER_DB } from '../config/constants.js';
 import { isAnswerCorrect } from '../services/answer-checker.js';
+import { shareAnswers } from '../services/merged-books.js';
 import { getValue, setValue } from '../storage/browser-db.js';
 
 const ProgressContext = createContext(null);
@@ -33,11 +34,30 @@ export function ProgressProvider({ children }) {
     progress,
     saveAnswer: ({ id, correctAnswer }, answer) =>
       update({ ...progress, [id]: { answer, isCorrect: isAnswerCorrect(answer, correctAnswer) } }),
-    resetAnswer: ({ id }) => {
-      const { [id]: _removed, ...rest } = progress;
-      update(rest);
-    },
+    /** `copies` are the IDs of all questions that lose their answer with it. */
+    resetAnswer: ({ id }, copies = [id]) =>
+      update(Object.fromEntries(Object.entries(progress).filter(([key]) => !copies.includes(key)))),
   };
+  return <ProgressContext value={value}>{children}</ProgressContext>;
+}
+
+/**
+ * Inside, a question has the answer of any of its `copies`, which are from mergeBooks, and they are reset
+ * together. A new answer is only saved for the question itself. Without `copies`, nothing is different.
+ */
+export function SharedProgress({ copies, children }) {
+  const own = useProgress();
+  const shared = useMemo(
+    () => copies && shareAnswers(own.progress, copies),
+    [own.progress, copies],
+  );
+  const value = copies
+    ? {
+        ...own,
+        progress: shared,
+        resetAnswer: (question) => own.resetAnswer(question, copies.get(question.id)),
+      }
+    : own;
   return <ProgressContext value={value}>{children}</ProgressContext>;
 }
 

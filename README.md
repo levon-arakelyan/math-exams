@@ -23,8 +23,11 @@ This needs one setting in the repository: *Settings > Pages > Source > GitHub Ac
 
 ## Print questions
 
+To turn downloading off on all pages, set `IS_DOWNLOAD_ON` in `src/config/constants.js` to `false`.
+
 Filter the questions, click **Download PDF**, and choose *Save as PDF* or a printer. The answers are
-on the last pages, starting on a new page, so you can leave them out for students.
+on the last pages, starting on a new page, so you can leave them out for students. For Կամավոր ատեստավորում, choose in
+the window if the PDF has the open topic, its whole category or all topics.
 Paper size and look are set in `src/styles/print.css`.
 
 ## Add questions
@@ -41,7 +44,10 @@ It asks for the password and encrypts what changed. Then commit `public/encrypte
 
 - `npm run decrypt` brings `data/` up to date: it restores missing files, for example on a new computer, and brings in
   what admins published.
-- `npm run new-password` makes a new password and encrypts everything with it.
+- `npm run new-password` makes a new password and encrypts everything with it. After it, encrypt and upload the books of
+  the library again.
+- `npm run encrypt-library` encrypts the PDFs of the books (`src/config/library.js`) into `library-encrypted/`. Upload the
+  files of this folder to Cloudflare R2: the Shtemarans to `shtemaran/`, and the school books to `school-books/`. They don't go to GitHub, and the originals must not be uploaded.
 
 The password is not saved in the project. If you lose it, `public/encrypted/` can't be read, but as long as you
 have `data/`, you can make a new one. The page needs https or `localhost` to unlock the questions.
@@ -53,7 +59,8 @@ together. The `exercises` list of its `questions.json` holds the conditions, and
 the ID of its exercise. `SHT-1-1-1-7-3` is book 1, chapter 1, section 1, exercise 7, question 3, and
 `SHT-2-1-1-7-3` is the same place in book 2. Books 3, 4, and 5 are the books of 2014, from «Հին շտեմարան 1» to
 «Հին շտեմարան 3». Many of their questions are also in the other books, and tests made at random never have
-the same question twice. The list on the left of the page has all books, chapters, and sections, and the row above an exercise has the numbers of its section. This page is
+the same question twice. The list on the left of the page has the chapters and sections of the chosen book, and with «Բոլորը» those of all books
+joined by their names, where each question is only once (`src/services/merged-books.js`). The row above an exercise has the numbers of its section. This page is
 `src/pages/ShtemaranPage.jsx`, and `ExamPage.jsx` is that of the other exams. They share their frame, `BankFrame.jsx`, and
 `src/styles/shtemaran.css`. The pages with real tests also have `src/styles/tests-page.css`.
 The sections are its skills, in `src/config/taxonomy.js`; it has no domains. The chapter sets the difficulty: 1 is easy, 2 is medium,
@@ -92,6 +99,17 @@ school textbooks. The questions of the real tests are never in it. Each question
 questions are not in the list on the left of the page. A question with an empty `options` list is answered by typing. Write
 decimals of its `correctAnswer` with a point (`0.5`); the site shows `0,5` and accepts both.
 
+The tests on the tab «Փորձնական» are made from this bank, and their addresses hold the numbers of their questions. After
+adding a topic, also add it at the end of `PAPER_CODE.TOPICS` in `src/config/atestavorum-created.js`. Never change the
+order there or the ID of a question: shared links would open other questions.
+
+## The library
+
+`/library`, in the menu of the exams, has the books to download. They are in Cloudflare R2, because they are too big for
+GitHub. The list of books and the address of the bucket are in `src/config/library.js`. The site downloads the encrypted
+file, decrypts it, and saves it as a PDF. The CORS policy of the bucket must allow the address of the site. To add a
+book, add it to the list, run `npm run encrypt-library`, and upload the new file.
+
 ## The admin page
 
 The page is turned off for now: `src/router.jsx` has no address for it. Its code is still in the project, and this is
@@ -126,6 +144,7 @@ encrypt` never overwrites their work: if a file was changed in both places, it s
 | `data/topics/` | Topics of each exam, lessons, and their drawings |
 | `public/encrypted/` | Encrypted copy of `data/`, the only one the site reads |
 | `tools/vault.mjs` | Encrypts and restores questions, changes the password |
+| `tools/library.mjs` | Encrypts the books of the library for Cloudflare R2 |
 | `src/pages/` | One component for each page |
 | `src/components/` | Parts of the pages |
 | `src/hooks/` | Your answers, loading, printing, and what pages remember |

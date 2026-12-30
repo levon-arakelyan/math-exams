@@ -12,22 +12,15 @@
  * Asks for the password, or takes it from the QUESTIONS_PASSWORD environment variable.
  */
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { createInterface } from 'node:readline/promises';
-import { fileURLToPath } from 'node:url';
 import { ATESTAVORUM, ATESTAVORUM_TESTS } from '../src/config/atestavorum.js';
 import { BANK, VAULT } from '../src/config/constants.js';
 import { EXAMS } from '../src/config/exams.js';
 import { PDF_EXTENSION } from '../src/config/test-pdf.js';
 import { BLANK_PDF, TESTS } from '../src/config/tests.js';
-import { createKeyFile, decrypt, encrypt, openKeyFile } from '../src/services/encryption.js';
-
-const ROOT = fileURLToPath(new URL('../', import.meta.url));
-/** Encrypted files are named as on the site, so the public folder is added only here. */
-const inRoot = (file) =>
-  file.split('/')[0] === VAULT.DIR ? path.join(ROOT, VAULT.PUBLIC_DIR, file) : path.join(ROOT, file);
-const exists = (file) => stat(inRoot(file)).then(() => true, () => false);
+import { createKeyFile, decrypt, encrypt } from '../src/services/encryption.js';
+import { exists, inRoot, openVault, save } from './vault-files.mjs';
 
 /** All files of a folder as paths like data/sat/questions/questions.json. */
 async function listFiles(folder) {
@@ -41,27 +34,6 @@ async function listFiles(folder) {
 /** The PDFs that the site offers. Others, such as those with the answers, stay on this computer. */
 const PDFS = new Set([...TESTS.map(({ pdf }) => pdf), BLANK_PDF]);
 const isPublished = (file) => !file.endsWith(PDF_EXTENSION) || PDFS.has(file);
-
-async function save(file, content) {
-  await mkdir(path.dirname(inRoot(file)), { recursive: true });
-  await writeFile(inRoot(file), content);
-}
-
-async function askPassword() {
-  const fromEnvironment = process.env[VAULT.PASSWORD_VARIABLE];
-  if (fromEnvironment) return fromEnvironment.trim();
-  const terminal = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await terminal.question('Password: ');
-  terminal.close();
-  return answer.trim();
-}
-
-async function openVault() {
-  if (!(await exists(VAULT.KEY_FILE))) throw new Error('No password yet. Run: node tools/vault.mjs new-password');
-  const key = await openKeyFile(JSON.parse(await readFile(inRoot(VAULT.KEY_FILE), 'utf8')), await askPassword());
-  if (!key) throw new Error('Wrong password. Nothing was changed.');
-  return key;
-}
 
 function generatePassword() {
   const { ALPHABET, GROUPS, GROUP_LENGTH } = VAULT.PASSWORD;

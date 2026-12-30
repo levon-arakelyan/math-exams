@@ -1,4 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
+import { IS_DOWNLOAD_ON } from '../../config/constants.js';
 import { useProgress } from '../../hooks/useProgress.jsx';
 import { BlackboardButton } from '../blackboard/BlackboardButton.jsx';
 import { Calculator } from '../Calculator.jsx';
@@ -13,10 +14,11 @@ export function ShtemaranHeader({ questions, board, download }) {
       <div className="shtemaran-tools">
         <BlackboardButton board={board} />
         <Calculator />
-        {download && (
+        {IS_DOWNLOAD_ON && download && (
           <DownloadModal
             questionCount={download.questionCount}
             description={download.description}
+            scope={download.scope}
             isPreparing={download.isPreparing}
             onDownload={download.start}
           />

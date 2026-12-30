@@ -15,6 +15,7 @@
     "tests": { "name": "Tests" },
     "topics": { "name": "Topics" }
   },
+  "library": { "title": "Library" },
   "modal": {
     "close": "Close",
     "cancel": "Cancel"

@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { IS_DOWNLOAD_ON } from '../../config/constants.js';
 import { ICONS } from '../../config/icons.js';
 import { DEFAULT_TEST_PDF_OPTIONS, TEST_PDF_OPTION } from '../../config/test-pdf.js';
 import { usePageState } from '../../hooks/usePageState.jsx';
@@ -21,6 +22,7 @@ export function DownloadButton({
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = usePageState(OPTIONS_KEY, DEFAULT_TEST_PDF_OPTIONS);
   const label = t('tests.pdf.download', { name });
+  if (!IS_DOWNLOAD_ON) return null;
   return (
     <>
       <button

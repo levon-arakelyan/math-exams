@@ -18,6 +18,10 @@ export function getIdParts(id) {
   return Object.fromEntries(EXERCISE.ID_PARTS.map((part, index) => [part, numbers[index]]));
 }
 
+/** The place in the books as it is shown: 1.1.1.7, or Հ1.1.1.7 in an old book */
+export const formatPlace = (t, { book, ...place }) =>
+  [t(`placeBooks.${book}`), ...Object.values(place)].join(EXERCISE.PLACE_SEPARATOR);
+
 /** If two places in the books are the same section. */
 export const isSameSection = (a, b) =>
   a.book === b.book && a.chapter === b.chapter && a.section === b.section;
@@ -113,10 +117,14 @@ export function getPageStatus({ questions }, progress) {
 
 /**
  * Unlike getPageStatus, it doesn't wait until all questions are answered, and hidden questions also
- * count. See joinStatuses.
+ * count, except `repeated` ones, which are in another exercise of the list. See joinStatuses.
  */
-export const getExerciseStatus = ({ questions, allQuestions = questions }, progress) =>
-  joinStatuses(allQuestions.map(({ id }) => getStatus(progress, id)));
+export const getExerciseStatus = ({ questions, allQuestions = questions, repeated }, progress) =>
+  joinStatuses(
+    allQuestions
+      .filter((question) => !repeated?.has(question))
+      .map(({ id }) => getStatus(progress, id)),
+  );
 
 /** If all questions of the page have an answer. */
 export const isPageAnswered = (page, progress) =>

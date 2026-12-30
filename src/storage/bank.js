@@ -1,7 +1,8 @@
-import { ATESTAVORUM_TESTS } from '../config/atestavorum.js';
+import { ATESTAVORUM, findAtestavorumTest } from '../config/atestavorum.js';
 import { BANK } from '../config/constants.js';
 import { findExam, MIASNAKAN_ID } from '../config/exams.js';
 import { findTest } from '../config/tests.js';
+import { buildPaper } from '../services/atestavorum-created.js';
 import { readAtestavorum } from '../services/atestavorum.js';
 import { buildTest } from '../services/created-tests.js';
 import { linkExercises } from '../services/exercises.js';
@@ -33,10 +34,16 @@ export const testLoader = createLoader(async (testId) => {
   return file && readTest(file, testId);
 });
 
-/** Tests for teachers by their ID: { pages, answers }. */
-export const atestavorumLoader = createLoader(async (testId) =>
-  readAtestavorum(await loadJson(ATESTAVORUM_TESTS.find(({ id }) => id === testId).file), testId),
-);
+/**
+ * Tests for teachers by their ID: { pages, answers }. Any other ID is the code of a test made from the
+ * question bank, and then it can be null, if there is no such test.
+ */
+export const atestavorumLoader = createLoader(async (testId) => {
+  const real = findAtestavorumTest(testId);
+  return real
+    ? readAtestavorum(await loadJson(real.file), testId)
+    : buildPaper(await questionLoader.load(ATESTAVORUM.DATA_DIR), testId);
+});
 
 /** Questions by the folder of their exam. */
 export const questionLoader = createLoader(async (dataDir) =>

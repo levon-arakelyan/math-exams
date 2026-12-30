@@ -4,7 +4,7 @@ import { KIND_ORDER, SELECTION_MODE } from '../../config/created-tests.js';
 import { ICONS } from '../../config/icons.js';
 import { NOT_DIGITS } from '../../config/tests.js';
 import { countPoints, countQuestions, KIND_COUNTS } from '../../services/created-tests.js';
-import { getIdParts } from '../../services/exercises.js';
+import { formatPlace, getIdParts } from '../../services/exercises.js';
 import { Field } from '../Field.jsx';
 import { ViewSwitch } from '../tests/ViewSwitch.jsx';
 import { LimitWarning } from './LimitWarning.jsx';
@@ -121,7 +121,7 @@ function Kind({ kind, exercises, count, needed, onOpen, onRemove }) {
             return (
               <li key={id}>
                 <button type="button" title={name} aria-label={name} onClick={() => onOpen(place)}>
-                  {Object.values(place).join('.')}
+                  {formatPlace(t, place)}
                 </button>
                 <button
                   type="button"

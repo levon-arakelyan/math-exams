@@ -1,0 +1,84 @@
+/* The page with the books. Its containers are those of the list of tests, in tests-page.css. */
+.test-year > .library-books {
+  position: relative;
+  margin-top: var(--space-2);
+}
+
+/* Two columns where they fit. The books go down the first one, then the second. Container queries can't
+   read custom properties. */
+@container test-year (width >= 53rem) {
+  .test-year > .library-books {
+    columns: 2;
+    column-gap: var(--space-5);
+  }
+
+  /* The line between them. A column-rule would not reach the edges of the card. */
+  .library-books::before {
+    position: absolute;
+    inset-block: calc(-1 * var(--space-2));
+    left: calc(50% - var(--border) / 2);
+    border-left: var(--border) solid var(--color-line);
+    content: "";
+  }
+}
+
+.library-books > li {
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  break-inside: avoid;
+}
+
+.library-book-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.library-download {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  /* The same with the text and with the percent */
+  min-width: var(--width-library-download);
+  min-height: var(--size-compact);
+  font-size: var(--text-compact);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Not as the other small texts of the list */
+.library-download > .long-text {
+  color: inherit;
+  font-size: inherit;
+}
+
+/* The library is not an exam, so a line separates it from them. */
+.exam-menu > .exam-menu-library {
+  margin-top: var(--space-2);
+  border-top: var(--border) solid var(--color-line);
+  border-radius: 0 0 var(--radius-tile) var(--radius-tile);
+}
+
+/* On phones the button is a square with its picture, or with only the percent, so that the names have more
+   space. */
+@media (width <= 48rem) {
+  .library-download {
+    width: var(--size-compact);
+    min-width: 0;
+    padding: 0;
+  }
+
+  .library-download[aria-busy="true"] {
+    font-size: var(--text-caption);
+  }
+
+  .library-download[aria-busy="true"] > svg {
+    display: none;
+  }
+
+  /* Without the parts of an exam, the header has one row. */
+  .tests-page > .shtemaran-header:not(:has(> .section-links)) {
+    height: var(--height-header);
+  }
+}

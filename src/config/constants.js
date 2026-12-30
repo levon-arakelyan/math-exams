@@ -75,6 +75,9 @@ export const BROWSER_DB = {
     CREATED_TESTS: 'created-tests',
     /** The exercises that are chosen for a new test */
     NEW_TEST: 'new-test',
+    /** The same two for the tests for teachers */
+    CREATED_PAPERS: 'atestavorum-created-tests',
+    NEW_PAPER: 'atestavorum-new-test',
   },
 };
 
@@ -113,10 +116,17 @@ export const EXERCISE = {
   /** What the numbers of an ID such as SHT-1-1-1-7 are, in its order. */
   ID_PARTS: ['book', 'chapter', 'section', 'number'],
   ID_SEPARATOR: '-',
+  /** Between the same numbers on the page, as 1.1.1.7. Books have their names from `placeBooks`. */
+  PLACE_SEPARATOR: '.',
   /** Books 3, 4, and 5 are those of 2014. The names of all are in `books` of the locales. */
   BOOKS: ['1', '2', '3', '4', '5'],
+  /** When they were published. Books 1 and 2 are both for the exams of 2018. */
+  BOOK_YEARS: { 1: 2017, 2: 2018, 3: 2014, 4: 2014, 5: 2014 },
   CHAPTERS: ['1', '2', '3'],
 };
+
+/** With false, no page has its buttons for downloading PDFs. */
+export const IS_DOWNLOAD_ON = true;
 
 /** The PDF for students. Its look is in styles/print.css. */
 export const PRINT = {
@@ -139,6 +149,9 @@ export const PRINT = {
   /** Pixels left free below the answers, because printed heights are rounded differently. */
   ANSWER_PAGE_RESERVE: 8,
 };
+
+/** What the PDF of a question bank by topic can be about, in the order of the download modal. */
+export const DOWNLOAD_SCOPE = { TOPIC: 'topic', CATEGORY: 'category', ALL: 'all' };
 
 /** The options of the download modal, in its order. */
 export const PRINT_OPTION = {
@@ -193,6 +206,8 @@ export const NUMBER_ROW = {
   /** Instead of both, if there are numbers longer than MAX_SHORT_NUMBER */
   MIN_WIDTH_WIDE: 46,
   MAX_SHORT_NUMBER: 999,
+  /** For whole places in the books, such as Հ1.1.10.12 */
+  MIN_WIDTH_PLACE: 78,
   GAP: 5,
   /** The width of the buttons at both ends */
   ARROW: 30,

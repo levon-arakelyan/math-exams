@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useBookItems } from '../../hooks/useBookItems.js';
 import { getIdParts } from '../../services/exercises.js';
 import { Field } from '../Field.jsx';
 import { Select } from '../Select.jsx';
@@ -9,6 +10,7 @@ import { Select } from '../Select.jsx';
  */
 export function PlacePicker({ books, place, onChange }) {
   const { t } = useTranslation();
+  const bookItems = useBookItems(books.map(({ book }) => book));
   const choose = t('newTest.choose');
   const chapters = books.find(({ book }) => book === place.book)?.chapters ?? [];
   const sections = chapters.find(({ chapter }) => chapter === place.chapter)?.sections ?? [];
@@ -19,7 +21,7 @@ export function PlacePicker({ books, place, onChange }) {
         <Select
           value={place.book}
           allLabel={choose}
-          items={books.map(({ book }) => ({ id: book, name: t(`books.${book}`) }))}
+          items={bookItems}
           onChange={(book) => onChange({ book, chapter: '', section: '', number: '' })}
         />
       </Field>

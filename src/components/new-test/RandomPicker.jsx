@@ -5,8 +5,16 @@ import { NOT_DIGITS } from '../../config/tests.js';
 import { countQuestions } from '../../services/created-tests.js';
 import { AddButton } from './AddButton.jsx';
 
-/** Adds random exercises from the chosen place. `onAdd(count)` returns those that it added. */
-export function RandomPicker({ isDisabled, onAdd }) {
+/**
+ * Adds random exercises from the chosen place. `onAdd(count)` returns those that it added. `texts` is
+ * where the texts are in the locales, and `countAdded` tells how many questions the added ones have.
+ */
+export function RandomPicker({
+  isDisabled,
+  onAdd,
+  texts = 'newTest',
+  countAdded = countQuestions,
+}) {
   const { t } = useTranslation();
   const [count, setCount] = useState('');
   const [added, setAdded] = useState(null);
@@ -29,14 +37,14 @@ export function RandomPicker({ isDisabled, onAdd }) {
   return (
     <form className="new-test-random" onSubmit={submit}>
       <label>
-        <Trans t={t} i18nKey="newTest.random" components={{ count: input }} />
+        <Trans t={t} i18nKey={`${texts}.random`} components={{ count: input }} />
       </label>
       <AddButton type="submit" disabled={isDisabled || Number(count) === 0} />
       <p role="status">
         {added &&
           (added.length > 0
-            ? t('newTest.added', { questions: countQuestions(added), exercises: added.length })
-            : t('newTest.nothingAdded'))}
+            ? t(`${texts}.added`, { questions: countAdded(added), exercises: added.length })
+            : t(`${texts}.nothingAdded`))}
       </p>
     </form>
   );

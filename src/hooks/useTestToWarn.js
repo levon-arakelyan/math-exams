@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
-  ATESTAVORUM,
   ATESTAVORUM_ID,
   ATESTAVORUM_TESTS,
   getSessionId,
 } from '../config/atestavorum.js';
 import { MIASNAKAN_ID } from '../config/exams.js';
 import { TEST_TIME, TESTS, TIME_WARNING } from '../config/tests.js';
+import { getPaperTiming } from '../services/atestavorum-created.js';
 import { getTestMinutes } from '../services/created-tests.js';
-import { getCreatedTests, subscribeToCreatedTests } from '../storage/created-tests.js';
+import { createdPapers, getCreatedTests, subscribeToCreatedTests } from '../storage/created-tests.js';
 import {
   getTestSession,
   getWarnedTests,
@@ -24,16 +24,17 @@ const toItem = (test) => ({
   duration: getTestMinutes(test) * TEST_TIME.MINUTE,
   overtime: 0,
 });
-const FIXED_TESTS = [
-  ...TESTS.map(toItem),
-  ...ATESTAVORUM_TESTS.map((test) => ({
+const toPaperItem = (test) => {
+  const { minutes, overtime } = getPaperTiming(test);
+  return {
     id: getSessionId(test.id),
     examId: ATESTAVORUM_ID,
     test,
-    duration: TEST_TIME.DURATION,
-    overtime: ATESTAVORUM.OVERTIME * TEST_TIME.MINUTE,
-  })),
-];
+    duration: minutes * TEST_TIME.MINUTE,
+    overtime: overtime * TEST_TIME.MINUTE,
+  };
+};
+const FIXED_TESTS = [...TESTS.map(toItem), ...ATESTAVORUM_TESTS.map(toPaperItem)];
 
 /**
  * The warnings of an attempt: { type, from, until, end }. Each is shown between `from` and `until`, and
@@ -63,7 +64,8 @@ const getWarningId = (testId, type) => (type === TIME_WARNING.ENDING ? testId : 
 const NOTHING = { tests: [], sessions: {}, warned: {} };
 
 async function load() {
-  const tests = [...FIXED_TESTS, ...(await getCreatedTests()).map(toItem)];
+  const [created, papers] = await Promise.all([getCreatedTests(), createdPapers.get()]);
+  const tests = [...FIXED_TESTS, ...created.map(toItem), ...papers.map(toPaperItem)];
   const [warned, ...sessions] = await Promise.all([
     getWarnedTests(),
     ...tests.map(({ id }) => getTestSession(id)),
@@ -105,11 +107,13 @@ export function useTestToWarn() {
     document.addEventListener('visibilitychange', update);
     const unsubscribe = subscribeToSessions(change);
     const unsubscribeFromTests = subscribeToCreatedTests(update);
+    const unsubscribeFromPapers = createdPapers.subscribe(update);
     return () => {
       reading += 1;
       document.removeEventListener('visibilitychange', update);
       unsubscribe();
       unsubscribeFromTests();
+      unsubscribeFromPapers();
     };
   }, []);
 

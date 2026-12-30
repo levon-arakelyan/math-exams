@@ -17,6 +17,7 @@ import { useDownload } from '../hooks/useDownload.js';
 import { useFilterNames } from '../hooks/useFilterNames.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { usePanel } from '../hooks/usePanel.js';
+import { SharedProgress } from '../hooks/useProgress.jsx';
 import { useShtemaran } from '../hooks/useShtemaran.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 
@@ -66,39 +67,41 @@ function Shtemaran({ exam }) {
   );
 
   return (
-    <BankFrame
-      exam={exam}
-      questions={bank.questions}
-      page={bank.page}
-      panel={panel}
-      panelTexts={{ title: t('shtemaran.contents'), hide: t('shtemaran.hideContents') }}
-      contents={
-        <BookContents books={bank.books} place={bank.filters.id} onChoose={choosePlace} />
-      }
-      filters={<ShtemaranFilters exam={exam} filters={bank.filters} onChange={bank.change} />}
-      clear={clear}
-      chosen={chosen}
-      onChange={bank.change}
-      board={board}
-      download={download}
-      otherSide={answerSide}
-    >
-      {bank.isLoaded ? (
-        <ExerciseSheet
-          exam={exam}
-          bank={bank}
-          answerWindow={{ ...answerWindow, toggle: toggleAnswers }}
-          clear={clear}
-          onOpenTopic={setTopicId}
-        />
-      ) : (
-        <Notice isError={Boolean(bank.error)}>
-          {t(bank.error ? 'app.loadError' : 'app.loading')}
-        </Notice>
-      )}
-      {topicId && (
-        <LessonPanel key={topicId} exam={exam} topicId={topicId} onClose={() => setTopicId(null)} />
-      )}
-    </BankFrame>
+    <SharedProgress copies={bank.copies}>
+      <BankFrame
+        exam={exam}
+        questions={bank.questions}
+        page={bank.page}
+        panel={panel}
+        panelTexts={{ title: t('shtemaran.contents'), hide: t('shtemaran.hideContents') }}
+        contents={
+          <BookContents books={bank.books} place={bank.filters.id} onChoose={choosePlace} />
+        }
+        filters={<ShtemaranFilters exam={exam} filters={bank.filters} onChange={bank.change} />}
+        clear={clear}
+        chosen={chosen}
+        onChange={bank.change}
+        board={board}
+        download={download}
+        otherSide={answerSide}
+      >
+        {bank.isLoaded ? (
+          <ExerciseSheet
+            exam={exam}
+            bank={bank}
+            answerWindow={{ ...answerWindow, toggle: toggleAnswers }}
+            clear={clear}
+            onOpenTopic={setTopicId}
+          />
+        ) : (
+          <Notice isError={Boolean(bank.error)}>
+            {t(bank.error ? 'app.loadError' : 'app.loading')}
+          </Notice>
+        )}
+        {topicId && (
+          <LessonPanel key={topicId} exam={exam} topicId={topicId} onClose={() => setTopicId(null)} />
+        )}
+      </BankFrame>
+    </SharedProgress>
   );
 }

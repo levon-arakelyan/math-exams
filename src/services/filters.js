@@ -2,6 +2,7 @@ import { ANSWER_TYPE, EXERCISE } from '../config/constants.js';
 import { createPages, getExerciseStatus, getIdParts, hideQuestions } from './exercises.js';
 import { toPlainText } from './markup.js';
 import { getStatus } from './progress.js';
+import { getTopicName } from './topic-structure.js';
 
 /**
  * Empty lists and texts mean "all". `topicId` is one of the topics of `category`. `id` is for
@@ -31,12 +32,15 @@ export const isTyped = (question) => getAnswerType(question) === ANSWER_TYPE.TYP
 
 export const splitWords = (search) => search.toLowerCase().split(/\s+/).filter(Boolean);
 
-/** Exercises have their own filter for the ID, so their search looks only at the words. */
+/**
+ * Exercises have their own filter for the ID, so their search looks only at the words. The IDs of
+ * questions from textbooks, which have a `source`, are not shown anywhere.
+ */
 const searchTexts = new WeakMap();
 
 function getSearchText(question) {
   if (!searchTexts.has(question)) {
-    const { id, exercise } = question;
+    const { id, exercise, source } = question;
     const contents = [
       exercise?.condition ?? '',
       question.question,
@@ -44,11 +48,26 @@ function getSearchText(question) {
     ];
     searchTexts.set(
       question,
-      `${exercise ? '' : id} ${contents.map(toPlainText).join(' ')}`.toLowerCase(),
+      `${exercise || source ? '' : id} ${contents.map(toPlainText).join(' ')}`.toLowerCase(),
     );
   }
   return searchTexts.get(question);
 }
+
+/** The questions of all topics with these words in them or in the names of their topics */
+export function searchQuestions(questions, search, language) {
+  const words = splitWords(search);
+  return questions.filter((question) => {
+    const names = question.topics.map((id) => getTopicName(id, language).toLowerCase());
+    return words.every((word) =>
+      [getSearchText(question), ...names].some((text) => text.includes(word)),
+    );
+  });
+}
+
+/** The questions with this status, or all of them without one */
+export const filterByStatus = (questions, status, progress) =>
+  status ? questions.filter(({ id }) => getStatus(progress, id) === status) : questions;
 
 /** Compares whole numbers, so 1 doesn't find 10. */
 function matchesId({ exercise }, wanted) {
@@ -84,12 +103,20 @@ export function filterQuestions(questions, filters, { examId, topics, progress }
 
 /**
  * The exercises with a question that the filters allow, as pages with only these questions. Their
- * status is that of all their questions.
+ * status is that of all their questions. With `allQuestions`, `questions` are only some of them, and
+ * the others are repeated somewhere, so they are hidden too.
  */
 export function findExercises(questions, filters, options) {
   const matches = filterQuestions(questions, { ...filters, statuses: [] }, options);
   const matching = new Set(matches);
-  return createPages(matches, questions)
+  const { allQuestions = questions } = options;
+  const isOwn = new Set(questions);
+  const addRepeated = (page) => {
+    const repeated = page.questions.filter((question) => !isOwn.has(question));
+    return repeated.length > 0 ? { ...page, repeated: new Set(repeated) } : page;
+  };
+  return createPages(matches, allQuestions)
+    .map(addRepeated)
     .filter((page) => allows(filters.statuses, getExerciseStatus(page, options.progress)))
     .map((page) => hideQuestions(page, (question) => matching.has(question)));
 }

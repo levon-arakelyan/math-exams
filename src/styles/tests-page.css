@@ -235,6 +235,24 @@
   font-size: var(--text-sm);
 }
 
+/* The automatic way to a test for teachers has fields and its own button. */
+.create-way > :is(.split-fields, .notice) {
+  margin-block: var(--space-2);
+}
+
+/* How many questions have options and how many don't, with their sum below */
+.split-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--width-split-field), 1fr));
+  gap: var(--space-2) var(--space-3);
+  align-items: end;
+}
+
+.split-fields > .hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 /* Tabs, or a menu with them where they don't fit. The menu looks like that of the exams. */
 .fitted-switch {
   position: relative;
@@ -349,7 +367,7 @@
 }
 
 /* The line below it reaches the edges of the card. */
-.test-year > h4 {
+.test-year > :is(h3, h4) {
   margin-inline: calc(-1 * var(--space-2));
   margin-block: 0;
   padding: var(--space-3) var(--title-space);
@@ -631,6 +649,11 @@
   grid-column: span 1;
 }
 
+/* A category instead of a book and a chapter */
+.new-test-place.is-by-topic > .field:first-child {
+  grid-column: 1 / -1;
+}
+
 .new-test-random {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -723,6 +746,11 @@
 .new-test-exercise .new-test-options {
   gap: var(--space-1);
   margin-top: var(--space-2);
+}
+
+/* Below a separate question, not in a list of them */
+.new-test-exercise > .new-test-options {
+  margin-top: 0;
 }
 
 /* It stays visible while the exercises scroll, and scrolls itself if many are chosen. */

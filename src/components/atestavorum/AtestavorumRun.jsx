@@ -7,7 +7,7 @@ import { useBlackboard } from '../../hooks/useBlackboard.js';
 import {
   changeAnswer,
   getTimeSpent,
-  MAX_TIME,
+  getMaxTime,
   scoreAtestavorum,
 } from '../../services/atestavorum.js';
 import { Blackboard } from '../blackboard/Blackboard.jsx';
@@ -26,6 +26,7 @@ import { Paper } from './Paper.jsx';
  */
 export function AtestavorumRun({
   test,
+  timing,
   name,
   pages,
   correctAnswers,
@@ -42,12 +43,14 @@ export function AtestavorumRun({
   const board = useBlackboard();
   const { startedAt, finishedAt, answers } = session;
   const timer = {
-    endsAt: startedAt + TEST_TIME.DURATION,
-    overtime: ATESTAVORUM.OVERTIME,
+    endsAt: startedAt + timing.minutes * TEST_TIME.MINUTE,
+    minutes: timing.minutes,
+    overtime: timing.overtime,
     stoppedAt: finishedAt,
   };
 
-  const finish = () => onFinish({ ...session, finishedAt: Math.min(Date.now(), startedAt + MAX_TIME) });
+  const finish = () =>
+    onFinish({ ...session, finishedAt: Math.min(Date.now(), startedAt + getMaxTime(timing)) });
   const change = (number, answer) =>
     save({ ...session, answers: changeAnswer(answers, number, answer) });
 
@@ -104,8 +107,9 @@ export function AtestavorumRun({
           onLeave={() => navigate(listAddress)}
         >
           <AtestavorumScore
-            score={scoreAtestavorum(answers, correctAnswers)}
-            spent={getTimeSpent(session)}
+            score={scoreAtestavorum(pages, answers, correctAnswers)}
+            spent={getTimeSpent(session, timing)}
+            timing={timing}
           />
         </ResultModal>
       )}

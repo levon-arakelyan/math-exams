@@ -22,6 +22,8 @@ export const getSessionId = (testId) => `${ATESTAVORUM_ID}-${testId}`;
 /** Their time and tools are the same as in the real exams (TEST_TIME and TEST_TOOLS in tests.js). */
 export const ATESTAVORUM = {
   NAME: 'Կամավոր ատեստավորում',
+  /** The heading of the PDF with questions */
+  PRINT_TITLE: 'Կամավոր ատեստավորում',
   /** The question bank by topic. Its questions are from school textbooks, never from the tests. */
   DATA_DIR: QUESTIONS_DIR,
   LANGUAGE: LANGUAGE.ARMENIAN,

@@ -8,11 +8,13 @@ export const ROUTES = {
   QUESTIONS: '/:examId/questions',
   TOPIC_QUESTIONS: '/:examId/questions/:topicId',
   TESTS: '/:examId/tests',
-  /** Only for Միասնական: the exercises of a new test are chosen here. */
+  /** The questions of a new test are chosen here. */
   NEW_TEST: '/:examId/tests/new',
   TEST: '/:examId/tests/:testId',
   TOPICS: '/:examId/topics',
   LESSON: '/:examId/topics/:topicId',
+  /** The books to download, for all exams */
+  LIBRARY: '/library',
   /**
    * Only for admins. The page is turned off for now: router.jsx doesn't have these addresses. Its exam
    * has another name, so that the links of the exam are not shown.

@@ -5,6 +5,7 @@ import {
   faAngleUp,
   faAnglesLeft,
   faAnglesRight,
+  faBook,
   faBookOpen,
   faBars,
   faCalculator,
@@ -80,6 +81,7 @@ export const ICONS = {
     [SECTION.TESTS]: faStopwatch,
     [SECTION.TOPICS]: faBookOpen,
   },
+  LIBRARY: faBook,
   /** On the keys of the calculator. Its screen shows the last one until another key is pressed. */
   SIGNS: {
     [KEY.DIVIDE]: faDivide,
