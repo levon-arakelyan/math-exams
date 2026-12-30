@@ -1,5 +1,5 @@
 import { TOOL } from './blackboard.js';
-import { EXERCISE_STATUS, LANGUAGE } from './constants.js';
+import { DECIMAL_SEPARATOR, EXERCISE_STATUS, LANGUAGE } from './constants.js';
 
 const TESTS_DIR = 'data/miasnakan/tests';
 /** The original booklets, as 2026/june/1_2026.pdf, or 2023/1_2023.pdf in years with one exam */
@@ -201,7 +201,7 @@ export const SCORE = {
   SCALED_DECIMALS: 2,
   /** With less on that scale, the exam is failed. */
   PASSING_SCALED: 7.5,
-  DECIMAL_SEPARATOR: ',',
+  DECIMAL_SEPARATOR: DECIMAL_SEPARATOR[LANGUAGE.ARMENIAN],
 };
 
 /**

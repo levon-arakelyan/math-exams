@@ -437,21 +437,14 @@
   font-size: var(--text-compact);
 }
 
-/* Instead of the filters: what the questions are about, and its lesson */
-.shtemaran-bar > .bank-title {
-  flex: 1;
-  align-self: center;
-  min-width: 0;
-  font-size: var(--text-title-narrow);
-}
-
+/* Instead of the filters: the lesson of the topic */
 .shtemaran-bar > .bank-lesson {
   display: inline-flex;
   flex: none;
   gap: var(--space-2);
   align-items: center;
-  align-self: center;
   min-height: var(--size-compact);
+  margin-left: auto;
   font-size: var(--text-compact);
   border-color: var(--color-line-control);
 }
@@ -1438,13 +1431,26 @@
 
 /* The smallest phones */
 @media (max-width: 30rem) {
+  /* A long name takes two lines, so the tools stay in the same row. */
   .exam-menu-button {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: max-content;
+    line-height: var(--leading-tight);
+    text-align: start;
+    white-space: normal;
     padding-inline: var(--space-2);
     font-size: var(--text-compact);
   }
 
   .shtemaran-tools > .button:not(.download) {
     min-width: var(--size-compact-narrow);
+  }
+
+  /* Armenian names have long words. */
+  .exercise-head h2 {
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 }
 

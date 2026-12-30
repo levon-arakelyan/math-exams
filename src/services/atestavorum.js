@@ -1,4 +1,4 @@
-import { ATESTAVORUM, getSessionId } from '../config/atestavorum.js';
+import { ATESTAVORUM } from '../config/atestavorum.js';
 import { STATUS } from '../config/constants.js';
 import { SCORE, TEST_TIME } from '../config/tests.js';
 import { getAnswerStatus } from './test-score.js';
@@ -35,21 +35,6 @@ export const splitPages = (pages) =>
   pages.flatMap(({ exercise, questions }) =>
     questions.map((question) => ({ id: question.id, exercise, questions: [question] })),
   );
-
-/**
- * Makes questions like those of an exam from a loaded test, so they can be practiced by topic. The
- * year of the test is in their exercise, which every question has here, even without a condition.
- */
-export const toExamQuestions = ({ pages, answers }, { id, year }) =>
-  pages.flatMap((page) => {
-    const exercise = { ...page.exercise, id: getSessionId(page.id), year };
-    return page.questions.map((question) => ({
-      ...question,
-      id: getSessionId(`${id}-${question.number}`),
-      correctAnswer: answers[question.number],
-      exercise,
-    }));
-  });
 
 /** The longest time of an attempt, in milliseconds. After that it is handed in by itself. */
 export const MAX_TIME = TEST_TIME.DURATION + ATESTAVORUM.OVERTIME * TEST_TIME.MINUTE;

@@ -18,7 +18,10 @@
 }
 
 .topic-branch a {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
   padding: var(--space-2) var(--space-3);
   color: var(--color-ink-soft);
   font-size: var(--text-list);
@@ -37,6 +40,23 @@
   color: var(--color-accent-dark);
   font-weight: var(--weight-medium);
   background: var(--color-accent-soft);
+}
+
+/* How many of its questions have an answer */
+.topic-branch small {
+  color: var(--color-ink-soft);
+  font-size: var(--text-caption);
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-arrow {
+  color: var(--color-ink-soft);
+  font-size: var(--text-caption);
+}
+
+[aria-expanded="true"] > .topic-arrow {
+  transform: rotate(180deg);
 }
 
 /* On the line of the list */

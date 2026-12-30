@@ -82,7 +82,15 @@ points as (2; 3). The buttons and titles of all pages are in
 The `topics` list of a question holds the IDs of its topics: the main one first, and a second one only if the
 question needs it as much. Questions without this list belong to the topics that name their skill in `structure.json`.
 Add it when a skill covers several topics. The numbers and the practice links of the Topics page use this.
-The questions in `data/atestavorum/tests/` have these lists too.
+The questions in `data/atestavorum/tests/` have these lists too, but the site doesn't use them now.
+
+## Կամավոր ատեստավորում
+
+Its question bank, `data/atestavorum/questions/questions.json`, is only by topic: ten questions for each one, chosen from
+school textbooks. The questions of the real tests are never in it. Each question has one topic and a `source`: the
+`book`, whose name is in `atestavorum.books` of `common.json`, and the number of the `exercise` in it. Topics without
+questions are not in the list on the left of the page. A question with an empty `options` list is answered by typing. Write
+decimals of its `correctAnswer` with a point (`0.5`); the site shows `0,5` and accepts both.
 
 ## The admin page
 

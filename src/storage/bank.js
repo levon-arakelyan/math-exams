@@ -1,8 +1,8 @@
-import { ATESTAVORUM, ATESTAVORUM_TESTS } from '../config/atestavorum.js';
+import { ATESTAVORUM_TESTS } from '../config/atestavorum.js';
 import { BANK } from '../config/constants.js';
 import { findExam, MIASNAKAN_ID } from '../config/exams.js';
 import { findTest } from '../config/tests.js';
-import { readAtestavorum, toExamQuestions } from '../services/atestavorum.js';
+import { readAtestavorum } from '../services/atestavorum.js';
 import { buildTest } from '../services/created-tests.js';
 import { linkExercises } from '../services/exercises.js';
 import { readTest } from '../services/test-blank.js';
@@ -38,17 +38,9 @@ export const atestavorumLoader = createLoader(async (testId) =>
   readAtestavorum(await loadJson(ATESTAVORUM_TESTS.find(({ id }) => id === testId).file), testId),
 );
 
-/** The questions of all tests for teachers. */
-const loadAtestavorumQuestions = async () => {
-  const tests = await Promise.all(ATESTAVORUM_TESTS.map(({ id }) => atestavorumLoader.load(id)));
-  return tests.flatMap((data, i) => toExamQuestions(data, ATESTAVORUM_TESTS[i]));
-};
-
 /** Questions by the folder of their exam. */
 export const questionLoader = createLoader(async (dataDir) =>
-  dataDir === ATESTAVORUM.DATA_DIR
-    ? loadAtestavorumQuestions()
-    : linkExercises(await loadJson(`${dataDir}/${BANK.QUESTIONS_FILE}`)),
+  linkExercises(await loadJson(`${dataDir}/${BANK.QUESTIONS_FILE}`)),
 );
 
 /** Lessons by language: an object with the topic IDs as keys. */

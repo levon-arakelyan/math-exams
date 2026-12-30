@@ -16,7 +16,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
-import { ATESTAVORUM_TESTS } from '../src/config/atestavorum.js';
+import { ATESTAVORUM, ATESTAVORUM_TESTS } from '../src/config/atestavorum.js';
 import { BANK, VAULT } from '../src/config/constants.js';
 import { EXAMS } from '../src/config/exams.js';
 import { PDF_EXTENSION } from '../src/config/test-pdf.js';
@@ -78,7 +78,8 @@ function generatePassword() {
 
 /** Without these files in data/, encrypting would drop content that exists only in public/encrypted/. */
 async function checkSources() {
-  const files = EXAMS.map(({ dataDir }) => `${dataDir}/${BANK.QUESTIONS_FILE}`);
+  const dataDirs = [...EXAMS.map(({ dataDir }) => dataDir), ATESTAVORUM.DATA_DIR];
+  const files = dataDirs.map((dataDir) => `${dataDir}/${BANK.QUESTIONS_FILE}`);
   const testFiles = [...TESTS, ...ATESTAVORUM_TESTS].map(({ file }) => file);
   for (const file of [...files, ...testFiles, BANK.STRUCTURE_FILE, ...Object.values(BANK.TOPICS_FILES)]) {
     if (!(await exists(file))) throw new Error(`${file} is missing. Run "decrypt" first. Nothing was changed.`);

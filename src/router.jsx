@@ -4,7 +4,7 @@ import { MIASNAKAN_ID } from './config/exams.js';
 import { OLD_ROUTES, ROUTES } from './config/routes.js';
 import { AtestavorumPage } from './pages/AtestavorumPage.jsx';
 import { AtestavorumTestPage } from './pages/AtestavorumTestPage.jsx';
-import { AtestavorumTopicPage } from './pages/AtestavorumTopicPage.jsx';
+import { AtestavorumQuestionsPage, AtestavorumTopicPage } from './pages/AtestavorumTopicPage.jsx';
 import { DefaultPage } from './pages/DefaultPage.jsx';
 import { ExamPage } from './pages/ExamPage.jsx';
 import { ExamStartPage } from './pages/ExamStartPage.jsx';
@@ -19,7 +19,10 @@ import { TestsPage } from './pages/TestsPage.jsx';
 import { TopicLessonPage } from './pages/TopicLessonPage.jsx';
 import { TopicTreePage } from './pages/TopicTreePage.jsx';
 
-const questionsPages = { [MIASNAKAN_ID]: <ShtemaranPage /> };
+const questionsPages = {
+  [MIASNAKAN_ID]: <ShtemaranPage />,
+  [ATESTAVORUM_ID]: <AtestavorumQuestionsPage />,
+};
 const testsPages = { [MIASNAKAN_ID]: <TestsPage />, [ATESTAVORUM_ID]: <AtestavorumPage /> };
 const newTestPages = { [MIASNAKAN_ID]: <NewTestPage /> };
 const testPages = { [MIASNAKAN_ID]: <TestPage />, [ATESTAVORUM_ID]: <AtestavorumTestPage /> };

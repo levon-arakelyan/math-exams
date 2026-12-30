@@ -1,9 +1,9 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
-import { TopicSheet } from '../components/atestavorum/TopicSheet.jsx';
+import { generatePath, Navigate, useParams } from 'react-router';
 import { Notice } from '../components/Notice.jsx';
+import { QuestionSheet } from '../components/practice/QuestionSheet.jsx';
 import { BankFrame } from '../components/shtemaran/BankFrame.jsx';
 import { LessonPanel } from '../components/shtemaran/LessonPanel.jsx';
 import { TopicTree } from '../components/topics/TopicTree.jsx';
@@ -20,16 +20,19 @@ import { useLoaded } from '../hooks/useLoaded.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { usePageState } from '../hooks/usePageState.jsx';
 import { usePanel } from '../hooks/usePanel.js';
-import { useTopicCounts } from '../hooks/useTopicCounts.js';
+import { useAnsweredCounts, useTopicCounts } from '../hooks/useTopicCounts.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
-import { createPages, findPageIndex } from '../services/exercises.js';
+import { createPages, findPageIndex, toExercisePage } from '../services/exercises.js';
 import { isAboutTopic } from '../services/filters.js';
-import { findExamTopic, getExamTopics, groupTopics } from '../services/topic-list.js';
+import { countQuestions, findExamTopic, getExamTopics, groupTopics } from '../services/topic-list.js';
 import { getTopicName } from '../services/topic-structure.js';
 import { questionLoader } from '../storage/bank.js';
 import { DefaultPage } from './DefaultPage.jsx';
 
 const NO_QUESTIONS = [];
+const NO_COUNTS = {};
+/** The topic that was open last */
+const LAST_TOPIC_KEY = 'atestavorumTopic';
 
 export function AtestavorumTopicPage() {
   const exam = findAnyExam(ATESTAVORUM_ID);
@@ -42,23 +45,48 @@ export function AtestavorumTopicPage() {
   );
 }
 
+/** The address without a topic opens the last one, or the first one with questions. */
+export function AtestavorumQuestionsPage() {
+  const exam = findAnyExam(ATESTAVORUM_ID);
+  return (
+    <LanguageScope language={exam.language}>
+      <TopicChooser exam={exam} />
+    </LanguageScope>
+  );
+}
+
+function TopicChooser({ exam }) {
+  const { t } = useTranslation();
+  const [lastId] = usePageState(LAST_TOPIC_KEY, null);
+  const { data: questions, error } = useLoaded(questionLoader, exam.dataDir);
+  if (error) return <Notice isError>{t('app.loadError')}</Notice>;
+  if (!questions) return <Notice>{t('app.loading')}</Notice>;
+  const topics = getExamTopics(exam);
+  const first = topics.find((topic) => countQuestions(topic, exam.id, questions) > 0) ?? topics[0];
+  const topicId = lastId ?? first.id;
+  return (
+    <Navigate to={generatePath(ROUTES.TOPIC_QUESTIONS, { examId: exam.id, topicId })} replace />
+  );
+}
+
 /**
- * The questions of all tests for teachers about a topic, without a timer. The other topics are in the
- * panel, which stays as it is while they are opened.
+ * The questions of the textbooks about a topic. Those of the real tests are only in the tests. The
+ * other topics are in the panel, which stays as it is while they are opened.
  */
 function TopicPractice({ exam, topic }) {
   const { t, i18n } = useTranslation();
   const { data, error } = useLoaded(questionLoader, exam.dataDir);
   const questions = data ?? NO_QUESTIONS;
-  const [pageId, setPageId] = usePageState(`atestavorumTopic-${topic.id}`, null);
+  const [pageId, setPageId] = usePageState(`${LAST_TOPIC_KEY}-${topic.id}`, null);
+  const [, setLastTopicId] = usePageState(LAST_TOPIC_KEY, null);
+  useEffect(() => setLastTopicId(topic.id), [topic.id]);
   const [lessonId, setLessonId] = useState(null);
   const pages = useMemo(() => {
     const matches = questions.filter((question) => isAboutTopic(question, topic, exam.id));
-    // Only the matches: the other questions of an exercise can be about something else.
     return createPages(matches, matches);
   }, [questions, topic.id, exam.id]);
   const index = findPageIndex(pages, pageId);
-  const page = pages[index];
+  const page = useMemo(() => pages[index] && toExercisePage(pages[index]), [pages, index]);
 
   const board = useBlackboard();
   const answerWindow = useAnswerWindow(page, board);
@@ -80,27 +108,30 @@ function TopicPractice({ exam, topic }) {
       exam={exam}
       title={`${name} | ${exam.name}`}
       questions={questions}
-      page={page}
+      page={pages[index]}
       panel={panel}
       panelTexts={{ title: t('topicList.title'), hide: t('topicList.hidePanel') }}
       contents={<Topics exam={exam} topic={topic} onOpenTopic={panel.uncoverPage} />}
       heading={
-        <>
-          <h2 className="bank-title">{name}</h2>
-          <button type="button" className="button bank-lesson" onClick={() => setLessonId(topic.id)}>
-            <FontAwesomeIcon icon={ICONS.SECTIONS[SECTION.TOPICS]} />
-            {t('atestavorum.openLesson')}
-          </button>
-        </>
+        <button
+          type="button"
+          className="button bank-lesson"
+          onClick={() => setLessonId(topic.id)}
+        >
+          <FontAwesomeIcon icon={ICONS.SECTIONS[SECTION.TOPICS]} />
+          {t('atestavorum.openLesson')}
+        </button>
       }
       board={board}
       otherSide={answerSide}
     >
       {page ? (
-        <TopicSheet
+        <QuestionSheet
           exam={exam}
           pages={pages}
+          page={page}
           index={index}
+          head={<QuestionHead name={name} source={page.questions[0].source} />}
           answerWindow={{ ...answerWindow, toggle: toggleAnswers }}
           onOpenPage={setPageId}
           onOpenTopic={setLessonId}
@@ -122,16 +153,29 @@ function TopicPractice({ exam, topic }) {
   );
 }
 
+/** The book of the question with the number of its exercise there, and the topic below them */
+function QuestionHead({ name, source: { book, exercise } }) {
+  const { t } = useTranslation();
+  return (
+    <header className="exercise-head">
+      <div className="question-domain">
+        <p>{t('atestavorum.source', { book: t(`atestavorum.books.${book}`), exercise })}</p>
+      </div>
+      <h2 title={name}>{name}</h2>
+    </header>
+  );
+}
+
 /** The topics that have questions, by category */
 function Topics({ exam, topic, onOpenTopic }) {
-  const counts = useTopicCounts(exam);
+  const totals = useTopicCounts(exam);
+  const answered = useAnsweredCounts(exam);
   // The category of the topic is open and the others are closed, except where that was changed.
   const [toggled, setToggled] = useState({});
   const isOpen = (category) => toggled[category] ?? category === topic.category;
-  const groups = groupTopics(
-    exam,
-    getExamTopics(exam).filter(({ id }) => id === topic.id || counts?.[id] !== 0),
-  );
+  const topics = getExamTopics(exam).filter(({ id }) => id === topic.id || totals?.[id] !== 0);
+  const groups = groupTopics(exam, topics);
+  const toCounts = ({ id }) => [id, { answered: answered?.[id], total: totals?.[id] }];
   return (
     <TopicTree
       exam={exam}
@@ -142,6 +186,7 @@ function Topics({ exam, topic, onOpenTopic }) {
       topicId={topic.id}
       openCategories={groups.map(({ category }) => category).filter(isOpen)}
       onOpenTopic={onOpenTopic}
+      counts={totals ? Object.fromEntries(topics.map(toCounts)) : NO_COUNTS}
     />
   );
 }

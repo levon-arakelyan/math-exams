@@ -17,7 +17,7 @@ export const SECTION_ROUTES = {
 /** By the ID of the exam. The others have no tests. */
 const TESTS_OF_EXAMS = { [MIASNAKAN_ID]: TESTS, [ATESTAVORUM_ID]: ATESTAVORUM_TESTS };
 
-const addParts = ({ id, name, language, dataDir }, hasQuestionBank) => {
+const addParts = ({ id, name, language, dataDir }) => {
   const tests = TESTS_OF_EXAMS[id] ?? [];
   return {
     id,
@@ -31,29 +31,26 @@ const addParts = ({ id, name, language, dataDir }, hasQuestionBank) => {
       return getGroups(id);
     },
     sections: [
-      hasQuestionBank && SECTION.QUESTIONS,
-      tests.length > 0 && SECTION.TESTS,
+      SECTION.QUESTIONS,
+      ...(tests.length > 0 ? [SECTION.TESTS] : []),
       SECTION.TOPICS,
-    ].filter(Boolean),
+    ],
   };
 };
 
 /**
- * The exams of the menu, in its order: those with a question bank, and Ատեստավորում. `sections`
- * are the parts of the exam, and `groups` its topics. `id` is also the address (/sat), and the
- * mark in the `exams` lists of the lessons.
+ * The exams of the menu, in its order: those of EXAMS, and Ատեստավորում, whose questions have only
+ * topics. `sections` are the parts of the exam, and `groups` its topics. `id` is also the address
+ * (/sat), and the mark in the `exams` lists of the lessons.
  */
 export const ALL_EXAMS = [
-  ...EXAMS.map((exam) => addParts(exam, true)),
-  addParts(
-    {
-      id: ATESTAVORUM_ID,
-      name: ATESTAVORUM.NAME,
-      language: ATESTAVORUM.LANGUAGE,
-      dataDir: ATESTAVORUM.DATA_DIR,
-    },
-    false,
-  ),
+  ...EXAMS.map(addParts),
+  addParts({
+    id: ATESTAVORUM_ID,
+    name: ATESTAVORUM.NAME,
+    language: ATESTAVORUM.LANGUAGE,
+    dataDir: ATESTAVORUM.DATA_DIR,
+  }),
 ];
 
 export const findAnyExam = (id) => ALL_EXAMS.find((exam) => exam.id === id) ?? null;

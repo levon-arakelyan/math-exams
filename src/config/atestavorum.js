@@ -4,6 +4,7 @@ import { LANGUAGE, STATUS } from './constants.js';
 export const ATESTAVORUM_ID = 'atestavorum';
 
 const TESTS_DIR = 'data/atestavorum/tests';
+const QUESTIONS_DIR = 'data/atestavorum/questions';
 const YEARS = [2026, 2025, 2024, 2023, 2022];
 
 /** Tests for the qualification of teachers, the newest first. `id` is also the address. */
@@ -21,7 +22,8 @@ export const getSessionId = (testId) => `${ATESTAVORUM_ID}-${testId}`;
 /** Their time and tools are the same as in the real exams (TEST_TIME and TEST_TOOLS in tests.js). */
 export const ATESTAVORUM = {
   NAME: 'Կամավոր ատեստավորում',
-  DATA_DIR: TESTS_DIR,
+  /** The question bank by topic. Its questions are from school textbooks, never from the tests. */
+  DATA_DIR: QUESTIONS_DIR,
   LANGUAGE: LANGUAGE.ARMENIAN,
   QUESTIONS: 60,
   /** So many minutes after its time ran out, a test is handed in by itself. */

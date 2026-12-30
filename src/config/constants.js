@@ -1,6 +1,9 @@
 /** Languages of the pages and the lessons, as in the `lang` attribute. */
 export const LANGUAGE = { ENGLISH: 'en', ARMENIAN: 'hy' };
 
+/** Between the whole part of a number and its decimals */
+export const DECIMAL_SEPARATOR = { [LANGUAGE.ENGLISH]: '.', [LANGUAGE.ARMENIAN]: ',' };
+
 /** Texts missing in another language are taken from this one. */
 export const SITE_LANGUAGE = LANGUAGE.ENGLISH;
 

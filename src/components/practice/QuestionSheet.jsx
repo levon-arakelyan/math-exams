@@ -14,14 +14,16 @@ import { ExerciseParts } from './ExerciseParts.jsx';
 /**
  * The open question, with the numbers of the found ones above it and the way to the next one below
  * it. Its text stays at the top like the condition of an exercise. `pages` have one question each,
- * and `page` is the open one from toExercisePage. `answerWindow` is from useAnswerWindow, and
- * `clear` is the button that is offered when nothing is found.
+ * and `page` is the open one from toExercisePage. `head` is above the text, the skill if it is left
+ * out. `answerWindow` is from useAnswerWindow, and `clear` is the button that is offered when nothing
+ * is found.
  */
 export function QuestionSheet({
   exam,
   pages,
   page,
   index,
+  head,
   answerWindow,
   isBankEmpty,
   clear,
@@ -60,7 +62,7 @@ export function QuestionSheet({
         page={page}
         scrollRef={scrollRef}
         answerWindow={answerWindow}
-        head={<QuestionHead question={question} />}
+        head={head ?? <QuestionHead question={question} />}
         questions={[
           <div key={question.id} className="exercise-body single-answer">
             <AnswerArea question={question} optionColumns={EXERCISE.SEPARATE_OPTION_COLUMNS} />

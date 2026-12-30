@@ -1,6 +1,8 @@
 import { ANSWER_CHECK } from '../config/constants.js';
 
 const THOUSANDS = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/;
+/** "0,5" as Armenians write it. "2,520" stays a thousand, so three digits need a zero before them. */
+const DECIMAL_COMMA = /^(-?)(0,\d+|\d+,(?:\d{1,2}|\d{4,}))$/;
 const NUMBER = /^-?(\d+\.?\d*|\.\d+)$/;
 const FRACTION = /^(-?)([\d.]+)\/([\d.]+)$/;
 /** Splits "0.5, 1/2" into two answers but keeps "2,520" whole. */
@@ -8,9 +10,10 @@ const ANSWER_SEPARATOR = /;|\bor\b|,(?!\d{3}(?!\d))/i;
 
 const clean = (text) => text.replace(/[−–]/g, '-').replace(/[\s$%]/g, '').toLowerCase();
 
-/** Parses "2,520", "-.5" or "3/4". Returns null for anything that isn't a number. */
+/** Parses "2,520", "-.5", "0,5" or "3/4". Returns null for anything that isn't a number. */
 function parseNumber(text) {
-  const plain = THOUSANDS.test(text) ? text.replaceAll(',', '') : text;
+  const withPoint = DECIMAL_COMMA.test(text) ? text.replace(',', '.') : text;
+  const plain = THOUSANDS.test(withPoint) ? withPoint.replaceAll(',', '') : withPoint;
   const parts = plain.split('/');
   if (parts.length > 2 || !parts.every((part) => NUMBER.test(part))) return null;
   const [numerator, denominator = 1] = parts.map(Number);
@@ -37,6 +40,8 @@ function isRoundedFraction(typed, accepted) {
 
 function matches(typedText, acceptedText) {
   if (typedText === acceptedText) return true;
+  // "4,125" is read as a thousand below, but it is also how Armenians write 4.125
+  if (typedText.replace(',', '.') === acceptedText) return true;
   const typed = parseNumber(typedText);
   const accepted = parseNumber(acceptedText);
   if (!typed || !accepted) return false;
@@ -51,8 +56,11 @@ export function isAnswerCorrect(answer, correctAnswer) {
   return Boolean(typed) && splitAnswers(correctAnswer).some((accepted) => matches(typed, accepted));
 }
 
-/** LaTeX for each accepted answer, for display. */
-export const answersToTex = (correctAnswer) =>
+/** LaTeX for each accepted answer, for display. The file has decimals with a point. */
+export const answersToTex = (correctAnswer, decimalSeparator) =>
   splitAnswers(correctAnswer).map((answer) =>
-    answer.replace(FRACTION, '$1\\frac{$2}{$3}').replaceAll(',', '{,}'),
+    answer
+      .replace(FRACTION, '$1\\frac{$2}{$3}')
+      .replaceAll('.', decimalSeparator)
+      .replaceAll(',', '{,}'),
   );
