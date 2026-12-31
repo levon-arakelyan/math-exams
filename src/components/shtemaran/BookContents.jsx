@@ -5,7 +5,6 @@ import { useBookItems } from '../../hooks/useBookItems.js';
 import { useKeepVisible } from '../../hooks/useKeepVisible.js';
 import { useProgress } from '../../hooks/useProgress.jsx';
 import { isPageAnswered, isSameSection } from '../../services/exercises.js';
-import { Field } from '../Field.jsx';
 import { Select } from '../Select.jsx';
 
 /**
@@ -28,14 +27,13 @@ export function BookContents({ books, place, onChoose }) {
   return (
     <div className="book-contents">
       <div className="book-choice">
-        <Field label={t('shtemaran.book')}>
-          <Select
-            value={place.book}
-            allLabel={t('filters.all')}
-            items={bookItems}
-            onChange={(book) => (book ? onChoose({ book }) : onChoose())}
-          />
-        </Field>
+        <Select
+          label={t('shtemaran.book')}
+          value={place.book}
+          allLabel={t('filters.all')}
+          items={bookItems}
+          onChange={(book) => (book ? onChoose({ book }) : onChoose())}
+        />
       </div>
       <div ref={listRef} className="book-list">
         {shownBooks.map(({ book, chapters }) => (

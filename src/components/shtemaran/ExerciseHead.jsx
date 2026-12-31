@@ -1,5 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
+import { IS_EXERCISE_PATH_ON } from '../../config/constants.js';
 import { ICONS } from '../../config/icons.js';
 import { useProgress } from '../../hooks/useProgress.jsx';
 import { getQuestionNumber } from '../../services/exercises.js';
@@ -7,32 +8,37 @@ import { getStatus } from '../../services/progress.js';
 
 /** The place of the exercise in the books, its section, and how its questions went. */
 export function ExerciseHead({ page, section }) {
+  return (
+    <header className="exercise-head">
+      {IS_EXERCISE_PATH_ON && <ExercisePath place={section.place} number={page.exercise.number} />}
+      <h2 title={section.name}>{section.name}</h2>
+      <QuestionLine questions={page.questions} />
+    </header>
+  );
+}
+
+function ExercisePath({ place, number: exerciseNumber }) {
   const { t } = useTranslation();
-  const { place } = section;
   const getNames = (part, number) => ({
     name: t(`shtemaran.path.${part}`, { number }),
     shortName: t(`shtemaran.shortPath.${part}`, { number }),
   });
   return (
-    <header className="exercise-head">
-      <p className="exercise-path">
-        <span>
-          <PathPart name={t(`books.${place.book}`)} shortName={t(`shortBooks.${place.book}`)} />
+    <p className="exercise-path">
+      <span>
+        <PathPart name={t(`books.${place.book}`)} shortName={t(`shortBooks.${place.book}`)} />
+        <FontAwesomeIcon icon={ICONS.PATH} />
+      </span>
+      {['chapter', 'section'].map((part) => (
+        <span key={part}>
+          <PathPart {...getNames(part, place[part])} />
           <FontAwesomeIcon icon={ICONS.PATH} />
         </span>
-        {['chapter', 'section'].map((part) => (
-          <span key={part}>
-            <PathPart {...getNames(part, place[part])} />
-            <FontAwesomeIcon icon={ICONS.PATH} />
-          </span>
-        ))}
-        <b>
-          <PathPart {...getNames('exercise', page.exercise.number)} />
-        </b>
-      </p>
-      <h2 title={section.name}>{section.name}</h2>
-      <QuestionLine questions={page.questions} />
-    </header>
+      ))}
+      <b>
+        <PathPart {...getNames('exercise', exerciseNumber)} />
+      </b>
+    </p>
   );
 }
 

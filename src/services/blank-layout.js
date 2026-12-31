@@ -182,10 +182,6 @@ function finishSheet(sheet, stripsBottom) {
   const [topLeft, topRight, middle, ...bottom] = REAL_SHEET.squares;
   const squaresY = height - STRIP.SQUARES_BOTTOM;
   const hasLowSquares = height >= STRIP.MIN_HEIGHT_FOR_LOW_SQUARES;
-  const letterYs = [];
-  for (let y = STRIP.LETTERS_TOP; y <= squaresY - STRIP.LETTERS_SPACE; y += STRIP.LETTERS_STEP) {
-    letterYs.push(y);
-  }
   return {
     ...sheet,
     height,
@@ -195,8 +191,6 @@ function finishSheet(sheet, stripsBottom) {
       ...(height >= STRIP.MIN_HEIGHT_FOR_SQUARE ? [middle] : []),
       ...(hasLowSquares ? bottom.map(({ x }) => ({ x, y: squaresY })) : []),
     ],
-    sideLetterYs:
-      height >= STRIP.MIN_HEIGHT_FOR_LETTERS ? [...letterYs, height - STRIP.LETTERS_BOTTOM] : [],
   };
 }
 

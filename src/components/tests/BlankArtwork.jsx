@@ -1,4 +1,4 @@
-import { memo, useId } from 'react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ATTENTION,
@@ -12,7 +12,6 @@ import {
   SAMPLE,
   SCANNER_SQUARE,
   SHEET,
-  SIDE_LETTERS,
   STATEMENT_COLUMN,
 } from '../../config/blank-layout.js';
 import { CHOICES, QUESTION_TYPE, STATEMENT_ANSWER, STATEMENT_NUMBERS } from '../../config/tests.js';
@@ -32,7 +31,6 @@ const FittedText = ({ width, ...props }) => (
  */
 export const BlankArtwork = memo(function BlankArtwork({ sheet }) {
   const { t } = useTranslation();
-  const hatchId = useId();
   const { LEFT, TOP, RIGHT } = FRAME;
   const bottom = sheet.height - FRAME.BOTTOM;
   const margin = (SCANNER_SQUARE.SIZE - SCANNER_SQUARE.INNER) / 2;
@@ -41,31 +39,6 @@ export const BlankArtwork = memo(function BlankArtwork({ sheet }) {
 
   return (
     <svg className="blank-artwork" viewBox={`0 0 ${SHEET.WIDTH} ${sheet.height}`} aria-hidden="true">
-      <defs>
-        <pattern
-          id={hatchId}
-          width={SIDE_LETTERS.HATCH}
-          height={SIDE_LETTERS.HATCH}
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(60)"
-        >
-          <rect className="hatch-ground" width={SIDE_LETTERS.HATCH} height={SIDE_LETTERS.HATCH} />
-          <path className="hatch" d={`M0 0V${SIDE_LETTERS.HATCH}`} />
-        </pattern>
-      </defs>
-      {SIDE_LETTERS.XS.flatMap((x) =>
-        sheet.sideLetterYs.map((y) => (
-          <FittedText
-            key={`${x} ${y}`}
-            className="side-letters"
-            style={{ fill: `url(#${hatchId})` }}
-            transform={`translate(${x} ${y}) rotate(-90)`}
-            width={SIDE_LETTERS.WIDTH}
-          >
-            {SIDE_LETTERS.TEXT}
-          </FittedText>
-        )),
-      )}
       {sheet.squares.map(({ x, y }) => (
         <g key={`${x} ${y}`}>
           <rect className="paper" {...{ x, y }} width={SCANNER_SQUARE.SIZE} height={SCANNER_SQUARE.SIZE} />

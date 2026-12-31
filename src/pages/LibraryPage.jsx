@@ -6,9 +6,12 @@ import { EXERCISE, LANGUAGE } from '../config/constants.js';
 import { ICONS } from '../config/icons.js';
 import { LIBRARY_GROUPS } from '../config/library.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
+import { canDownload } from '../storage/access.js';
+import { DefaultPage } from './DefaultPage.jsx';
 
-/** The books that the questions of the site are from, to download. It belongs to no exam. */
+/** The books that the questions of the site are from, to download. Only for teachers. It belongs to no exam. */
 export function LibraryPage() {
+  if (!canDownload()) return <DefaultPage />;
   return (
     <LanguageScope language={LANGUAGE.ARMENIAN}>
       <Library />

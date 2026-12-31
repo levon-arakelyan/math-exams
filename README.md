@@ -68,7 +68,9 @@ This needs one setting in the repository: *Settings > Pages > Source > GitHub Ac
 
 ## Print questions
 
-To turn downloading off on all pages, set `IS_DOWNLOAD_ON` in `src/config/constants.js` to `false`.
+Only teachers and the owner see the buttons for downloading and the library. This hides them, but it is not a lock:
+all passwords open the same key (see `src/storage/access.js`). To turn downloading off for everyone, set `IS_DOWNLOAD_ON`
+in `src/config/constants.js` to `false`.
 
 Filter the questions, click **Download PDF**, and choose *Save as PDF* or a printer. The answers are
 on the last pages, starting on a new page, so you can leave them out for students. For Կամավոր ատեստավորում, choose in
@@ -160,7 +162,7 @@ of the `idFormats` there can't be in a test: add its format at the end of the li
 
 ## The library
 
-`/library`, in the menu of the exams, has the books to download. They are in Cloudflare R2, because they are too big for
+`/library`, in the menu of the exams, has the books to download, only for teachers and the owner. They are in Cloudflare R2, because they are too big for
 GitHub. The list of books and the address of the bucket are in `src/config/library.js`. The site downloads the encrypted
 file, decrypts it, and saves it as a PDF. The CORS policy of the bucket must allow the address of the site. To add a
 book, add it to the list, run `npm run encrypt-library`, and upload the new file.
@@ -195,7 +197,7 @@ encrypt` never overwrites their work: if a file was changed in both places, it s
 | `data/<exam>/questions/questions.json` | The question bank of an exam |
 | `data/<exam>/questions/images/` | Graphs and other pictures, one folder per question |
 | `data/<exam>/tests/` | Real tests, one file per test, and their pictures |
-| `data/miasnakan/tests/original-pdf/` | The booklets and the answer blank that students download. The PDFs with the answers of whole exams are never published. |
+| `data/miasnakan/tests/original-pdf/` | The booklets and the answer blank that teachers download. The PDFs with the answers of whole exams are never published. |
 | `data/topics/` | Topics of each exam, lessons, and their drawings |
 | `public/encrypted/` | Encrypted copy of `data/`, the only one the site reads |
 | `tools/vault.mjs` | Encrypts and restores questions, changes the password |

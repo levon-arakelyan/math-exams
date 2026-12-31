@@ -1,8 +1,10 @@
 /**
  * A dropdown for one of the items, or for all of them, which is the empty value. A chosen text
  * that is longer than the dropdown is cut off, or continues on the next line with `isWrapping`.
+ * `label` is only for screen readers, when there is no text next to it.
  */
 export function Select({
+  label,
   value,
   allLabel,
   items,
@@ -13,6 +15,7 @@ export function Select({
   const select = (
     <select
       className="input"
+      aria-label={label}
       value={value}
       disabled={isDisabled}
       onChange={(event) => onChange(event.target.value)}

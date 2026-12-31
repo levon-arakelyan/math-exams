@@ -149,8 +149,14 @@ export const EXERCISE = {
   CHAPTERS: ['1', '2', '3'],
 };
 
-/** With false, no page has its buttons for downloading PDFs. */
+/**
+ * With false, nobody has the library and the buttons for downloading PDFs. With true, only teachers do:
+ * see storage/access.js.
+ */
 export const IS_DOWNLOAD_ON = true;
+
+/** The book, the chapter, the section and the number above a question of Միասնական. `true` shows them again. */
+export const IS_EXERCISE_PATH_ON = false;
 
 /** The PDF for students. Its look is in styles/print.css. */
 export const PRINT = {

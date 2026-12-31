@@ -169,14 +169,6 @@ const SCANNER_SQUARES = [
 ];
 export const SCANNER_SQUARE = { SIZE: 118, INNER: 60 };
 
-/** The hatched letters on both sides */
-export const SIDE_LETTERS = {
-  TEXT: 'ԳԹԿ',
-  XS: [72, 2303],
-  WIDTH: 262,
-  HATCH: 9,
-};
-
 /** The real blank. For other tests, services/blank-layout.js makes sheets with the same parts. */
 export const REAL_SHEET = {
   hasHeader: true,
@@ -190,7 +182,6 @@ export const REAL_SHEET = {
   sideTitles: SIDE_TITLES,
   lines: DOTTED_LINES,
   squares: SCANNER_SQUARES,
-  sideLetterYs: [398, 826, 1251, 1676, 2101, 2563],
 };
 
 /**
@@ -276,15 +267,9 @@ export const STRIP = {
   SIDE_WIDTHS: { 'sideTitles.choice': 304, 'sideTitles.short': 238, 'types.statements': 248 },
   /** Below the last strip */
   END: 5,
-  /** Lower sheets don't have the square in the middle, those at the bottom, or the side letters. */
+  /** Lower sheets don't have the square in the middle or those at the bottom. */
   MIN_HEIGHT_FOR_SQUARE: 1400,
   MIN_HEIGHT_FOR_LOW_SQUARES: 900,
-  MIN_HEIGHT_FOR_LETTERS: 620,
-  /** From the bottom of the sheet to the lowest squares and side letters */
+  /** From the bottom of the sheet to the lowest squares */
   SQUARES_BOTTOM: 600,
-  LETTERS_BOTTOM: 296,
-  LETTERS_TOP: 398,
-  LETTERS_STEP: 428,
-  /** Between the middle of the side letters and a square below them */
-  LETTERS_SPACE: 158,
 };

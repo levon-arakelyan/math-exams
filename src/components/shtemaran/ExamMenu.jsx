@@ -9,6 +9,7 @@ import { SYNC_STATUS } from '../../config/sync.js';
 import { useFeedback } from '../../hooks/useFeedback.jsx';
 import { useMessageCount } from '../../hooks/useMessageCount.js';
 import { useSyncStatus } from '../../hooks/useSyncStatus.js';
+import { canDownload } from '../../storage/access.js';
 import { logOut } from '../../storage/sync.js';
 import { getAccount } from '../../storage/vault.js';
 
@@ -21,8 +22,8 @@ const OTHER_TITLES = {
 };
 
 /**
- * The name of the open exam, which opens the links to all exams, the library, the students and their
- * messages (for teachers), and leaving the site. The last ones have no exam.
+ * The name of the open exam, which opens the links to all exams, the library, the students and the
+ * messages (these three only for teachers), and leaving the site. The last ones have no exam.
  */
 export function ExamMenu() {
   const { t } = useTranslation();
@@ -55,9 +56,11 @@ export function ExamMenu() {
             {exam.name}
           </NavLink>
         ))}
-        <NavLink className="exam-menu-library" to={ROUTES.LIBRARY} onClick={close}>
-          {t('library.title')}
-        </NavLink>
+        {canDownload() && (
+          <NavLink className="exam-menu-library" to={ROUTES.LIBRARY} onClick={close}>
+            {t('library.title')}
+          </NavLink>
+        )}
         {getAccount().isTeacher && (
           <>
             <NavLink to={ROUTES.STUDENTS} onClick={close}>

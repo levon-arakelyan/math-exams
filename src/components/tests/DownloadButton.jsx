@@ -1,10 +1,10 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IS_DOWNLOAD_ON } from '../../config/constants.js';
 import { ICONS } from '../../config/icons.js';
 import { DEFAULT_TEST_PDF_OPTIONS, TEST_PDF_OPTION } from '../../config/test-pdf.js';
 import { usePageState } from '../../hooks/usePageState.jsx';
+import { canDownload } from '../../storage/access.js';
 import { Modal } from '../Modal.jsx';
 
 const OPTIONS_KEY = 'test-pdf-options';
@@ -13,6 +13,7 @@ const ALL_OPTIONS = Object.values(TEST_PDF_OPTION);
 /**
  * The button that downloads the PDF of a test, and its modal with what to add to it. `pdf` is from
  * useTestPdf or usePrintedTestPdf, and `choices` are the options that this PDF can have.
+ * Students don't see it.
  */
 export function DownloadButton({
   pdf: { name, isPreparing, hasFailed, download, closeError },
@@ -22,7 +23,7 @@ export function DownloadButton({
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = usePageState(OPTIONS_KEY, DEFAULT_TEST_PDF_OPTIONS);
   const label = t('tests.pdf.download', { name });
-  if (!IS_DOWNLOAD_ON) return null;
+  if (!canDownload()) return null;
   return (
     <>
       <button

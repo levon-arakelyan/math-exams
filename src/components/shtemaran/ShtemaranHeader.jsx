@@ -1,12 +1,12 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { IS_DOWNLOAD_ON } from '../../config/constants.js';
 import { useProgress } from '../../hooks/useProgress.jsx';
+import { canDownload } from '../../storage/access.js';
 import { BlackboardButton } from '../blackboard/BlackboardButton.jsx';
 import { Calculator } from '../Calculator.jsx';
 import { DownloadModal } from '../filters/DownloadModal.jsx';
 import { ExamHeader } from './ExamHeader.jsx';
 
-/** The header with the tools of the question bank. Without `download` it has no PDF. */
+/** The header with the tools of the question bank. Without `download` it has no PDF, and students never see it. */
 export function ShtemaranHeader({ questions, board, download }) {
   return (
     <ExamHeader>
@@ -14,7 +14,7 @@ export function ShtemaranHeader({ questions, board, download }) {
       <div className="shtemaran-tools">
         <BlackboardButton board={board} />
         <Calculator />
-        {IS_DOWNLOAD_ON && download && (
+        {canDownload() && download && (
           <DownloadModal
             questionCount={download.questionCount}
             description={download.description}

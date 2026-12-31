@@ -141,19 +141,6 @@
   stroke-width: 4;
 }
 
-.blank-artwork .hatch-ground {
-  fill: var(--color-surface);
-}
-
-.blank-artwork .hatch {
-  stroke: var(--color-blank-hatch);
-  stroke-width: 2.5;
-}
-
-.blank-artwork .side-letters {
-  font: 900 160px var(--font-blank-number);
-}
-
 .blank-artwork .attention {
   fill: var(--color-blank-attention);
 }
