@@ -24,7 +24,6 @@
     "types": { "problem": "Problem", "question": "Question", "suggestion": "Suggestion" },
     "text": "Your message",
     "empty": "Write something",
-    "note": "We also get your name, the address of this page, the open question, and your browser and screen size.",
     "send": "Send",
     "sending": "Sending…",
     "sentTitle": "Thank you!",

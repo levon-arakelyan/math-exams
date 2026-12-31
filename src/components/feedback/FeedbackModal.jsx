@@ -74,7 +74,6 @@ export function FeedbackModal({ draft, onChange, onSent, onClose }) {
           }}
         />
       </Field>
-      <p className="hint">{t('feedback.note')}</p>
       {error && <Notice isError>{t(error)}</Notice>}
     </Modal>
   );
