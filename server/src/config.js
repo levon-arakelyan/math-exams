@@ -1,3 +1,5 @@
+import { TOO_MANY_REQUESTS } from '../../src/config/feedback.js';
+
 export const TOKEN_PREFIX = 'Bearer ';
 /** How long the list of accounts is not read again, in milliseconds */
 export const ACCOUNTS_TTL = 60_000;
@@ -10,5 +12,6 @@ export const HTTP = {
   FORBIDDEN: 403,
   NOT_FOUND: 404,
   TOO_LARGE: 413,
+  TOO_MANY_REQUESTS,
   SERVER_ERROR: 500,
 };

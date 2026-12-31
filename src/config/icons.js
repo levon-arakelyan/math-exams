@@ -15,6 +15,7 @@ import {
   faArrowRightLong,
   faChalkboard,
   faCheck,
+  faCommentDots,
   faChevronLeft,
   faChevronRight,
   faDivide,
@@ -89,6 +90,8 @@ export const ICONS = {
   LIBRARY: faBook,
   LOG_OUT: faArrowRightFromBracket,
   STUDENTS: faUsers,
+  FEEDBACK: faCommentDots,
+  DONE: faCheck,
   /** A question to look at again */
   MARK: faFlag,
   CROSS_OUT: faStrikethrough,

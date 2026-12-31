@@ -41,7 +41,7 @@ export async function syncRecords(db, accountId, { since, changes }) {
   };
 }
 
-/** Notices who was removed or came back, and deletes the answers of those removed long ago. */
+/** Notices who was removed or came back, and deletes the answers and messages of those removed long ago. */
 export async function removeOldAccounts(db, accounts) {
   const ids = JSON.stringify(accounts.map(({ id }) => id));
   const now = Date.now();
@@ -61,6 +61,9 @@ export async function removeOldAccounts(db, accounts) {
       .bind(now, ids),
     db
       .prepare('DELETE FROM records WHERE account_id IN (SELECT id FROM accounts WHERE removed_at < ?)')
+      .bind(limit),
+    db
+      .prepare('DELETE FROM messages WHERE account_id IN (SELECT id FROM accounts WHERE removed_at < ?)')
       .bind(limit),
     db.prepare('DELETE FROM accounts WHERE removed_at < ?').bind(limit),
   ]);

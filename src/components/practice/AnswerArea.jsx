@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { useOpenQuestion } from '../../hooks/useOpenQuestion.js';
 import { useProgress } from '../../hooks/useProgress.jsx';
 import { isTyped } from '../../services/filters.js';
 import { Options } from './Options.jsx';
@@ -13,6 +14,7 @@ import { TypedAnswer } from './TypedAnswer.jsx';
 export function AnswerArea({ question, optionColumns }) {
   const { progress, saveAnswer, resetAnswer } = useProgress();
   const attempt = progress[question.id];
+  useOpenQuestion(question.id);
   const resultRef = useRef(null);
   const resultTextRef = useRef(null);
   const inputRef = useRef(null);

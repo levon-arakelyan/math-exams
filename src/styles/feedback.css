@@ -1,0 +1,148 @@
+/* The button for messages, at the bottom right of all pages */
+.feedback-button {
+  position: fixed;
+  right: var(--space-5);
+  bottom: calc(var(--feedback-lift, 0px) + var(--space-5));
+  z-index: var(--layer-feedback);
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  color: var(--color-surface);
+  font-size: var(--text-lg);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-card);
+}
+
+.feedback-button:hover {
+  background: var(--color-accent-dark);
+}
+
+/* It must not disturb during a test, or be on the board. The page of a test has other buttons there. */
+body:has(.run-bar, .blackboard) .feedback-button {
+  display: none;
+}
+
+/* Above the buttons that are in the same corner */
+body:has(.paper-steps) .feedback {
+  --feedback-lift: var(--size-feedback-lift);
+}
+
+@media (width <= 48rem) {
+  .feedback-button {
+    right: var(--space-3);
+    bottom: calc(var(--feedback-lift, 0px) + var(--space-3));
+  }
+
+  /* Room at the end of what scrolls, so that the button doesn't cover the last things. */
+  body:has(.feedback-button):not(:has(.run-bar))
+    :is(.tests-page > main, .topics-scroll, .exercise-sheet) {
+    padding-bottom: calc(var(--size-touch) + 2 * var(--space-3));
+  }
+
+  .feedback .view-switch > button {
+    padding: 0 var(--space-2);
+  }
+
+  body:has(.exercise-pager) .feedback {
+    --feedback-lift: var(--size-feedback-lift);
+  }
+}
+
+@media print {
+  .feedback-button {
+    display: none;
+  }
+}
+
+.feedback-text {
+  min-height: var(--height-feedback-text);
+  resize: vertical;
+}
+
+/* The number of new messages in the menu */
+.exam-menu > a:has(.message-count) {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.message-count {
+  min-width: var(--size-tab-count);
+  padding: 0 var(--space-1);
+  color: var(--color-surface);
+  font-size: var(--text-caption);
+  line-height: var(--size-tab-count);
+  text-align: center;
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+.exam-menu > .exam-menu-feedback {
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* The page with the messages */
+.message-list {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  margin: 0;
+  list-style: none;
+}
+
+.message-list > li {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.message-list header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  width: 100%;
+}
+
+.message-list header > .hint {
+  margin-left: auto;
+}
+
+.message-type {
+  padding: 0 var(--space-2);
+  color: var(--color-accent-dark);
+  font-size: var(--text-sm);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-full);
+}
+
+.message-text {
+  max-width: 100%;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-list dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.message-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

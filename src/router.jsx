@@ -15,6 +15,7 @@ import { ExamTestsPage } from './pages/ExamTestsPage.jsx';
 import { ExamTopicPage } from './pages/ExamTopicPage.jsx';
 import { LibraryPage } from './pages/LibraryPage.jsx';
 import { Layout } from './pages/Layout.jsx';
+import { MessagesPage } from './pages/MessagesPage.jsx';
 import { NewAtestavorumPage } from './pages/NewAtestavorumPage.jsx';
 import { NewExamTestPage } from './pages/NewExamTestPage.jsx';
 import { NewTestPage } from './pages/NewTestPage.jsx';
@@ -61,6 +62,7 @@ export const router = createBrowserRouter(
       element: <Layout />,
       children: [
         { path: ROUTES.LIBRARY, element: <LibraryPage /> },
+        { path: ROUTES.MESSAGES, element: <MessagesPage /> },
         { path: ROUTES.STUDENTS, element: <StudentsPage /> },
         { path: ROUTES.STUDENT, element: <StudentPage /> },
         { path: ROUTES.EXAM, element: <ExamStartPage /> },

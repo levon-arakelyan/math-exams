@@ -18,6 +18,8 @@ export const ROUTES = {
   /** Only for teachers: all students, and the results of one */
   STUDENTS: '/students',
   STUDENT: '/students/:studentId',
+  /** Only for teachers: what people wrote with the feedback button */
+  MESSAGES: '/messages',
   /**
    * Only for admins. The page is turned off for now: router.jsx doesn't have these addresses. Its exam
    * has another name, so that the links of the exam are not shown.

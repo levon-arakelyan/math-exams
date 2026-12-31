@@ -181,7 +181,8 @@
 .shtemaran,
 .site-page,
 .tests-page,
-.time-warning {
+.time-warning,
+.feedback {
   /* Changed for this design */
   --color-paper: #f4f6fb;
   --color-grid: #e6ebf5;
@@ -262,6 +263,8 @@
   --width-lesson-panel: 45rem;
   --width-exam-menu: 15rem;
   --width-student-topic: 16rem;
+  --size-feedback-lift: 4.5rem;
+  --height-feedback-text: 9rem;
   --width-student-result: 14rem;
   --width-topic-search: 21rem;
   --width-topic-filters: 36rem;
@@ -327,6 +330,7 @@
   /* Only inside the page: the blackboard is above both. */
   --layer-panel: 2;
   --layer-header: 3;
+  --layer-feedback: 5;
 
   --duration-appear: 220ms;
 }

@@ -6,6 +6,7 @@ import { ALL_QUESTIONS } from '../../config/atestavorum.js';
 import { STATUS } from '../../config/constants.js';
 import { ICONS } from '../../config/icons.js';
 import { SCORE } from '../../config/tests.js';
+import { useOpenQuestion } from '../../hooks/useOpenQuestion.js';
 import { Markup } from '../Markup.jsx';
 import { QuestionFilters } from './QuestionFilters.jsx';
 import { QuestionNumbers } from './QuestionNumbers.jsx';
@@ -56,6 +57,7 @@ export function Paper({
   };
   const { id, exercise, questions } = pages[index];
   const [question] = questions;
+  useOpenQuestion(question.id ?? String(question.number));
   const previous = shown[position - 1];
   const next = shown[position + 1];
 

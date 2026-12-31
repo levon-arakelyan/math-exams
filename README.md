@@ -44,7 +44,10 @@ them back. To turn it off, set `ADDRESS` in `src/config/sync.js` to `null`.
 People with a password from `npm run add-teacher`, and the owner, have the page `/students` in the menu: the results of
 all students, with their weakest topics, mistakes and tests. The percent is that of the first answers.
 
-After changes in `server/`, publish it:
+Everyone who is logged in can write a message with the button at the bottom right. Teachers and the owner read them on
+`/messages`. Its settings are in `src/config/feedback.js`.
+
+After changes in `server/`, publish it (and run `schema.sql` as below, if it changed):
 
 ```
 cd server

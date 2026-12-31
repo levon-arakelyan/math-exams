@@ -7,6 +7,11 @@
   height: var(--height-header);
 }
 
+/* There is always room for the name of the site, because the header has nothing else. */
+.site-page .shtemaran-brand h1 {
+  display: block;
+}
+
 .site-page > .layout {
   gap: var(--space-5);
   width: 100%;

@@ -17,6 +17,21 @@
   },
   "library": { "title": "Library" },
   "students": { "title": "Students" },
+  "messages": { "title": "Messages" },
+  "feedback": {
+    "title": "Write to us",
+    "type": "What it is about",
+    "types": { "problem": "Problem", "question": "Question", "suggestion": "Suggestion" },
+    "text": "Your message",
+    "empty": "Write something",
+    "note": "We also get your name, the address of this page, the open question, and your browser and screen size.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sentTitle": "Thank you!",
+    "sent": "Your message is sent. We will read it soon.",
+    "tooMany": "You have sent many messages today. Write again tomorrow.",
+    "error": "The message could not be sent. Check your connection and try again."
+  },
   "account": {
     "logOut": "Log out",
     "leaving": "Saving…",
