@@ -6,7 +6,7 @@
   "workers_dev": true,
   "vars": {
     // The public list of the people who can log in. It has no names and no passwords.
-    "ACCOUNTS_URL": "https://levon-arakelyan.github.io/math-exams/encrypted/students.json",
+    "ACCOUNTS_URL": "https://study.matexams.com/encrypted/students.json",
     // The sites that can use the server
     "ORIGINS": [
       "https://study.matexams.com",
