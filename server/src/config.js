@@ -1,0 +1,13 @@
+export const TOKEN_PREFIX = 'Bearer ';
+/** How long the list of accounts is not read again, in milliseconds */
+export const ACCOUNTS_TTL = 60_000;
+/** How long browsers remember that the site may use the server, in seconds */
+export const CORS_MAX_AGE = 86_400;
+export const HTTP = {
+  NO_CONTENT: 204,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  NOT_FOUND: 404,
+  TOO_LARGE: 413,
+  SERVER_ERROR: 500,
+};

@@ -1,7 +1,7 @@
 # Math question bank
 
 Practice SAT, ACT, and Միասնական (Armenian university entrance exam) math questions.
-React and Vite: no backend or database. Questions are encrypted with a password.
+React and Vite. Questions are encrypted with a password. A small server keeps the answers of the students.
 
 ## Run it
 
@@ -17,21 +17,41 @@ Open the address it shows. The page asks for a password once and remembers it in
 ## Passwords of students
 
 Each student gets a password of their own. It opens everything, like the password of the site, which stays yours.
-Teachers can get one in the same way.
 
 ```
 npm run add-student "Anna Petrosyan"
+npm run add-teacher "Karen Sargsyan"
 npm run remove-student "Anna Petrosyan"
 npm run list-students
 ```
 
-Adding asks for the password of the site and shows the new password. After adding or removing, commit and push
+Adding asks for the password of the site and shows the new password. `npm run update-students` makes the file of the
+site again from the list, if needed. After adding or removing, commit and push
 `public/encrypted/students.json`: the site changes a few minutes later. A removed password stops working when the student
 next opens or reloads the site. PDFs they downloaded stay with them, and a skilled person could keep the key itself. Only
 `npm run new-password` changes that key.
 
 The names and passwords are in `.students.json`, only on this computer. Keep a copy of it in a safe place: without it
 students can't be added or removed.
+
+## Answers on all devices
+
+Answers are saved in the browser, and then on the server in `server/`, so that a person has them on every device. It is
+a Cloudflare Worker with a D1 database. It reads who can log in from the public `students.json`, and it has neither
+names nor passwords. The answers of a removed student are kept for 90 days: until then, adding the same name again brings
+them back. To turn it off, set `ADDRESS` in `src/config/sync.js` to `null`.
+
+After changes in `server/`, publish it:
+
+```
+cd server
+npm install
+npx wrangler login
+npm run deploy
+```
+
+The first time, make the database before that with `npx wrangler d1 create math-exams-sync`, write its ID into
+`wrangler.jsonc`, and run `npx wrangler d1 execute math-exams-sync --remote --file schema.sql`.
 
 ## Publish it
 
@@ -173,6 +193,7 @@ encrypt` never overwrites their work: if a file was changed in both places, it s
 | `data/topics/` | Topics of each exam, lessons, and their drawings |
 | `public/encrypted/` | Encrypted copy of `data/`, the only one the site reads |
 | `tools/vault.mjs` | Encrypts and restores questions, changes the password |
+| `server/` | The server that keeps the answers for all devices |
 | `tools/students.mjs` | Adds, removes and lists the passwords of students |
 | `tools/library.mjs` | Encrypts the books of the library for Cloudflare R2 |
 | `src/pages/` | One component for each page |
@@ -184,7 +205,7 @@ encrypt` never overwrites their work: if a file was changed in both places, it s
 | `src/i18n/` | Interface texts in English and Armenian |
 | `src/styles/` | CSS; colors, sizes, and spacing are in `tokens.css` |
 
-Your answers are stored in the browser, not in `data/`.
+Your answers are stored in the browser and on the server, not in `data/`.
 
 ## Edit a question by hand
 

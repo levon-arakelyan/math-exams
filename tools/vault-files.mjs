@@ -41,10 +41,16 @@ export function generatePassword() {
 
 export const readKeyFile = async () => JSON.parse(await readFile(inRoot(VAULT.KEY_FILE), 'utf8'));
 
-/** Takes only the password of the site, not of a student. The options are those of openKeyFile. */
-export async function openVault(options) {
+/**
+ * Returns { key, password }. Takes only the password of the site, not of a student. The options are those of
+ * openKeyFile.
+ */
+export async function openSite(options) {
   if (!(await exists(VAULT.KEY_FILE))) throw new Error('No password yet. Run: node tools/vault.mjs new-password');
-  const key = await openKeyFile(await readKeyFile(), await askPassword(), options);
-  if (!key) throw new Error('Wrong password. Nothing was changed.');
-  return key;
+  const password = await askPassword();
+  const opened = await openKeyFile(await readKeyFile(), password, options);
+  if (!opened) throw new Error('Wrong password. Nothing was changed.');
+  return { key: opened.key, password };
 }
+
+export const openVault = async () => (await openSite()).key;

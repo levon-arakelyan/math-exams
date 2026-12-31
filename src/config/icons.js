@@ -1,4 +1,5 @@
 import {
+  faArrowRightFromBracket,
   faAngleDown,
   faAngleLeft,
   faAngleRight,
@@ -85,6 +86,7 @@ export const ICONS = {
     [SECTION.TOPICS]: faBookOpen,
   },
   LIBRARY: faBook,
+  LOG_OUT: faArrowRightFromBracket,
   /** A question to look at again */
   MARK: faFlag,
   CROSS_OUT: faStrikethrough,

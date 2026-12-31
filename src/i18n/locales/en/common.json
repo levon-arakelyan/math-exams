@@ -16,6 +16,15 @@
     "topics": { "name": "Topics" }
   },
   "library": { "title": "Library" },
+  "account": {
+    "logOut": "Log out",
+    "leaving": "Saving…",
+    "sync": {
+      "sending": "Saving your answers…",
+      "saved": "Your answers are saved and open on your other devices too",
+      "waiting": "Your answers are saved on this device. Other devices get them when there is a connection."
+    }
+  },
   "modal": {
     "close": "Close",
     "cancel": "Cancel"

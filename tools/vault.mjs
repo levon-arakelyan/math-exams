@@ -21,7 +21,7 @@ import { EXAMS } from '../src/config/exams.js';
 import { PDF_EXTENSION } from '../src/config/test-pdf.js';
 import { BLANK_PDF, TESTS } from '../src/config/tests.js';
 import { createKeyFile, decrypt, encrypt } from '../src/services/encryption.js';
-import { getLockedKeys, readStudents, saveStudentKeys } from './student-files.mjs';
+import { createAccounts, readStudents, saveAccounts } from './student-files.mjs';
 import { exists, generatePassword, inRoot, openVault, save } from './vault-files.mjs';
 
 /** All files of a folder as paths like data/sat/questions/questions.json. */
@@ -169,9 +169,9 @@ const commands = {
     const { key, keyFile } = await createKeyFile(password);
     // Shown first: if anything below fails, the password is still known.
     console.log(`New password: ${password}\nWrite it down. It is not saved anywhere.`);
-    const studentKeys = await getLockedKeys(key, keyFile, students);
+    const accounts = await createAccounts({ key, keyFile, password, students });
     await save(VAULT.KEY_FILE, `${JSON.stringify(keyFile, null, BANK.JSON_INDENT)}\n`);
-    await saveStudentKeys(studentKeys);
+    await saveAccounts(accounts);
     await encryptAll(key);
   },
 };

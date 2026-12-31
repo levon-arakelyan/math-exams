@@ -4,6 +4,7 @@
 /.students.json
 /questions-pdf/
 /library-encrypted/
+/server/.wrangler/
 node_modules/
 dist/
 .env

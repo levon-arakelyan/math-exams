@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "math-exams-sync",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    // The public list of the people who can log in. It has no names and no passwords.
+    "ACCOUNTS_URL": "https://levon-arakelyan.github.io/math-exams/encrypted/students.json",
+    // The sites that can use the server
+    "ORIGINS": ["https://levon-arakelyan.github.io", "http://localhost:5173"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "math-exams-sync", "database_id": "c83b1121-6e89-492a-b63f-4c6309258821" }
+  ],
+  // Every night, answers of people who were removed long ago are deleted.
+  "triggers": { "crons": ["0 0 * * *"] }
+}

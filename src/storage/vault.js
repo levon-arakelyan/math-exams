@@ -1,8 +1,13 @@
 import { PICTURE_TYPES, VAULT } from '../config/constants.js';
-import { decrypt, encrypt, openKeyFile } from '../services/encryption.js';
+import { SYNC } from '../config/sync.js';
+import { decrypt, encrypt, openKeyFile, openLogin } from '../services/encryption.js';
 
 /** Reads the encrypted questions and pictures. Nothing can be read before `unlock` succeeds. */
 let key = null;
+/** Who opened it: { id, isTeacher, login }. `login` is a promise of openLogin, or null without the server. */
+let account = null;
+
+export const getAccount = () => account;
 
 /** Browsers offer encryption only on https and on this computer (localhost). */
 export const canUnlock = () => Boolean(globalThis.crypto?.subtle);
@@ -24,12 +29,20 @@ async function fetchDecrypted(path) {
  * this browser.
  */
 export async function unlock(password) {
-  const [keyFile, studentKeys] = await Promise.all(
+  const [keyFile, accounts] = await Promise.all(
     [VAULT.KEY_FILE, VAULT.STUDENT_KEYS_FILE].map(async (path) => (await fetchFile(path)).json()),
   );
-  key = await openKeyFile(keyFile, password, { studentKeys });
-  if (key) remember(password);
-  return key !== null;
+  const opened = await openKeyFile(keyFile, password, { accounts });
+  if (!opened) return false;
+  key = opened.key;
+  const { isTeacher = false, loginHash } = accounts.find(({ id }) => id === opened.accountId) ?? {};
+  account = {
+    id: opened.accountId,
+    isTeacher,
+    login: SYNC.ADDRESS && loginHash ? openLogin(keyFile, password) : null,
+  };
+  remember(password);
+  return true;
 }
 
 /** Tries the remembered password. It stops working when the questions get a new one or the student is removed. */
@@ -42,6 +55,14 @@ export async function unlockWithSaved() {
 function remember(password) {
   try {
     localStorage.setItem(VAULT.STORAGE_KEY, password);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+export function forgetPassword() {
+  try {
+    localStorage.removeItem(VAULT.STORAGE_KEY);
   } catch (error) {
     console.error(error);
   }

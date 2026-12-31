@@ -1,6 +1,14 @@
 [
   {
+    "id": "owner",
+    "loginHash": "HVdTfyNJUICnEx7OMZzOxC1Z0eG+GoHOZyf1mz3sIos=",
+    "isTeacher": true,
+    "lockedTeacherKey": "8ry0mlzdlR4bxOLJj4oU5kDocVYm/4OHALQSXK+j36xGi7W8qneakII/PmmWwohe2/oKPJATfFF7AU0XfAslrRaJkMr2qeCVXgatbFB0UM87"
+  },
+  {
     "id": "e591d08f-8169-4e1b-be0a-ba199b2ff5f7",
-    "lockedKey": "BFiWF4Q7EJzd5a7IQzgUY8Z/kJ6vipPbfgNgnbUAv1CQt8b5Nz1t/oLHv5L0ttVM0DGd0J6AB0oR5lmdBLGNAVAjLn7KXKouvmn6TSJlAOp4ubw="
+    "lockedKey": "tUHwKuSqy+WI5ZBsGi5mjB0F2IYwLFGv7YMKzwq23PT8UsExsfgrN/5cP//fnX+1kXhgdCophoRjRmF1iSrOMEE8FweZ+GH2+ETSlW95lyVuM5M=",
+    "lockedName": "mv83y/H8lbSqi1mRkhni756PBbnQnbufcAWIhSOcmCP9AmnbJAvUvaGxMlt22qWjHfeN+VafkCqwZk5e",
+    "loginHash": "WMFF4nrhqzXXTdYt3F+/KOXCsqcP42pKlK2rzNcjJvc="
   }
 ]

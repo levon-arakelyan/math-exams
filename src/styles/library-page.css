@@ -60,6 +60,27 @@
   border-radius: 0 0 var(--radius-tile) var(--radius-tile);
 }
 
+/* Below another line: leaving the site */
+.exam-menu-account {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: var(--border) solid var(--color-line);
+}
+
+.exam-menu-account button {
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.exam-menu-account .hint {
+  max-width: var(--width-exam-menu);
+  padding: 0 var(--space-3) var(--space-2);
+}
+
 /* On phones the button is a square with its picture, or with only the percent, so that the names have more
    space. */
 @media (width <= 48rem) {

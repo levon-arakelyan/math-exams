@@ -39,7 +39,10 @@ export const VAULT = {
   PUBLIC_DIR: 'public',
   DIR: 'encrypted',
   KEY_FILE: 'encrypted/key.json',
-  /** The key of the questions, locked with the password of each student. Without names: it is public. */
+  /**
+   * Everyone with a password: the key of the questions locked with it, and how the server knows them. Names
+   * are locked too, and only teachers can open them, because this file is public.
+   */
   STUDENT_KEYS_FILE: 'encrypted/students.json',
   /** The names and passwords of the students. Only on this computer, not in git. */
   STUDENTS_FILE: '.students.json',
@@ -54,6 +57,8 @@ export const VAULT = {
   CIPHER: 'AES-GCM',
   KEY_BITS: 256,
   KEY_FORMAT: 'raw',
+  /** Makes the keys for the server from the password. Its salt is that of the site with a prefix. */
+  LOGIN: { DERIVATION: 'HKDF', SALT_PREFIX: 'login', TOKEN: 'token', TEACHER: 'teacher' },
   IV_BYTES: 12,
   KEY_DERIVATION: 'PBKDF2',
   HASH: 'SHA-256',
@@ -68,12 +73,20 @@ export const VAULT = {
 export const PICTURE_TYPES = { webp: 'image/webp', svg: 'image/svg+xml' };
 
 export const BROWSER_DB = {
-  NAME: 'sat-math-prep',
-  /** Raising this empties the database (the saved answers) in every browser. */
-  VERSION: 2,
+  /** Each person has a database of their own: this name and their ID. */
+  NAME: 'math-exams',
+  /** Raising this empties the databases in every browser. The answers come back from the server. */
+  VERSION: 1,
   STORE: 'keyval',
+  /** The changes that the server doesn't have yet */
+  OUTBOX: 'outbox',
+  /** The database from before people had their own. The first one to open the site gets what is in it. */
+  OLD: { NAME: 'sat-math-prep', VERSION: 2, LOCK: 'move-old-answers' },
   /** The attempt at a test is saved as test-2026-june-1. */
   KEYS: {
+    /** What the server sent last: { since, clockOffset } */
+    SYNC: 'sync',
+    /** The answer to a question is saved as progress/ID, and a created test as created-tests/code. */
     PROGRESS: 'progress',
     TEST: 'test',
     WARNED_TESTS: 'warned-tests',

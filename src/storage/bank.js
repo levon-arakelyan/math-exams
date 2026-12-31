@@ -9,12 +9,18 @@ import { linkExercises } from '../services/exercises.js';
 import { readTest } from '../services/test-blank.js';
 import { setTopicStructure } from '../services/topic-structure.js';
 import { createLoader } from './loader.js';
-import { loadFile, loadJson, loadPictureUrl, unlock, unlockWithSaved } from './vault.js';
+import { openRecords } from './records.js';
+import { startSync } from './sync.js';
+import { getAccount, loadFile, loadJson, loadPictureUrl, unlock, unlockWithSaved } from './vault.js';
 
-/** The pages need the topics from the start, so they are loaded together with unlocking. */
+/** The pages need the topics and the answers of the person from the start. */
 async function prepare(isUnlocked) {
-  if (isUnlocked) setTopicStructure(await loadJson(BANK.STRUCTURE_FILE));
-  return isUnlocked;
+  if (!isUnlocked) return false;
+  const { id, login } = getAccount();
+  const [structure] = await Promise.all([loadJson(BANK.STRUCTURE_FILE), openRecords(id)]);
+  setTopicStructure(structure);
+  startSync(id, login);
+  return true;
 }
 
 /** Both return whether the password is right. */
