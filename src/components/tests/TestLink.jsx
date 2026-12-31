@@ -21,7 +21,7 @@ export function TestLink({ test, name, children }) {
       name={name}
       minutes={getTestMinutes(test)}
       session={session}
-      result={session && <Points test={test} marks={session.marks} />}
+      result={session && <TestPoints test={test} marks={session.marks} />}
     >
       <DownloadTest test={test} />
       {children}
@@ -30,7 +30,7 @@ export function TestLink({ test, name, children }) {
 }
 
 /** They are known when the correct answers are loaded. */
-function Points({ test, marks }) {
+export function TestPoints({ test, marks }) {
   const { t } = useTranslation();
   const { data } = useLoaded(testLoader, test.id);
   if (!data) return null;

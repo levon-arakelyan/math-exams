@@ -9,6 +9,10 @@ let account = null;
 
 export const getAccount = () => account;
 
+/** Everyone who can log in, from the public list. The names are locked. */
+let accounts = [];
+export const getAccounts = () => accounts;
+
 /** Browsers offer encryption only on https and on this computer (localhost). */
 export const canUnlock = () => Boolean(globalThis.crypto?.subtle);
 
@@ -29,11 +33,12 @@ async function fetchDecrypted(path) {
  * this browser.
  */
 export async function unlock(password) {
-  const [keyFile, accounts] = await Promise.all(
+  const [keyFile, people] = await Promise.all(
     [VAULT.KEY_FILE, VAULT.STUDENT_KEYS_FILE].map(async (path) => (await fetchFile(path)).json()),
   );
-  const opened = await openKeyFile(keyFile, password, { accounts });
+  const opened = await openKeyFile(keyFile, password, { accounts: people });
   if (!opened) return false;
+  accounts = people;
   key = opened.key;
   const { isTeacher = false, loginHash } = accounts.find(({ id }) => id === opened.accountId) ?? {};
   account = {

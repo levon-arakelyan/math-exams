@@ -3,6 +3,9 @@ import { SYNC } from '../../src/config/sync.js';
 import { findAccount, readAccounts } from './accounts.js';
 import { CORS_MAX_AGE, HTTP } from './config.js';
 import { removeOldAccounts, syncRecords } from './records.js';
+import { listStudents, readStudent } from './students.js';
+
+const STUDENTS_ROUTE = `GET ${SYNC.STUDENTS_PATH}`;
 
 const isChange = (change) =>
   typeof change?.key === 'string' &&
@@ -28,9 +31,17 @@ async function readBody(request) {
 }
 
 async function handle(request, env) {
-  if (request.method !== 'POST' || new URL(request.url).pathname !== SYNC.PATH) return fail(HTTP.NOT_FOUND);
+  const route = `${request.method} ${new URL(request.url).pathname}`;
+  const isSync = route === `POST ${SYNC.PATH}`;
+  const isStudents = route === STUDENTS_ROUTE || route.startsWith(`${STUDENTS_ROUTE}/`);
+  if (!isSync && !isStudents) return fail(HTTP.NOT_FOUND);
   const account = await findAccount(request, env);
   if (!account) return fail(HTTP.UNAUTHORIZED);
+  if (isStudents) {
+    if (!account.isTeacher) return fail(HTTP.FORBIDDEN);
+    const id = route.slice(STUDENTS_ROUTE.length + 1);
+    return Response.json(await (id ? readStudent(env.DB, id) : listStudents(env.DB)));
+  }
   // In bytes, and a letter has up to three.
   if (Number(request.headers.get('Content-Length')) > SYNC.MAX_REQUEST_CHARS * 3) return fail(HTTP.TOO_LARGE);
   const body = await readBody(request);
@@ -52,7 +63,7 @@ export default {
     if (env.ORIGINS.includes(origin)) {
       response.headers.set('Access-Control-Allow-Origin', origin);
       response.headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-      response.headers.set('Access-Control-Allow-Methods', 'POST');
+      response.headers.set('Access-Control-Allow-Methods', 'GET, POST');
       response.headers.set('Access-Control-Max-Age', String(CORS_MAX_AGE));
     }
     return response;

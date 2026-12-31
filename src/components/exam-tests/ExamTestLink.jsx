@@ -32,7 +32,7 @@ export function ExamTestLink({ exam, test, name, children }) {
 }
 
 /** The points, or that the next module waits. They are known when the questions are loaded. */
-function ModuleState({ exam, code, session }) {
+export function ModuleState({ exam, code, session }) {
   const { t } = useTranslation();
   const { test } = useExamTest(exam, code);
   // Only shown when the module is over, so the time doesn't change anything after that.

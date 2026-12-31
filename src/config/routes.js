@@ -15,6 +15,9 @@ export const ROUTES = {
   LESSON: '/:examId/topics/:topicId',
   /** The books to download, for all exams */
   LIBRARY: '/library',
+  /** Only for teachers: all students, and the results of one */
+  STUDENTS: '/students',
+  STUDENT: '/students/:studentId',
   /**
    * Only for admins. The page is turned off for now: router.jsx doesn't have these addresses. Its exam
    * has another name, so that the links of the exam are not shown.

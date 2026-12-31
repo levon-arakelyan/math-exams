@@ -1,6 +1,7 @@
 import { BROWSER_DB } from '../config/constants.js';
 import { SYNC, SYNC_STATUS } from '../config/sync.js';
 import { readOutbox, readSyncState, resendAll, saveReply, subscribeToWrites } from './records.js';
+import { askServer } from './server.js';
 import { forgetPassword } from './vault.js';
 
 /** Sends the changes of this device to the server, and gets those of the others. */
@@ -36,25 +37,11 @@ function pickChanges(outbox) {
   return picked;
 }
 
-async function send(token, content) {
-  const body = JSON.stringify(content);
-  const response = await fetch(`${SYNC.ADDRESS}${SYNC.PATH}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body,
-    // Finishes even if the page is closed.
-    keepalive: body.length <= SYNC.MAX_LAST_REQUEST_CHARS,
-  });
-  if (!response.ok) throw new Error(`The server of the answers: HTTP ${response.status}`);
-  return response.json();
-}
-
 async function exchange() {
-  const { token } = await account.login;
   for (let isMore = true; isMore; ) {
     const sent = pickChanges(await readOutbox());
     const { since } = await readSyncState();
-    const { now, revision, changes } = await send(token, { since, changes: sent });
+    const { now, revision, changes } = await askServer(SYNC.PATH, { since, changes: sent });
     if (revision < since) await resendAll();
     else await saveReply({ sent, received: changes, since: revision, now });
     isMore = pickChanges(await readOutbox()).length > 0;
@@ -82,10 +69,10 @@ async function syncNow() {
   }
 }
 
-/** `login` is a promise of { token }, or null if answers stay in this browser. */
+/** `login` is from getAccount(). Without it answers stay in this browser. */
 export function startSync(id, login) {
   if (!login || account) return;
-  account = { id, login };
+  account = { id };
   subscribeToWrites(() => {
     setStatus(SYNC_STATUS.SENDING);
     plan(SYNC.DELAY);

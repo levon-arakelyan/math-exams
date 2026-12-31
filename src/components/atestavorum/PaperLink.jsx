@@ -21,7 +21,7 @@ export function PaperLink({ test, name, children }) {
       minutes={minutes}
       overtime={overtime}
       session={session}
-      result={session && <Points test={test} answers={session.answers} />}
+      result={session && <PaperPoints test={test} answers={session.answers} />}
     >
       <DownloadAtestavorum test={test} />
       {children}
@@ -30,7 +30,7 @@ export function PaperLink({ test, name, children }) {
 }
 
 /** They are known when the correct answers are loaded. */
-function Points({ test, answers }) {
+export function PaperPoints({ test, answers }) {
   const { t } = useTranslation();
   const { data } = useLoaded(atestavorumLoader, test.id);
   if (!data) return null;

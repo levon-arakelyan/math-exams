@@ -3,6 +3,8 @@ export const SYNC = {
   /** The address of the server. Without it (null) answers stay in the browser. */
   ADDRESS: 'https://math-exams-sync.levonarakelyan16102002.workers.dev',
   PATH: '/sync',
+  /** Only for teachers: all students, or one of them with /ID after it */
+  STUDENTS_PATH: '/students',
   /** Changes made soon after each other are sent together. In milliseconds, as the next ones. */
   DELAY: 1500,
   RETRY_DELAY: 60_000,
@@ -24,5 +26,13 @@ export const SYNC_STATUS = { OFF: 'off', SENDING: 'sending', SAVED: 'saved', WAI
 
 /** The owner of the site password. The others have random IDs. */
 export const OWNER_ID = 'owner';
+
+/** The exam of a question by how its ID begins. All others are of SAT. */
+export const QUESTION_EXAMS = [
+  { examId: 'miasnakan', prefix: 'SHT-' },
+  { examId: 'act', prefix: 'ACT-' },
+  { examId: 'atestavorum', prefix: 'ATB-' },
+];
+export const DEFAULT_QUESTIONS_EXAM = 'sat';
 
 export const DAY = 24 * 60 * 60 * 1000;

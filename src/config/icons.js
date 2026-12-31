@@ -41,6 +41,7 @@ import {
   faRotateLeft,
   faRotateRight,
   faTrashCan,
+  faUsers,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { SECTION } from './all-exams.js';
@@ -87,6 +88,7 @@ export const ICONS = {
   },
   LIBRARY: faBook,
   LOG_OUT: faArrowRightFromBracket,
+  STUDENTS: faUsers,
   /** A question to look at again */
   MARK: faFlag,
   CROSS_OUT: faStrikethrough,

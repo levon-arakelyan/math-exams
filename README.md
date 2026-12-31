@@ -41,6 +41,9 @@ a Cloudflare Worker with a D1 database. It reads who can log in from the public 
 names nor passwords. The answers of a removed student are kept for 90 days: until then, adding the same name again brings
 them back. To turn it off, set `ADDRESS` in `src/config/sync.js` to `null`.
 
+People with a password from `npm run add-teacher`, and the owner, have the page `/students` in the menu: the results of
+all students, with their weakest topics, mistakes and tests. The percent is that of the first answers.
+
 After changes in `server/`, publish it:
 
 ```

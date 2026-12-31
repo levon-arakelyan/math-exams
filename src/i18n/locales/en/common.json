@@ -16,6 +16,7 @@
     "topics": { "name": "Topics" }
   },
   "library": { "title": "Library" },
+  "students": { "title": "Students" },
   "account": {
     "logOut": "Log out",
     "leaving": "Saving…",
