@@ -61,7 +61,10 @@ The first time, make the database before that with `npx wrangler d1 create math-
 
 ## Publish it
 
-Every push to `main` builds the site and publishes it on GitHub Pages (`.github/workflows/deploy.yml`).
+Every push to `main` builds the site and publishes it on GitHub Pages (`.github/workflows/deploy.yml`), at
+https://study.matexams.com. The address is set in Settings → Pages of the repository and in the DNS of matexams.com (a
+CNAME record `study` to `levon-arakelyan.github.io`). The server (`server/wrangler.jsonc`) and the CORS policy of the
+bucket with the books must allow it.
 This needs one setting in the repository: *Settings > Pages > Source > GitHub Actions*.
 
 `npm run build` makes the same site in `dist/`, and `npm run preview` opens it.
