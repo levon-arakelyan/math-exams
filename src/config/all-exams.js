@@ -1,6 +1,12 @@
 import { getGroups } from '../services/topic-structure.js';
-import { ATESTAVORUM, ATESTAVORUM_ID, ATESTAVORUM_TESTS } from './atestavorum.js';
+import {
+  ATESTAVORUM,
+  ATESTAVORUM_ID,
+  ATESTAVORUM_TESTS,
+  IS_ATESTAVORUM_ON,
+} from './atestavorum.js';
 import { LANGUAGE } from './constants.js';
+import { hasExamTests } from './exam-tests.js';
 import { EXAMS, MIASNAKAN_ID } from './exams.js';
 import { ROUTES } from './routes.js';
 import { TESTS } from './tests.js';
@@ -14,7 +20,7 @@ export const SECTION_ROUTES = {
   [SECTION.TOPICS]: ROUTES.TOPICS,
 };
 
-/** By the ID of the exam. The others have no tests. */
+/** The real tests, by the ID of the exam. SAT and ACT have only tests made from the question bank. */
 const TESTS_OF_EXAMS = { [MIASNAKAN_ID]: TESTS, [ATESTAVORUM_ID]: ATESTAVORUM_TESTS };
 
 const addParts = ({ id, name, printTitle, language, dataDir }) => {
@@ -33,7 +39,7 @@ const addParts = ({ id, name, printTitle, language, dataDir }) => {
     },
     sections: [
       SECTION.QUESTIONS,
-      ...(tests.length > 0 ? [SECTION.TESTS] : []),
+      ...(tests.length > 0 || hasExamTests(id) ? [SECTION.TESTS] : []),
       SECTION.TOPICS,
     ],
   };
@@ -46,13 +52,17 @@ const addParts = ({ id, name, printTitle, language, dataDir }) => {
  */
 export const ALL_EXAMS = [
   ...EXAMS.map(addParts),
-  addParts({
-    id: ATESTAVORUM_ID,
-    name: ATESTAVORUM.NAME,
-    printTitle: ATESTAVORUM.PRINT_TITLE,
-    language: ATESTAVORUM.LANGUAGE,
-    dataDir: ATESTAVORUM.DATA_DIR,
-  }),
+  ...(IS_ATESTAVORUM_ON
+    ? [
+        addParts({
+          id: ATESTAVORUM_ID,
+          name: ATESTAVORUM.NAME,
+          printTitle: ATESTAVORUM.PRINT_TITLE,
+          language: ATESTAVORUM.LANGUAGE,
+          dataDir: ATESTAVORUM.DATA_DIR,
+        }),
+      ]
+    : []),
 ];
 
 export const findAnyExam = (id) => ALL_EXAMS.find((exam) => exam.id === id) ?? null;

@@ -333,5 +333,198 @@
     "previousTopic": "Previous subtopic",
     "nextTopic": "Next subtopic",
     "showQuestions": "Practice questions ({{number}})"
+  },
+  "tests": {
+    "created": {
+      "name": "Test {{number}}",
+      "create": "New test",
+      "ways": {
+        "automatic": {
+          "name": "Create automatically"
+        },
+        "chosen": {
+          "name": "Choose the questions",
+          "note": "You choose the questions of the test and how many there are"
+        }
+      },
+      "missing": "There is no such test. Check that the link is complete.",
+      "remove": "Delete {{name}}",
+      "removeTitle": "Delete the test?",
+      "removeSubmit": "Delete",
+      "removeNote": "{{name}} and its answers will be deleted, and its questions can appear in new tests."
+    },
+    "back": "All tests",
+    "loadError": "The test could not be loaded. Reload the page to try again.",
+    "state": {
+      "new": "Not started",
+      "finished": "{{points}} / {{max}} correct"
+    },
+    "start": "Start the test",
+    "facts": {
+      "time": "Time",
+      "minutes": "{{minutes}} minutes"
+    },
+    "timer": "Time left",
+    "timeWarning": "{{minutes}} minutes left.",
+    "timeWarningElsewhere": "{{test}}: {{minutes}} minutes left.",
+    "returnToTest": "Return to the test",
+    "showDetails": "See details",
+    "submit": "Submit",
+    "resultTitle": "Result",
+    "points": "{{points}} / {{max}}",
+    "correctCount": "Correct answers",
+    "ofMax": "/ {{max}}",
+    "spent": "Time",
+    "ofMinutes": "of {{minutes}} min",
+    "or": "or",
+    "restart": "Take it again",
+    "restartNote": "This result will be deleted, and the time will start again."
+  },
+  "newTest": {
+    "title": "Choose the questions",
+    "views": {
+      "summary": "Chosen"
+    },
+    "randomPlaceholder": " ",
+    "used": "In another test",
+    "add": "Add",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}}",
+    "showOptions": "Show the options",
+    "hideOptions": "Hide the options",
+    "mode": "Type of the test",
+    "modes": {
+      "free": "Free",
+      "full": "Whole test"
+    },
+    "ofNeeded": "{{count}} / {{needed}}",
+    "fill": "Fill in the rest",
+    "minutes": "Time (minutes)",
+    "suggested": "Suggested: {{minutes}} minutes",
+    "create": "Create the test"
+  },
+  "atestavorum": {
+    "questions": "Questions",
+    "numbers": "Question numbers",
+    "openQuestion": "Open question {{number}} ({{status}})",
+    "filter": "Which questions to show",
+    "statuses": {
+      "all": "All",
+      "answered": "Answered",
+      "correct": "Correct",
+      "incorrect": "Incorrect",
+      "unanswered": "Unanswered"
+    },
+    "question": "Question {{number}}",
+    "position": "{{position}} / {{count}}",
+    "questionPoints": "{{points}} / {{max}}",
+    "previous": "Back",
+    "next": "Next"
+  },
+  "examTests": {
+    "title": "{{exam}} tests",
+    "name": "{{exam}}, test {{number}}",
+    "listTitle": "Tests made from the question bank",
+    "empty": "Press “New test” to make a test from the question bank. It can be made automatically, with {{count}} questions and {{minutes}} minutes as in the real test, or from the questions that you choose.",
+    "loadError": "The question bank could not be loaded. Reload the page to try again.",
+    "app": {
+      "sat": {
+        "title": "Official practice tests are in Bluebook",
+        "text": "Bluebook is the free app of College Board in which you will take the real SAT. It has full practice tests with official scores. It works on Windows, Mac, iPad, and school-managed Chromebooks, but not on phones.",
+        "link": "Download Bluebook"
+      }
+    },
+    "automaticNote": "A whole test with random questions: {{count}} questions and {{minutes}} minutes, with the topics as in the real test",
+    "route": {
+      "label": "Module 2",
+      "adaptive": {
+        "name": "Depends on module 1",
+        "note": "As in the real test: it is harder after a good first module and easier otherwise."
+      },
+      "harder": {
+        "name": "Always harder",
+        "note": "For practice at the level that a high score needs."
+      }
+    },
+    "usedUp": "There are not enough unused questions for such a test, so some will be from your other tests.",
+    "questions": "Questions",
+    "rulesTitle": "Before you start",
+    "rules": {
+      "modules": "The test has {{modules}} modules, each with {{count}} questions and {{minutes}} minutes.",
+      "time": "The test has {{count}} questions and {{minutes}} minutes.",
+      "noReturn": "After you finish a module, you can’t return to it. The next one starts when you press its button.",
+      "adaptive": "How difficult module 2 is depends on your answers in module 1.",
+      "clock": "The time goes on even if you close the page. When it runs out, your answers are submitted.",
+      "typed": "Some questions have no options. Type a whole number, a decimal, or a fraction such as 3/4.",
+      "marks": "You can mark questions to look at them again, and cross out options that you ruled out.",
+      "tools": "You can use the calculator and the blackboard.",
+      "toolsWithReference": "You can use the calculator, the blackboard, and the sheet with formulas.",
+      "score": "Nothing is taken away for a wrong answer, so answer every question. The result shows your correct answers, not an official score."
+    },
+    "break": {
+      "title": "Module {{number}} is finished",
+      "text": "Your answers are saved. Rest if you need to: the time of module {{number}} starts when you press the button.",
+      "continue": "Start module {{number}}"
+    },
+    "nextModule": "Module {{number}} is next",
+    "module": "Module {{number}}",
+    "modules": "Modules of the test",
+    "moduleOf": "{{name}}, module {{number}}",
+    "finishModule": "Finish module",
+    "finishTitle": "Finish module {{number}}?",
+    "submitTitle": "Submit the test?",
+    "submitNote": "After that you can’t change your answers.",
+    "unansweredCount": "Unanswered questions: {{count}}",
+    "markedCount": "Marked questions: {{count}}",
+    "mark": "Mark for review",
+    "cross": "Cross out {{letter}}",
+    "uncross": "Bring back {{letter}}",
+    "yourAnswer": "Your answer",
+    "typedHint": "For example: 12, -0.5, or 3/4",
+    "percentUnit": "percent",
+    "secondModule": "Module 2",
+    "easier": "Easier",
+    "harder": "Harder",
+    "timeWarningNote": "After that your answers are submitted.",
+    "reference": {
+      "title": "Formulas",
+      "figures": {
+        "circle": "Circle",
+        "rectangle": "Rectangle",
+        "triangle": "Triangle",
+        "pythagoras": "Right triangle",
+        "triangle30": "Right triangle with angles of 30° and 60°",
+        "triangle45": "Right triangle with two angles of 45°",
+        "box": "Rectangular box",
+        "cylinder": "Cylinder",
+        "sphere": "Sphere",
+        "cone": "Cone",
+        "pyramid": "Pyramid with a rectangular base"
+      },
+      "facts": [
+        "The number of degrees of arc in a circle is 360.",
+        "The number of radians of arc in a circle is 2π.",
+        "The sum of the measures in degrees of the angles of a triangle is 180."
+      ]
+    },
+    "newTest": {
+      "domain": "Domain",
+      "skill": "Skill",
+      "difficulty": "Difficulty",
+      "views": "Questions and what is chosen",
+      "place": "{{name}}, {{number}}",
+      "random": "Add <count/> random questions",
+      "added": "Questions added: {{questions}}.",
+      "nothingAdded": "There are no more questions to add.",
+      "testIsFull": "The test can’t have more than {{max}} questions",
+      "showMore": "Show more ({{count}} left)",
+      "showAll": "Show all questions of this skill",
+      "nothingFound": "There are no such questions.",
+      "modeHints": {
+        "free": "Any questions, in one part",
+        "full": "{{count}} questions with the time of the real test",
+        "fullWithModules": "{{count}} questions in two modules with the time of the real test. Both are equally difficult."
+      }
+    }
   }
 }

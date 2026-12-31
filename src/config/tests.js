@@ -201,6 +201,7 @@ export const SCORE = {
   SCALED_DECIMALS: 2,
   /** With less on that scale, the exam is failed. */
   PASSING_SCALED: 7.5,
+  PERCENT: 100,
   DECIMAL_SEPARATOR: DECIMAL_SEPARATOR[LANGUAGE.ARMENIAN],
 };
 

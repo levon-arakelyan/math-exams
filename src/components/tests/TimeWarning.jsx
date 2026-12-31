@@ -2,12 +2,15 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link, useLocation } from 'react-router';
+import { findAnyExam } from '../../config/all-exams.js';
 import { ATESTAVORUM_ID } from '../../config/atestavorum.js';
+import { hasExamTests } from '../../config/exam-tests.js';
 import { ICONS } from '../../config/icons.js';
 import { ROUTES } from '../../config/routes.js';
-import { TEST_LANGUAGE, TEST_TIME, TIME_WARNING } from '../../config/tests.js';
+import { TEST_TIME, TIME_WARNING } from '../../config/tests.js';
 import { useSecondsLeft } from '../../hooks/useSecondsLeft.js';
 import { useTestToWarn } from '../../hooks/useTestToWarn.js';
+import { getExamTestName } from '../../i18n/getExamTestName.js';
 import { getPaperName } from '../../i18n/getPaperName.js';
 import { getTestDetails } from '../../i18n/getTestName.js';
 import { LanguageScope } from '../../i18n/LanguageScope.jsx';
@@ -19,7 +22,7 @@ export function TimeWarning() {
   if (!found) return null;
   const { id, examId, test, startedAt, type, from, until, end, setWarned } = found;
   return (
-    <LanguageScope language={TEST_LANGUAGE}>
+    <LanguageScope language={findAnyExam(examId).language}>
       <Waiting
         key={`${id}-${startedAt}`}
         examId={examId}
@@ -45,12 +48,15 @@ function Waiting({ from, until, end, ...message }) {
 
 /** Closes by itself, but not while the mouse or the focus is on it. */
 function Message({ examId, test, type, minutes, onClose }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const address = generatePath(ROUTES.TEST, { examId, testId: test.id });
   // Only the tests of Միասնական have a blank.
   const isAtestavorum = examId === ATESTAVORUM_ID;
-  const name = isAtestavorum ? getPaperName(t, test) : getTestDetails(t, test);
+  const isExamTest = hasExamTests(examId);
+  const name =
+    (isExamTest && getExamTestName(t, findAnyExam(examId), test)) ||
+    (isAtestavorum ? getPaperName(t, test) : getTestDetails(t, test));
   const isEnding = type === TIME_WARNING.ENDING;
   const texts = isEnding
     ? { here: 'tests.timeWarning', elsewhere: 'tests.timeWarningElsewhere' }
@@ -60,7 +66,9 @@ function Message({ examId, test, type, minutes, onClose }) {
       };
   const overtime = isAtestavorum ? getPaperTiming(test).overtime : 0;
   const paperNote = overtime > 0 && t('atestavorum.timeWarningNote', { minutes: overtime });
-  const note = isAtestavorum ? paperNote : t('tests.timeWarningNote');
+  const note =
+    (isExamTest && t('examTests.timeWarningNote')) ||
+    (isAtestavorum ? paperNote : t('tests.timeWarningNote'));
   const messageRef = useRef(null);
   const [isHeld, setIsHeld] = useState(false);
 
@@ -82,7 +90,7 @@ function Message({ examId, test, type, minutes, onClose }) {
       popover="manual"
       className="time-warning"
       role="alert"
-      lang={TEST_LANGUAGE}
+      lang={i18n.language}
       // After a tap, a finger would never leave it.
       onPointerEnter={({ pointerType }) => setIsHeld(pointerType === 'mouse')}
       onPointerLeave={() => setIsHeld(false)}

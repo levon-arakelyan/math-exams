@@ -1,0 +1,174 @@
+/* Tests of SAT and ACT. Their lists are in tests-page.css, and the questions in atestavorum.css. */
+
+/* The note about the official app, with the same space around it as the tests below */
+.app-note {
+  margin: var(--year-space) var(--year-space) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  padding: var(--space-4);
+  background: var(--color-accent-soft);
+  border: var(--border) solid var(--color-accent-line);
+  border-radius: var(--radius-lg);
+}
+
+.app-note > div {
+  flex: 1 1 var(--width-app-note);
+}
+
+.app-note h3 {
+  font-size: var(--text-md);
+}
+
+.app-note p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+}
+
+.app-note > .button {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* There are no tabs above it, so it has more space. */
+.exam-test-title {
+  padding-top: var(--space-5);
+}
+
+/* Which second module the new test has */
+.route-choice {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-block: var(--space-2);
+}
+
+.route-choice > .hint {
+  margin: 0;
+}
+
+/* Marks the question to look at it again */
+.mark-button {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--size-control-narrow);
+  padding: 0 var(--space-3);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  background: none;
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.mark-button:hover {
+  border-color: var(--color-line-strong);
+}
+
+.mark-button[aria-pressed="true"] {
+  color: var(--color-marked);
+  background: var(--color-marked-soft);
+  border-color: var(--color-marked);
+}
+
+.question-square.is-marked {
+  position: relative;
+}
+
+.question-square.is-marked::after {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  width: var(--size-mark-dot);
+  height: var(--size-mark-dot);
+  background: var(--color-marked);
+  border-radius: var(--radius-full);
+  content: "";
+}
+
+/* An option and the button that crosses it out */
+.exam-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.exam-option > :only-child {
+  grid-column: 1 / -1;
+}
+
+.paper-option.is-crossed {
+  color: var(--color-disabled);
+  text-decoration: line-through;
+  background: var(--color-paper);
+}
+
+.cross-button {
+  display: grid;
+  place-items: center;
+  width: var(--size-control-narrow);
+  height: var(--size-control-narrow);
+  padding: 0;
+  color: var(--color-ink-soft);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.cross-button:hover,
+.cross-button[aria-pressed="true"] {
+  color: var(--color-accent-dark);
+  background: var(--color-accent-soft);
+}
+
+/* The sheet with formulas */
+.modal.reference-modal {
+  width: min(var(--width-reference), 100% - 2 * var(--space-3));
+  max-width: none;
+}
+
+.reference-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--width-reference-figure), 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reference-sheet > li {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  justify-items: center;
+}
+
+.reference-sheet svg {
+  width: 100%;
+  max-width: var(--width-reference-figure);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.2;
+}
+
+.reference-sheet .is-dashed {
+  stroke-dasharray: 3 3;
+}
+
+.reference-sheet text {
+  font-size: 11px;
+  font-style: italic;
+  text-anchor: middle;
+  fill: currentcolor;
+  stroke: none;
+}
+
+.new-test-options.is-lettered {
+  list-style-type: upper-alpha;
+}
+
+.new-test-summary dd.is-too-many {
+  color: var(--color-incorrect);
+}

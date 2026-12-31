@@ -19,15 +19,20 @@ async function fetchDecrypted(path) {
   return decrypt(key, new Uint8Array(await response.arrayBuffer()));
 }
 
-/** Returns whether the password is right. A right one is remembered in this browser. */
+/**
+ * Returns whether the password is right: that of the site or of a student. A right one is remembered in
+ * this browser.
+ */
 export async function unlock(password) {
-  const keyFile = await (await fetchFile(VAULT.KEY_FILE)).json();
-  key = await openKeyFile(keyFile, password);
+  const [keyFile, studentKeys] = await Promise.all(
+    [VAULT.KEY_FILE, VAULT.STUDENT_KEYS_FILE].map(async (path) => (await fetchFile(path)).json()),
+  );
+  key = await openKeyFile(keyFile, password, { studentKeys });
   if (key) remember(password);
   return key !== null;
 }
 
-/** Tries the remembered password. It stops working when the questions get a new one. */
+/** Tries the remembered password. It stops working when the questions get a new one or the student is removed. */
 export async function unlockWithSaved() {
   const saved = readSaved();
   return saved !== null && unlock(saved);

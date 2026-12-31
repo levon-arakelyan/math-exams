@@ -3,7 +3,8 @@
  *
  *   node tools/vault.mjs encrypt        after changing or adding questions
  *   node tools/vault.mjs decrypt        brings data/ up to date with public/encrypted/
- *   node tools/vault.mjs new-password   makes a new password and encrypts everything with it
+ *   node tools/vault.mjs new-password   makes a new password and encrypts everything with it.
+ *                                       The passwords of the students stay the same
  *
  * Admins change public/encrypted/ on GitHub from the admin page. After "git pull", both commands
  * bring their changes into data/. A file changed in both places is never overwritten: the command
@@ -20,7 +21,8 @@ import { EXAMS } from '../src/config/exams.js';
 import { PDF_EXTENSION } from '../src/config/test-pdf.js';
 import { BLANK_PDF, TESTS } from '../src/config/tests.js';
 import { createKeyFile, decrypt, encrypt } from '../src/services/encryption.js';
-import { exists, inRoot, openVault, save } from './vault-files.mjs';
+import { getLockedKeys, readStudents, saveStudentKeys } from './student-files.mjs';
+import { exists, generatePassword, inRoot, openVault, save } from './vault-files.mjs';
 
 /** All files of a folder as paths like data/sat/questions/questions.json. */
 async function listFiles(folder) {
@@ -34,19 +36,6 @@ async function listFiles(folder) {
 /** The PDFs that the site offers. Others, such as those with the answers, stay on this computer. */
 const PDFS = new Set([...TESTS.map(({ pdf }) => pdf), BLANK_PDF]);
 const isPublished = (file) => !file.endsWith(PDF_EXTENSION) || PDFS.has(file);
-
-function generatePassword() {
-  const { ALPHABET, GROUPS, GROUP_LENGTH } = VAULT.PASSWORD;
-  // Bytes past the last whole multiple would make some characters more likely, so they are skipped.
-  const limit = 256 - (256 % ALPHABET.length);
-  const pick = () => {
-    for (;;) {
-      const [byte] = crypto.getRandomValues(new Uint8Array(1));
-      if (byte < limit) return ALPHABET[byte % ALPHABET.length];
-    }
-  };
-  return Array.from({ length: GROUPS }, () => Array.from({ length: GROUP_LENGTH }, pick).join('')).join('-');
-}
 
 /** Without these files in data/, encrypting would drop content that exists only in public/encrypted/. */
 async function checkSources() {
@@ -85,7 +74,7 @@ async function saveState(key) {
 }
 
 const listEncrypted = async () =>
-  (await listFiles(VAULT.DIR)).filter((file) => file !== VAULT.KEY_FILE).map(VAULT.toReadablePath);
+  (await listFiles(VAULT.DIR)).filter((file) => file.endsWith(VAULT.EXTENSION)).map(VAULT.toReadablePath);
 
 const hasSameContent = async (key, file) => {
   try {
@@ -175,11 +164,14 @@ const commands = {
     if ((await listIncoming()).length > 0) {
       throw new Error('Admins changed some files. Run "decrypt" first. Nothing was changed.');
     }
+    const students = await readStudents();
     const password = generatePassword();
     const { key, keyFile } = await createKeyFile(password);
     // Shown first: if anything below fails, the password is still known.
     console.log(`New password: ${password}\nWrite it down. It is not saved anywhere.`);
+    const studentKeys = await getLockedKeys(key, keyFile, students);
     await save(VAULT.KEY_FILE, `${JSON.stringify(keyFile, null, BANK.JSON_INDENT)}\n`);
+    await saveStudentKeys(studentKeys);
     await encryptAll(key);
   },
 };

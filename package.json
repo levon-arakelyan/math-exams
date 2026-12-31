@@ -10,7 +10,10 @@
     "encrypt": "node tools/vault.mjs encrypt",
     "decrypt": "node tools/vault.mjs decrypt",
     "new-password": "node tools/vault.mjs new-password",
-    "encrypt-library": "node tools/library.mjs"
+    "encrypt-library": "node tools/library.mjs",
+    "add-student": "node tools/students.mjs add",
+    "remove-student": "node tools/students.mjs remove",
+    "list-students": "node tools/students.mjs list"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",

@@ -13,9 +13,20 @@ import { QuestionNumbers } from './QuestionNumbers.jsx';
 /**
  * The numbers of all questions, and below them one question at a time. `pages` have one question
  * each. `getStatus` returns the status of a number, and `filters` are the statuses that can be
- * chosen. After the test, `isFinished` is true and the questions have their points.
+ * chosen. After the test, `isFinished` is true and the questions have their points. `isMarked` tells which
+ * numbers have a flag, and `renderHead` returns what stands next to the title of a question.
  */
-export function Paper({ pages, index, getStatus, filters, isFinished = false, onOpenPage, renderAnswer }) {
+export function Paper({
+  pages,
+  index,
+  getStatus,
+  filters,
+  isFinished = false,
+  isMarked,
+  onOpenPage,
+  renderHead,
+  renderAnswer,
+}) {
   const { t } = useTranslation();
   const scrollRef = useRef(null);
   const cardRef = useRef(null);
@@ -25,6 +36,7 @@ export function Paper({ pages, index, getStatus, filters, isFinished = false, on
     index: i,
     number,
     status: getStatus(number),
+    isMarked: isMarked?.(number) ?? false,
   }));
   const isMatching = (item, one) => one === ALL_QUESTIONS || item.status === one;
   // An answer must not make the open question disappear.
@@ -69,6 +81,7 @@ export function Paper({ pages, index, getStatus, filters, isFinished = false, on
         <article key={id} ref={cardRef} className="paper-card">
           <header className="paper-card-head">
             <h2>{t('atestavorum.question', question)}</h2>
+            {renderHead?.(question)}
             {isFinished && <QuestionPoints status={items[index].status} />}
           </header>
           <div className="paper-card-body">

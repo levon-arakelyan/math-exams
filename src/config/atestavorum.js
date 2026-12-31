@@ -1,5 +1,11 @@
 import { LANGUAGE, STATUS } from './constants.js';
 
+/**
+ * With false, the site has no Կամավոր ատեստավորում: it isn't in the menu, its addresses open the first exam,
+ * and its running tests have no warnings. Its questions, tests and the saved answers stay.
+ */
+export const IS_ATESTAVORUM_ON = false;
+
 /** A part of addresses, and of the names under which answers are saved. */
 export const ATESTAVORUM_ID = 'atestavorum';
 

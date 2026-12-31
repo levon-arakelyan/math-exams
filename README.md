@@ -14,6 +14,25 @@ npm run dev
 
 Open the address it shows. The page asks for a password once and remembers it in the browser.
 
+## Passwords of students
+
+Each student gets a password of their own. It opens everything, like the password of the site, which stays yours.
+Teachers can get one in the same way.
+
+```
+npm run add-student "Anna Petrosyan"
+npm run remove-student "Anna Petrosyan"
+npm run list-students
+```
+
+Adding asks for the password of the site and shows the new password. After adding or removing, commit and push
+`public/encrypted/students.json`: the site changes a few minutes later. A removed password stops working when the student
+next opens or reloads the site. PDFs they downloaded stay with them, and a skilled person could keep the key itself. Only
+`npm run new-password` changes that key.
+
+The names and passwords are in `.students.json`, only on this computer. Keep a copy of it in a safe place: without it
+students can't be added or removed.
+
 ## Publish it
 
 Every push to `main` builds the site and publishes it on GitHub Pages (`.github/workflows/deploy.yml`).
@@ -44,7 +63,7 @@ It asks for the password and encrypts what changed. Then commit `public/encrypte
 
 - `npm run decrypt` brings `data/` up to date: it restores missing files, for example on a new computer, and brings in
   what admins published.
-- `npm run new-password` makes a new password and encrypts everything with it. After it, encrypt and upload the books of
+- `npm run new-password` makes a new password and encrypts everything with it. The passwords of students stay the same. After it, encrypt and upload the books of
   the library again.
 - `npm run encrypt-library` encrypts the PDFs of the books (`src/config/library.js`) into `library-encrypted/`. Upload the
   files of this folder to Cloudflare R2: the Shtemarans to `shtemaran/`, and the school books to `school-books/`. They don't go to GitHub, and the originals must not be uploaded.
@@ -93,6 +112,8 @@ The questions in `data/atestavorum/tests/` have these lists too, but the site do
 
 ## Կամավոր ատեստավորում
 
+This exam is hidden for now. To bring it back, set `IS_ATESTAVORUM_ON` in `src/config/atestavorum.js` to `true`.
+
 Its question bank, `data/atestavorum/questions/questions.json`, is only by topic: ten questions for each one, chosen from
 school textbooks. The questions of the real tests are never in it. Each question has one topic and a `source`: the
 `book`, whose name is in `atestavorum.books` of `common.json`, and the number of the `exercise` in it. Topics without
@@ -102,6 +123,14 @@ decimals of its `correctAnswer` with a point (`0.5`); the site shows `0,5` and a
 The tests on the tab «Փորձնական» are made from this bank, and their addresses hold the numbers of their questions. After
 adding a topic, also add it at the end of `PAPER_CODE.TOPICS` in `src/config/atestavorum-created.js`. Never change the
 order there or the ID of a question: shared links would open other questions.
+
+## Tests of SAT and ACT
+
+They are made from the question bank, automatically or from chosen questions, with the structure of the official tests: two
+modules of 22 questions in SAT, where the second one can depend on the first, and 45 questions in ACT. The numbers of
+questions, the minutes, the shares of the domains and the address of Bluebook are in `src/config/exam-tests.js`. The
+address of a test holds the IDs of its questions, so never change the ID of a question. A question whose ID has none
+of the `idFormats` there can't be in a test: add its format at the end of the list.
 
 ## The library
 
@@ -144,6 +173,7 @@ encrypt` never overwrites their work: if a file was changed in both places, it s
 | `data/topics/` | Topics of each exam, lessons, and their drawings |
 | `public/encrypted/` | Encrypted copy of `data/`, the only one the site reads |
 | `tools/vault.mjs` | Encrypts and restores questions, changes the password |
+| `tools/students.mjs` | Adds, removes and lists the passwords of students |
 | `tools/library.mjs` | Encrypts the books of the library for Cloudflare R2 |
 | `src/pages/` | One component for each page |
 | `src/components/` | Parts of the pages |

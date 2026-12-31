@@ -7,9 +7,10 @@ import { Timer } from './Timer.jsx';
 
 /**
  * The top of a running test, instead of the header of the site: the way back, the time and the tools.
- * `timer` is for Timer, and `board` is from useBlackboard.
+ * `timer` is for Timer, and `board` is from useBlackboard. `children` are more tools, and `submitText` is
+ * for the button at the end.
  */
-export function RunBar({ title, listAddress, timer, board, onSubmit }) {
+export function RunBar({ title, listAddress, timer, board, submitText, onSubmit, children }) {
   const { t } = useTranslation();
   // The page before it could be scrolled down.
   useEffect(() => {
@@ -26,9 +27,10 @@ export function RunBar({ title, listAddress, timer, board, onSubmit }) {
         <div className="shtemaran-tools">
           <BlackboardButton board={board} />
           <Calculator />
+          {children}
         </div>
         <button type="button" className="button is-primary" onClick={onSubmit}>
-          {t('tests.submit')}
+          {submitText ?? t('tests.submit')}
         </button>
       </div>
     </header>

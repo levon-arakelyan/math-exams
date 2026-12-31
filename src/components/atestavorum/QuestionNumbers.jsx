@@ -2,16 +2,16 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useTranslation } from 'react-i18next';
 import { ICONS } from '../../config/icons.js';
 
-/** Squares with the numbers of the questions. `items` are { index, number, status }. */
+/** Squares with the numbers of the questions. `items` are { index, number, status, isMarked }. */
 export function QuestionNumbers({ items, index: current, isFinished, onOpen }) {
   const { t } = useTranslation();
   return (
     <nav className="question-numbers" aria-label={t('atestavorum.numbers')}>
-      {items.map(({ index, number, status }) => (
+      {items.map(({ index, number, status, isMarked }) => (
         <button
           key={number}
           type="button"
-          className={`question-square is-${status}`}
+          className={`question-square is-${status}${isMarked ? ' is-marked' : ''}`}
           aria-label={t('atestavorum.openQuestion', {
             number,
             status: t(`atestavorum.statuses.${status}`),

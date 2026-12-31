@@ -26,6 +26,9 @@
   --color-incorrect: #b8322a;
   --color-incorrect-soft: #fcebe9;
   --color-incorrect-line: #ebb9b5;
+  /* Questions that are marked to look at again */
+  --color-marked: #a85a00;
+  --color-marked-soft: #fff1dc;
   --color-calculator: #4b4d57;
   --color-calculator-text: #ffffff;
   --color-calculator-screen: #cfd8d3;
@@ -270,6 +273,10 @@
   --width-test-year: 20rem;
   --width-library-download: 9rem;
   --width-test-empty: 75%;
+  --width-app-note: 24rem;
+  --width-reference: 46rem;
+  --width-reference-figure: 9rem;
+  --size-mark-dot: 0.5rem;
   --width-test-side: 21rem;
   --width-random-count: 4rem;
   /* So that the name of the field fits above it */

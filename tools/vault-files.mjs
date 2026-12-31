@@ -1,4 +1,4 @@
-/** What vault.mjs and library.mjs share: the files of the project and the password. */
+/** What the tools share: the files of the project and the password. */
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
@@ -26,9 +26,25 @@ async function askPassword() {
   return answer.trim();
 }
 
-export async function openVault() {
+export function generatePassword() {
+  const { ALPHABET, GROUPS, GROUP_LENGTH } = VAULT.PASSWORD;
+  // Bytes past the last whole multiple would make some characters more likely, so they are skipped.
+  const limit = 256 - (256 % ALPHABET.length);
+  const pick = () => {
+    for (;;) {
+      const [byte] = crypto.getRandomValues(new Uint8Array(1));
+      if (byte < limit) return ALPHABET[byte % ALPHABET.length];
+    }
+  };
+  return Array.from({ length: GROUPS }, () => Array.from({ length: GROUP_LENGTH }, pick).join('')).join('-');
+}
+
+export const readKeyFile = async () => JSON.parse(await readFile(inRoot(VAULT.KEY_FILE), 'utf8'));
+
+/** Takes only the password of the site, not of a student. The options are those of openKeyFile. */
+export async function openVault(options) {
   if (!(await exists(VAULT.KEY_FILE))) throw new Error('No password yet. Run: node tools/vault.mjs new-password');
-  const key = await openKeyFile(JSON.parse(await readFile(inRoot(VAULT.KEY_FILE), 'utf8')), await askPassword());
+  const key = await openKeyFile(await readKeyFile(), await askPassword(), options);
   if (!key) throw new Error('Wrong password. Nothing was changed.');
   return key;
 }

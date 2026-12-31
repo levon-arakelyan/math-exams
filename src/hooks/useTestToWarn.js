@@ -3,12 +3,20 @@ import {
   ATESTAVORUM_ID,
   ATESTAVORUM_TESTS,
   getSessionId,
+  IS_ATESTAVORUM_ON,
 } from '../config/atestavorum.js';
+import { EXAM_TESTS, getExamSessionId } from '../config/exam-tests.js';
 import { MIASNAKAN_ID } from '../config/exams.js';
 import { TEST_TIME, TESTS, TIME_WARNING } from '../config/tests.js';
 import { getPaperTiming } from '../services/atestavorum-created.js';
 import { getTestMinutes } from '../services/created-tests.js';
-import { createdPapers, getCreatedTests, subscribeToCreatedTests } from '../storage/created-tests.js';
+import { getModuleDuration } from '../services/exam-tests.js';
+import {
+  createdPapers,
+  examTestLists,
+  getCreatedTests,
+  subscribeToCreatedTests,
+} from '../storage/created-tests.js';
 import {
   getTestSession,
   getWarnedTests,
@@ -16,7 +24,13 @@ import {
   subscribeToSessions,
 } from '../storage/test-sessions.js';
 
-/** The tests of both exams: { id, examId, test, duration, overtime }. An attempt is saved under `id`. */
+const EXAM_IDS = Object.keys(EXAM_TESTS);
+
+/**
+ * The tests of all exams: { id, examId, test, duration, overtime }. An attempt is saved under `id`. A test
+ * with modules has `getRun(session)` instead of the duration: the { startedAt, duration } of the open
+ * module, or null between them.
+ */
 const toItem = (test) => ({
   id: test.id,
   examId: MIASNAKAN_ID,
@@ -34,7 +48,19 @@ const toPaperItem = (test) => {
     overtime: overtime * TEST_TIME.MINUTE,
   };
 };
-const FIXED_TESTS = [...TESTS.map(toItem), ...ATESTAVORUM_TESTS.map(toPaperItem)];
+const toExamItem = (examId) => (test) => ({
+  id: getExamSessionId(examId, test.id),
+  examId,
+  test,
+  overtime: 0,
+  getRun: ({ modules }) => {
+    const { startedAt, finishedAt } = modules.at(-1);
+    const duration = getModuleDuration(examId, test.id, modules.length - 1);
+    return finishedAt ? null : { startedAt, duration };
+  },
+});
+const toPaperItems = (tests) => (IS_ATESTAVORUM_ON ? tests.map(toPaperItem) : []);
+const FIXED_TESTS = [...TESTS.map(toItem), ...toPaperItems(ATESTAVORUM_TESTS)];
 
 /**
  * The warnings of an attempt: { type, from, until, end }. Each is shown between `from` and `until`, and
@@ -64,8 +90,17 @@ const getWarningId = (testId, type) => (type === TIME_WARNING.ENDING ? testId : 
 const NOTHING = { tests: [], sessions: {}, warned: {} };
 
 async function load() {
-  const [created, papers] = await Promise.all([getCreatedTests(), createdPapers.get()]);
-  const tests = [...FIXED_TESTS, ...created.map(toItem), ...papers.map(toPaperItem)];
+  const [created, papers, ...examTests] = await Promise.all([
+    getCreatedTests(),
+    createdPapers.get(),
+    ...EXAM_IDS.map((examId) => examTestLists[examId].get()),
+  ]);
+  const tests = [
+    ...FIXED_TESTS,
+    ...created.map(toItem),
+    ...toPaperItems(papers),
+    ...examTests.flatMap((list, i) => list.map(toExamItem(EXAM_IDS[i]))),
+  ];
   const [warned, ...sessions] = await Promise.all([
     getWarnedTests(),
     ...tests.map(({ id }) => getTestSession(id)),
@@ -108,12 +143,14 @@ export function useTestToWarn() {
     const unsubscribe = subscribeToSessions(change);
     const unsubscribeFromTests = subscribeToCreatedTests(update);
     const unsubscribeFromPapers = createdPapers.subscribe(update);
+    const unsubscribeFromExams = EXAM_IDS.map((examId) => examTestLists[examId].subscribe(update));
     return () => {
       reading += 1;
       document.removeEventListener('visibilitychange', update);
       unsubscribe();
       unsubscribeFromTests();
       unsubscribeFromPapers();
+      unsubscribeFromExams.forEach((stop) => stop());
     };
   }, []);
 
@@ -122,9 +159,12 @@ export function useTestToWarn() {
   const [first] = tests
     .filter(({ id }) => sessions[id] && !sessions[id].finishedAt)
     .flatMap((item) => {
-      const { startedAt } = sessions[item.id];
-      const { examId, test } = item;
-      return getWarnings(item, startedAt).map((warning) => ({
+      const { examId, test, duration, overtime, getRun } = item;
+      const session = sessions[item.id];
+      const run = getRun ? getRun(session) : { startedAt: session.startedAt, duration };
+      if (!run) return [];
+      const { startedAt } = run;
+      return getWarnings({ duration: run.duration, overtime }, startedAt).map((warning) => ({
         ...warning,
         id: getWarningId(item.id, warning.type),
         examId,

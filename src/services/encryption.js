@@ -11,8 +11,8 @@ export const toBase64 = (bytes) =>
   btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
 export const fromBase64 = (text) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
 
-/** Slow on purpose: it makes guessing passwords expensive. */
-export async function deriveKey(password, salt, iterations) {
+/** Slow on purpose: it makes guessing passwords expensive. Only an extractable key can be given to students. */
+async function deriveKey(password, { salt, iterations }, isExtractable = false) {
   const material = await subtle.importKey(
     'raw',
     new TextEncoder().encode(password),
@@ -21,10 +21,10 @@ export async function deriveKey(password, salt, iterations) {
     ['deriveKey'],
   );
   return subtle.deriveKey(
-    { name: VAULT.KEY_DERIVATION, hash: VAULT.HASH, salt, iterations },
+    { name: VAULT.KEY_DERIVATION, hash: VAULT.HASH, salt: fromBase64(salt), iterations },
     material,
     { name: VAULT.CIPHER, length: VAULT.KEY_BITS },
-    false,
+    isExtractable,
     ['encrypt', 'decrypt'],
   );
 }
@@ -48,21 +48,35 @@ export async function decrypt(key, bytes) {
   return pipe(packed, new DecompressionStream(VAULT.COMPRESSION));
 }
 
-/** Returns the key, or null when the password doesn't belong to this key file. */
-export async function openKeyFile({ salt, iterations, check }, password) {
-  const key = await deriveKey(password, fromBase64(salt), iterations);
-  try {
-    await decrypt(key, fromBase64(check));
-    return key;
-  } catch {
-    return null;
+/** The content, or null when the key is wrong. */
+const tryDecrypt = (key, text) => decrypt(key, fromBase64(text)).catch(() => null);
+
+/**
+ * Returns the key of the questions, or null when the password is wrong. The password of the site makes
+ * this key itself. The password of a student makes another one, which opens a copy of it in `studentKeys`.
+ */
+export async function openKeyFile(keyFile, password, { studentKeys = [], isExtractable = false } = {}) {
+  const key = await deriveKey(password, keyFile, isExtractable);
+  if (await tryDecrypt(key, keyFile.check)) return key;
+  for (const { lockedKey } of studentKeys) {
+    const bytes = await tryDecrypt(key, lockedKey);
+    if (bytes) {
+      return subtle.importKey(VAULT.KEY_FORMAT, bytes, VAULT.CIPHER, isExtractable, ['encrypt', 'decrypt']);
+    }
   }
+  return null;
+}
+
+/** A copy of the key of the questions that only the password of a student opens. */
+export async function lockKey(key, keyFile, password) {
+  const bytes = new Uint8Array(await subtle.exportKey(VAULT.KEY_FORMAT, key));
+  return toBase64(await encrypt(await deriveKey(password, keyFile), bytes));
 }
 
 export async function createKeyFile(password) {
-  const salt = crypto.getRandomValues(new Uint8Array(VAULT.SALT_BYTES));
-  const key = await deriveKey(password, salt, VAULT.ITERATIONS);
+  const salt = toBase64(crypto.getRandomValues(new Uint8Array(VAULT.SALT_BYTES)));
+  const key = await deriveKey(password, { salt, iterations: VAULT.ITERATIONS }, true);
   const check = await encrypt(key, crypto.getRandomValues(new Uint8Array(VAULT.SALT_BYTES)));
-  const keyFile = { salt: toBase64(salt), iterations: VAULT.ITERATIONS, check: toBase64(check) };
+  const keyFile = { salt, iterations: VAULT.ITERATIONS, check: toBase64(check) };
   return { key, keyFile };
 }

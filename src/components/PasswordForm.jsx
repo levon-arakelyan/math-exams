@@ -48,6 +48,15 @@ export function PasswordForm({ onUnlock }) {
       <button type="submit" className="button is-primary" disabled={isChecking}>
         {t(isChecking ? 'gate.checking' : 'gate.submit')}
       </button>
+      <section className="gate-about">
+        <h3>{t('gate.about.title')}</h3>
+        <ul>
+          {t('gate.about.items', { returnObjects: true }).map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+        <p className="hint">{t('gate.about.access')}</p>
+      </section>
     </form>
   );
 }

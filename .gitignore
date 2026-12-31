@@ -1,6 +1,7 @@
 .claude
 /data/
 /.vault-state.json
+/.students.json
 /questions-pdf/
 /library-encrypted/
 node_modules/

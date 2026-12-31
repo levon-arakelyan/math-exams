@@ -39,6 +39,10 @@ export const VAULT = {
   PUBLIC_DIR: 'public',
   DIR: 'encrypted',
   KEY_FILE: 'encrypted/key.json',
+  /** The key of the questions, locked with the password of each student. Without names: it is public. */
+  STUDENT_KEYS_FILE: 'encrypted/students.json',
+  /** The names and passwords of the students. Only on this computer, not in git. */
+  STUDENTS_FILE: '.students.json',
   /** How the files were after the last encrypt or decrypt. Only on this computer, not in git. */
   STATE_FILE: '.vault-state.json',
   toEncryptedPath: (path) => `${path.replace(BANK.DATA_DIR, VAULT.DIR)}${VAULT.EXTENSION}`,
@@ -49,6 +53,7 @@ export const VAULT = {
   PASSWORD_VARIABLE: 'QUESTIONS_PASSWORD',
   CIPHER: 'AES-GCM',
   KEY_BITS: 256,
+  KEY_FORMAT: 'raw',
   IV_BYTES: 12,
   KEY_DERIVATION: 'PBKDF2',
   HASH: 'SHA-256',
@@ -78,6 +83,12 @@ export const BROWSER_DB = {
     /** The same two for the tests for teachers */
     CREATED_PAPERS: 'atestavorum-created-tests',
     NEW_PAPER: 'atestavorum-new-test',
+    /** The same two for SAT */
+    CREATED_SAT: 'sat-created-tests',
+    NEW_SAT: 'sat-new-test',
+    /** The same two for ACT */
+    CREATED_ACT: 'act-created-tests',
+    NEW_ACT: 'act-new-test',
   },
 };
 

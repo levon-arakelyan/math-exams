@@ -22,6 +22,7 @@ import {
   faEquals,
   faEraser,
   faFileLines,
+  faFlag,
   faFont,
   faGrip,
   faListCheck,
@@ -32,7 +33,9 @@ import {
   faPlus,
   faSliders,
   faSpinner,
+  faSquareRootVariable,
   faStopwatch,
+  faStrikethrough,
   faTableColumns,
   faRotateLeft,
   faRotateRight,
@@ -82,6 +85,11 @@ export const ICONS = {
     [SECTION.TOPICS]: faBookOpen,
   },
   LIBRARY: faBook,
+  /** A question to look at again */
+  MARK: faFlag,
+  CROSS_OUT: faStrikethrough,
+  /** The sheet with formulas */
+  REFERENCE: faSquareRootVariable,
   /** On the keys of the calculator. Its screen shows the last one until another key is pressed. */
   SIGNS: {
     [KEY.DIVIDE]: faDivide,
