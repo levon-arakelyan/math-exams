@@ -156,7 +156,7 @@ export const EXERCISE = {
 export const IS_DOWNLOAD_ON = true;
 
 /** The book, the chapter, the section and the number above a question of Միասնական. `true` shows them again. */
-export const IS_EXERCISE_PATH_ON = false;
+export const IS_EXERCISE_PATH_ON = true;
 
 /** The PDF for students. Its look is in styles/print.css. */
 export const PRINT = {

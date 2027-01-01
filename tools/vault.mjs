@@ -19,7 +19,7 @@ import { ATESTAVORUM, ATESTAVORUM_TESTS } from '../src/config/atestavorum.js';
 import { BANK, VAULT } from '../src/config/constants.js';
 import { EXAMS } from '../src/config/exams.js';
 import { PDF_EXTENSION } from '../src/config/test-pdf.js';
-import { BLANK_PDF, TESTS } from '../src/config/tests.js';
+import { BLANK_PDF, FILE_TESTS, TESTS } from '../src/config/tests.js';
 import { createKeyFile, decrypt, encrypt } from '../src/services/encryption.js';
 import { createAccounts, readStudents, saveAccounts } from './student-files.mjs';
 import { exists, generatePassword, inRoot, openVault, save } from './vault-files.mjs';
@@ -41,7 +41,7 @@ const isPublished = (file) => !file.endsWith(PDF_EXTENSION) || PDFS.has(file);
 async function checkSources() {
   const dataDirs = [...EXAMS.map(({ dataDir }) => dataDir), ATESTAVORUM.DATA_DIR];
   const files = dataDirs.map((dataDir) => `${dataDir}/${BANK.QUESTIONS_FILE}`);
-  const testFiles = [...TESTS, ...ATESTAVORUM_TESTS].map(({ file }) => file);
+  const testFiles = [...FILE_TESTS, ...ATESTAVORUM_TESTS].map(({ file }) => file);
   for (const file of [...files, ...testFiles, BANK.STRUCTURE_FILE, ...Object.values(BANK.TOPICS_FILES)]) {
     if (!(await exists(file))) throw new Error(`${file} is missing. Run "decrypt" first. Nothing was changed.`);
     JSON.parse(await readFile(inRoot(file), 'utf8'));

@@ -6,12 +6,13 @@ import { testLoader } from '../../storage/bank.js';
 import { TestSheet } from '../print/TestSheet.jsx';
 import { DownloadButton } from './DownloadButton.jsx';
 
+/** Only the real tests have an original PDF. The others are printed. */
 export const DownloadTest = ({ test }) =>
-  test.isCreated ? <DownloadCreated test={test} /> : <DownloadOriginal test={test} />;
+  test.pdf ? <DownloadOriginal test={test} /> : <DownloadPrinted test={test} />;
 
 const DownloadOriginal = ({ test }) => <DownloadButton pdf={useTestPdf(test)} />;
 
-function DownloadCreated({ test }) {
+function DownloadPrinted({ test }) {
   const { t } = useTranslation();
   const { sheet, ...pdf } = usePrintedTestPdf(testLoader, test.id, getTestDetails(t, test));
   return (

@@ -2,16 +2,20 @@ import { useTranslation } from 'react-i18next';
 import { CreatedTests } from '../components/tests/CreatedTests.jsx';
 import { CreateTestButton } from '../components/tests/CreateTestButton.jsx';
 import { FittedSwitch } from '../components/tests/FittedSwitch.jsx';
+import { MockTests } from '../components/tests/MockTests.jsx';
 import { TestHead } from '../components/tests/TestHead.jsx';
 import { TestLink } from '../components/tests/TestLink.jsx';
 import { TestsFrame } from '../components/tests/TestsFrame.jsx';
 import { TESTS_TAB, TESTS_TAB_KEY } from '../config/created-tests.js';
-import { TEST_LANGUAGE, TEST_YEARS, TESTS } from '../config/tests.js';
+import { MOCK_TESTS, TEST_LANGUAGE, TEST_YEARS, TESTS } from '../config/tests.js';
 import { usePageState } from '../hooks/usePageState.jsx';
 import { useTestCreation } from '../hooks/useTestCreation.js';
 import { LanguageScope } from '../i18n/LanguageScope.jsx';
 
-/** All real tests, by the year and the month of the exam, and on another tab those made from the books. */
+/**
+ * All real tests, by the year and the month of the exam, and on other tabs those with new questions and
+ * those made from the books.
+ */
 export function TestsPage() {
   return (
     <LanguageScope language={TEST_LANGUAGE}>
@@ -27,6 +31,7 @@ function Tests() {
   const isCreated = tab === TESTS_TAB.CREATED;
   const counts = {
     [TESTS_TAB.REAL]: TESTS.length,
+    [TESTS_TAB.MOCK]: MOCK_TESTS.length,
     [TESTS_TAB.CREATED]: creation.tests?.length,
   };
   const views = Object.values(TESTS_TAB).map((id) => ({
@@ -58,9 +63,9 @@ function Tests() {
             <CreateTestButton creation={creation} />
           )}
         </div>
-        {isCreated ? (
-          <CreatedTests creation={creation} />
-        ) : (
+        {isCreated && <CreatedTests creation={creation} />}
+        {tab === TESTS_TAB.MOCK && <MockTests />}
+        {tab === TESTS_TAB.REAL && (
           <div className="test-years">
             {TEST_YEARS.map((item) => (
               <Year key={item.year} {...item} />

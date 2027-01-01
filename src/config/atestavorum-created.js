@@ -1,3 +1,4 @@
+import { TESTS_TAB } from './created-tests.js';
 import { QUESTION_TYPE } from './tests.js';
 
 /** The tests for teachers that are made from the question bank */
@@ -178,6 +179,9 @@ export const PAPER_CODE = {
     'ate-complex-numbers',
   ],
 };
+
+/** The tabs of this page, in its order */
+export const PAPERS_TABS = [TESTS_TAB.REAL, TESTS_TAB.CREATED];
 
 /** This page remembers its open tab apart from that of Միասնական. The tabs are in TESTS_TAB. */
 export const PAPERS_TAB_KEY = 'atestavorum-tests-tab';

@@ -6,7 +6,7 @@ import { FittedSwitch } from '../components/tests/FittedSwitch.jsx';
 import { RemoveTest } from '../components/tests/RemoveTest.jsx';
 import { TestHead } from '../components/tests/TestHead.jsx';
 import { TestsFrame } from '../components/tests/TestsFrame.jsx';
-import { PAPERS_TAB_KEY } from '../config/atestavorum-created.js';
+import { PAPERS_TAB_KEY, PAPERS_TABS } from '../config/atestavorum-created.js';
 import { ATESTAVORUM, ATESTAVORUM_TESTS } from '../config/atestavorum.js';
 import { TESTS_TAB } from '../config/created-tests.js';
 import { usePageState } from '../hooks/usePageState.jsx';
@@ -33,7 +33,7 @@ function Tests() {
     [TESTS_TAB.REAL]: ATESTAVORUM_TESTS.length,
     [TESTS_TAB.CREATED]: bank.tests?.length,
   };
-  const views = Object.values(TESTS_TAB).map((id) => ({
+  const views = PAPERS_TABS.map((id) => ({
     id,
     name: (
       <>

@@ -7,7 +7,7 @@ import {
 } from '../config/atestavorum.js';
 import { EXAM_TESTS, getExamSessionId } from '../config/exam-tests.js';
 import { MIASNAKAN_ID } from '../config/exams.js';
-import { TEST_TIME, TESTS, TIME_WARNING } from '../config/tests.js';
+import { FILE_TESTS, TEST_TIME, TIME_WARNING } from '../config/tests.js';
 import { getPaperTiming } from '../services/atestavorum-created.js';
 import { getTestMinutes } from '../services/created-tests.js';
 import { getModuleDuration } from '../services/exam-tests.js';
@@ -60,7 +60,7 @@ const toExamItem = (examId) => (test) => ({
   },
 });
 const toPaperItems = (tests) => (IS_ATESTAVORUM_ON ? tests.map(toPaperItem) : []);
-const FIXED_TESTS = [...TESTS.map(toItem), ...toPaperItems(ATESTAVORUM_TESTS)];
+const FIXED_TESTS = [...FILE_TESTS.map(toItem), ...toPaperItems(ATESTAVORUM_TESTS)];
 
 /**
  * The warnings of an attempt: { type, from, until, end }. Each is shown between `from` and `until`, and

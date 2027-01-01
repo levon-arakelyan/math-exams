@@ -73,7 +73,21 @@ export const TEST_YEARS = [...new Set(TEST_DATES.map(({ year }) => year))].map((
 
 export const TESTS = TEST_DATES.flatMap(({ tests }) => tests);
 
-export const findTest = (id) => TESTS.find((test) => test.id === id) ?? null;
+/**
+ * Practice tests like the real ones, with new questions that are not in the books. To add the next one,
+ * put its file in the folder (mock-11.json), and change `COUNT`.
+ */
+const MOCK = { COUNT: 10, ID_PREFIX: 'mock' };
+export const MOCK_TESTS = Array.from({ length: MOCK.COUNT }, (_, i) => {
+  const number = i + 1;
+  const id = joinId(MOCK.ID_PREFIX, number);
+  return { id, number, isMock: true, file: `${TESTS_DIR}/${id}.json` };
+});
+
+/** All tests that have a file: the real ones and the practice tests */
+export const FILE_TESTS = [...TESTS, ...MOCK_TESTS];
+
+export const findTest = (id) => FILE_TESTS.find((test) => test.id === id) ?? null;
 
 export const TEST_LANGUAGE = LANGUAGE.ARMENIAN;
 

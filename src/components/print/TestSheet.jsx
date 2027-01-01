@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { TEST_PDF_OPTION } from '../../config/test-pdf.js';
 import { TEST_LANGUAGE } from '../../config/tests.js';
+import { getTestDetails } from '../../i18n/getTestName.js';
 import { getBlankSheets } from '../../services/blank-layout.js';
 import { findSection } from '../../services/test-blank.js';
 import { AnswerBlank } from '../tests/AnswerBlank.jsx';
@@ -11,7 +12,7 @@ import { TestExercise } from './TestExercise.jsx';
 const NO_MARKS = {};
 
 /**
- * The printed booklet of a test made from the books. It looks like the real ones: a cover, and then
+ * The printed booklet of a test without an original PDF. It looks like the real ones: a cover, and then
  * each exercise on a page of its own. `options` tell what is after them (TEST_PDF_OPTION).
  */
 export function TestSheet({ ref, test, pages, blank, answers, options }) {
@@ -35,7 +36,7 @@ export function TestSheet({ ref, test, pages, blank, answers, options }) {
           </div>
         ))}
       {options[TEST_PDF_OPTION.ANSWERS] && (
-        <TestAnswers name={t('tests.created.name', test)} keys={blank.answerKeys} answers={answers} />
+        <TestAnswers name={getTestDetails(t, test)} keys={blank.answerKeys} answers={answers} />
       )}
     </div>,
     document.body,
@@ -48,7 +49,7 @@ function Cover({ test }) {
   return (
     <section className="test-sheet-plain test-cover">
       <h1>{t('tests.cover.exam')}</h1>
-      <p className="test-cover-source">{t('tests.cover.source')}</p>
+      <p className="test-cover-source">{t(`tests.cover.${test.isMock ? 'mock' : 'source'}`)}</p>
       <p className="test-cover-subject">{t('tests.cover.subject')}</p>
       <p className="test-cover-test">{t('tests.cover.test', test)}</p>
       <dl>

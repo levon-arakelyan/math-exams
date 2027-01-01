@@ -9,7 +9,7 @@ import { LANGUAGE } from './constants.js';
 import { hasExamTests } from './exam-tests.js';
 import { EXAMS, MIASNAKAN_ID } from './exams.js';
 import { ROUTES } from './routes.js';
-import { TESTS } from './tests.js';
+import { FILE_TESTS } from './tests.js';
 
 /** The parts that an exam can have. */
 export const SECTION = { QUESTIONS: 'questions', TESTS: 'tests', TOPICS: 'topics' };
@@ -20,8 +20,8 @@ export const SECTION_ROUTES = {
   [SECTION.TOPICS]: ROUTES.TOPICS,
 };
 
-/** The real tests, by the ID of the exam. SAT and ACT have only tests made from the question bank. */
-const TESTS_OF_EXAMS = { [MIASNAKAN_ID]: TESTS, [ATESTAVORUM_ID]: ATESTAVORUM_TESTS };
+/** The tests that have files, by the ID of the exam. SAT and ACT have only tests made from the question bank. */
+const TESTS_OF_EXAMS = { [MIASNAKAN_ID]: FILE_TESTS, [ATESTAVORUM_ID]: ATESTAVORUM_TESTS };
 
 const addParts = ({ id, name, printTitle, language, dataDir }) => {
   const tests = TESTS_OF_EXAMS[id] ?? [];

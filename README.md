@@ -200,6 +200,7 @@ encrypt` never overwrites their work: if a file was changed in both places, it s
 | `data/<exam>/questions/questions.json` | The question bank of an exam |
 | `data/<exam>/questions/images/` | Graphs and other pictures, one folder per question |
 | `data/<exam>/tests/` | Real tests, one file per test, and their pictures |
+| `data/miasnakan/tests/mock-<number>.json` | Practice tests with new questions. How many there are is in `MOCK` in `src/config/tests.js`. |
 | `data/miasnakan/tests/original-pdf/` | The booklets and the answer blank that teachers download. The PDFs with the answers of whole exams are never published. |
 | `data/topics/` | Topics of each exam, lessons, and their drawings |
 | `public/encrypted/` | Encrypted copy of `data/`, the only one the site reads |

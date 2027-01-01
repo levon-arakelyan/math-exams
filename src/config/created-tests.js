@@ -93,6 +93,6 @@ export const TEST_CODE = {
   DIGITS: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
 };
 
-/** The tabs of the page with the tests */
-export const TESTS_TAB = { REAL: 'real', CREATED: 'created' };
+/** The tabs of the page with the tests, in its order */
+export const TESTS_TAB = { REAL: 'real', MOCK: 'mock', CREATED: 'created' };
 export const TESTS_TAB_KEY = 'tests-tab';
