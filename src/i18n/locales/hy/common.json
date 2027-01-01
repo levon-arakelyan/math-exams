@@ -62,7 +62,7 @@
   "feedback": {
     "title": "Գրել մեզ",
     "type": "Ինչի մասին է",
-    "types": { "problem": "Խնդիր", "question": "Հարց", "suggestion": "Առաջարկ" },
+    "types": { "problem": "Պրոբլեմ", "question": "Հարց", "suggestion": "Առաջարկ" },
     "text": "Ձեր հաղորդագրությունը",
     "empty": "Գրեք որևէ բան",
     "send": "Ուղարկել",
